@@ -1,0 +1,122 @@
+/* ===== עיצוב הרכיבים בשיעור "מה יש בתוך מחשב" ===== */
+.pc-svg { background: #fff; border-radius: 14px; padding: 8px; }
+.pc-svg svg { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pc-svg .lbl { font: 700 15px "Rubik", sans-serif; fill: #1e293b; text-anchor: middle; direction: rtl; unicode-bidi: plaintext; pointer-events: none; }
+.pc-svg .lbl.small { font-size: 12px; font-weight: 600; }
+.pc-svg .lbl.light { fill: #f8fafc; }
+.pc-svg .cable { fill: none; stroke: #475569; stroke-width: 4; stroke-linecap: round; }
+.pc-svg .cable.thick { stroke-width: 6; }
+
+/* שרטוט שלוחצים על החלקים שלו */
+.pick-svg .part { cursor: pointer; transition: filter .15s; }
+.pick-svg .part:hover { filter: brightness(1.12); }
+.pick-svg .part.sel { filter: drop-shadow(0 0 3px #facc15) drop-shadow(0 0 7px #facc15); }
+.pick-names { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 2px 0; }
+.pick-btn { font: inherit; font-size: .88rem; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.pick-btn:hover { border-color: var(--topic); }
+.pick-btn.sel { background: var(--topic); border-color: var(--topic); color: #fff; }
+.pc-info { margin: 10px 2px; min-height: 2.6em; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.6; }
+
+/* מאוורר ומסך: דלוק / כבוי */
+.fan { animation: pc-spin .6s linear infinite; }
+.fan.off { animation: none; }
+.scr-glass { fill: #38bdf8; transition: fill .4s; }
+.scr-glass.off { fill: #0b1220; }
+.scr-word { font-size: 34px !important; fill: #fff !important; transition: opacity .4s; }
+.scr-word.off { opacity: 0; }
+@keyframes pc-spin { to { transform: rotate(360deg); } }
+
+/* מקור כוח */
+.power-svg svg { transition: filter .4s; }
+.power-svg.off svg g[transform] { filter: grayscale(.85) brightness(.85); }
+.power-ctrl { text-align: center; margin-top: 10px; }
+.power-btn { font: 700 1.05rem "Rubik", sans-serif; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer; background: #1e293b; color: #fff; }
+.power-btn span { color: #f87171; }
+.power-btn[aria-pressed="true"] span { color: #4ade80; }
+.power-volts { text-align: center; margin-top: 8px; font-size: .95rem; }
+
+/* מתחרים במעבד */
+.race { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.race-side { background: #fff; border-radius: 14px; padding: 14px; text-align: center; }
+.race-who { font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.race-q { font-size: 1.6rem; font-weight: 700; direction: ltr; min-height: 1.5em; }
+.race-row { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.race-row .answer-input { width: 6em; text-align: center; font-size: 1.2rem; }
+.race-row .answer-input.wrong { border-color: var(--error); background: var(--error-soft); }
+.race-count { margin-top: 6px; color: var(--muted); min-height: 1.4em; }
+.race-chip { margin: 6px auto; width: 100%; max-width: 230px; padding: 16px 8px; border-radius: 10px; background: #94a3b8; border: 6px solid #475569;
+  font: 700 1.05rem ui-monospace, Consolas, monospace; color: #0f172a; direction: ltr; overflow-wrap: anywhere; }
+.race-note { color: var(--muted); font-size: .9rem; }
+
+/* לוח האם */
+.trace path { fill: none; stroke: #ca8a04; stroke-width: 3; opacity: .45; transition: opacity .2s; }
+.trace.on path { stroke: #fde047; stroke-width: 4; opacity: 1; stroke-dasharray: 10 6; animation: pc-flow .6s linear infinite; }
+@keyframes pc-flow { to { stroke-dashoffset: -16; } }
+
+/* מיון */
+.sort-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); gap: 10px; }
+.sort-card { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; transition: border-color .2s, background .2s; }
+.sort-card.ok { border-color: var(--success); background: var(--success-soft); }
+.sort-card.bad { border-color: var(--error); background: var(--error-soft); }
+.sort-icon { font-size: 2rem; line-height: 1.2; }
+.sort-icon svg { width: 2.2rem; height: 2.2rem; }
+.sort-name { font-weight: 700; margin: 4px 0 8px; }
+.sort-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.chip { font: inherit; font-size: .85rem; border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.chip.on { background: var(--topic); border-color: var(--topic); color: #fff; }
+.sort-why { font-size: .82rem; color: #166534; margin-top: 6px; }
+.sort-why:empty { display: none; }
+.sort-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.sort-msg { font-size: .95rem; }
+
+/* העברת נתונים */
+.df-text { font: 700 30px ui-monospace, Consolas, monospace; fill: #f8fafc; }
+.df-wire { fill: none; stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 2 6; stroke-linecap: round; }
+.df-cpu { transition: fill .2s; }
+.df-cpu.busy { fill: #fde047; }
+.bit { stroke: #fff; stroke-width: 1.5; }
+.bit.b1 { fill: #f59e0b; }
+.bit.b0 { fill: #475569; }
+.bit-t { font: 700 10px ui-monospace, Consolas, monospace; fill: #fff; text-anchor: middle; }
+.df-keys { display: flex; gap: 10px; justify-content: center; margin-top: 10px; direction: ltr; }
+.df-key { font: 700 1.4rem ui-monospace, Consolas, monospace; width: 3em; height: 2.4em; border-radius: 10px; border: 2px solid #94a3b8;
+  border-bottom-width: 5px; background: #fff; cursor: pointer; }
+.df-key:active { transform: translateY(2px); border-bottom-width: 3px; }
+.df-key:disabled { opacity: .5; cursor: default; }
+
+/* ESP32 */
+.esp-sim .esp-wire { fill: none; stroke-width: 5; stroke-linecap: round; }
+.esp-sim .esp-wire.blue { stroke: #2563eb; }
+.esp-sim .esp-wire.red { stroke: #dc2626; }
+.esp-sim .pin-t { font: 700 13px ui-monospace, Consolas, monospace; fill: #1e293b; text-anchor: middle; }
+.esp-sim .esp-button { cursor: pointer; outline: none; }
+.esp-sim .esp-button .cap { fill: #ef4444; stroke: #7f1d1d; stroke-width: 3; transition: r .08s; }
+.esp-sim .esp-button:focus-visible .cap { stroke: #facc15; stroke-width: 4; }
+.esp-sim .esp-button.down .cap { r: 14; fill: #b91c1c; }
+.esp-sim .waves { fill: none; stroke: #f59e0b; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.esp-sim.beep .waves { animation: pc-wave .35s ease-in-out infinite alternate; }
+@keyframes pc-wave { from { opacity: .25; } to { opacity: 1; } }
+.esp-sim.thinking .esp-chip { fill: #fde047; }
+.esp-sim .esp-board, .esp-sim .esp-laptop { transition: filter .3s, opacity .3s; }
+.esp-sim.unplugged .esp-board { filter: grayscale(1) brightness(.75); }
+.esp-sim.unplugged .esp-usb { transform: translateX(-30px); opacity: .6; }
+.esp-sim .esp-usb { transition: transform .3s, opacity .3s; }
+
+.cmp-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .93rem; }
+.cmp-table th, .cmp-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.cmp-table th { background: var(--topic-soft); }
+
+@media (max-width: 560px) {
+  .race { grid-template-columns: 1fr; }
+  .pc-svg .lbl { font-size: 24px; }
+  .pc-svg .lbl.small { font-size: 22px; }
+  .esp-sim .pin-t { font-size: 22px; }
+  .sort-card { padding: 8px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan, .trace.on path, .esp-sim.beep .waves { animation: none; }
+  .esp-sim.beep .waves { opacity: 1; }
+}
+.esp-sim .pin-t.start { text-anchor: start; }
+.pc-svg .lbl.chip-t { font-size: 12px; font-weight: 600; }
+@media (max-width: 560px) { .pc-svg .lbl.chip-t { font-size: 16px; } }

@@ -6,6 +6,10 @@
 // keywords: מילים נוספות שהחיפוש ימצא (לא חובה)
 
 const TOPICS = [
+  { id: "computer", title: "מה יש בתוך מחשב", color: "#8b5cf6", steps: 8, ready: true,
+    description: "מעבד, זיכרון, לוח אם, קלט, פלט ומקור כוח: מה יש בתוך מחשב, בטלפון ובכרטיס ה-ESP32.",
+    icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="14" width="20" height="20" rx="2"/><rect x="20" y="20" width="8" height="8"/><path d="M19 8v6M24 8v6M29 8v6M19 34v6M24 34v6M29 34v6M8 19h6M8 24h6M8 29h6M34 19h6M34 24h6M34 29h6"/></svg>`,
+    prev: [], next: "build", keywords: ["CPU", "מעבד", "זיכרון", "RAM", "לוח אם", "קלט", "פלט", "ספק כוח", "ביט", "טלפון", "חומרה"] },
   { id: "build", title: "הרכבת הכרטיס", color: "#f59e0b", steps: 15, ready: true,
     description: "בונים מחשב קטן: ESP32, מסך, זמזם ולחצן על לוח חיבורים, ומבינים מה התפקיד של כל רגל.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="24" height="32" rx="3"/><path d="M6 14h6M6 20h6M6 26h6M6 32h6M36 14h6M36 20h6M36 26h6M36 32h6"/><rect x="18" y="14" width="12" height="10" rx="1"/></svg>`,
