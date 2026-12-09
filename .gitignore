@@ -8,3 +8,6 @@ node_modules/
 # חומרי מקור
 sources/
 .claude/settings.local.json
+
+# הגרסה בקובץ אחד (נבנית מחדש עם node tools/build-single.js)
+dist/
