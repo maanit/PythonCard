@@ -3,7 +3,8 @@
 // הרכיבים:
 //   Widgets["bb"]            — הלוח. config: parts, focus, explore, tasks, wires (שינויים לחוטים), caption
 //   Widgets["esp-pins"]      — ה-ESP32 לבד, לחיצה על רגל מציגה את התפקיד שלה. config: tasks
-//   Widgets["kit"]           — החלקים שבערכה
+//   Widgets["kit"]           — החלקים שבערכה, זה ליד זה בקנה מידה אמיתי. לחיצה על חלק מסבירה עליו
+//   Widgets["esp-parts"]     — החלקים של כרטיס ה-ESP32 (משמש גם בשיעור "נורה מהבהבת")
 //   Widgets["button-inside"] — מה יש בתוך הלחצן. config: tasks (משימות קבועות: ללחוץ ולסובב)
 // שמות חורים: אות שורה + מספר עמודה (h7). "T19" = הרגל ה-19 בשורה של ה-ESP32 שנשארת באוויר.
 
@@ -339,34 +340,109 @@
     });
   };
 
+  // ----- עזר: שרטוט שלוחצים על החלקים שלו -----
+  // items: [{ k, name, text, hit: [[x, y, רוחב, גובה], ...] }] — המלבנים שלוחצים עליהם, ביחידות של משבצת
+  function pickPicture(container, vb, inner, items, intro, cls = "") {
+    container.innerHTML = `<div class="bb-wrap ${cls}" dir="ltr"><svg viewBox="${vb.map(u).join(" ")}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(items.map(i => i.name).join(", "))}">${inner}
+      ${items.map(it => `<g class="pick" data-k="${it.k}">${it.hit.map(([x, y, w, h]) => `<rect x="${u(x)}" y="${u(y)}" width="${u(w)}" height="${u(h)}" rx="6"/>`).join("")}</g>`).join("")}</svg></div>
+      <div class="pick-names">${items.map(it => `<button type="button" class="pick-btn" data-k="${it.k}">${it.name}</button>`).join("")}</div>
+      <div class="bb-info" aria-live="polite">${intro}</div>`;
+    const info = container.querySelector(".bb-info");
+    container.addEventListener("click", e => {
+      const el = e.target.closest("[data-k]");
+      if (!el) return;
+      const it = items.find(i => i.k === el.dataset.k);
+      container.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("sel", x.dataset.k === it.k));
+      info.innerHTML = `<b>${it.name}</b>: ${it.text}`;
+    });
+  }
+
+  // ----- רכיב: החלקים של כרטיס ה-ESP32 -----
+  Widgets["esp-parts"] = (container) => {
+    const midY = (AIR_Y + ROW_Y.j) / 2, mx0 = ESP.x1 - 10.4, mx1 = ESP.x1 - 0.2;
+    const items = [
+      { k: "chip", name: "השבב ESP32", hit: [[mx0, midY - 3.5, mx1 - mx0 - 2.4, 7]],
+        text: "המחשב עצמו: מעבד שמריץ את התוכנית, זיכרון, ורכיב רדיו ל-WiFi ול-Bluetooth. הכול מוסתר מתחת למכסה המתכת." },
+      { k: "antenna", name: "אנטנה", hit: [[mx1 - 2.4, midY - 3.5, 2.4, 7]],
+        text: "פס מתכת מפותל. דרכו הכרטיס שולח ומקבל אותות WiFi ו-Bluetooth." },
+      { k: "pins", name: "רגליים (פינים)", hit: [[ESP.x0 + 0.2, AIR_Y - 0.6, ESP.x1 - ESP.x0 - 1.0, 2.0], [ESP.x0 + 0.2, ROW_Y.j - 1.4, ESP.x1 - ESP.x0 - 1.0, 2.0]],
+        text: "38 רגליים, 19 בכל צד. ליד כל רגל מודפס השם שלה. דרכן מחברים לכרטיס רכיבים: נורה, לחצן, זמזם (באזר) או חיישן." },
+      { k: "led", name: "נורה קטנה", hit: [[8.3, midY + 1.9, 1.0, 1.0]],
+        text: `נורה קטנה (LED) שעל הכרטיס. בכרטיסים רבים היא מחוברת לרגל ${ltr("2")}, והתוכנית יכולה להדליק ולכבות אותה. בשיעור הזה נדליק אותה.` },
+      { k: "usb", name: "שקע USB", hit: [[ESP.x0 - 1.0, midY - 1.1, 2.8, 2.2]],
+        text: "לכאן מחברים את הכבל למחשב. דרכו הכרטיס מקבל חשמל, ודרכו נעביר אליו תוכניות." },
+      { k: "serial", name: "שבב התקשורת", hit: [[5.0, midY - 1.2, 2.6, 2.4]],
+        text: "מתרגם בין חיבור ה-USB של המחשב לבין השבב ESP32. בזכותו המחשב והכרטיס יכולים להעביר ביניהם תוכניות והודעות." },
+      { k: "reg", name: "מייצב מתח", hit: [[8.0, midY - 2.8, 1.8, 1.2]],
+        text: "מוריד את 5 הוולט שמגיעים מה-USB ל-3.3 וולט, המתח שהשבב ESP32 עובד בו." },
+      { k: "en", name: "כפתור EN", hit: [[ESP.x0 + 0.4, AIR_Y + 1.8, 2.4, 1.2]],
+        text: "מאתחל את הכרטיס: התוכנית מתחילה לרוץ מההתחלה." },
+      { k: "boot", name: "כפתור BOOT", hit: [[ESP.x0 + 0.4, ROW_Y.j - 3.0, 3.0, 1.2]],
+        text: "משמש כשטוענים לכרטיס תוכנה חדשה מהמחשב (למשל את MicroPython עצמה). בעבודה רגילה לא לוחצים עליו." }
+    ];
+    pickPicture(container, [ESP.x0 - 1.2, AIR_Y - 1.0, ESP.x1 - ESP.x0 + 1.6, ROW_Y.j - AIR_Y + 2.0], drawEsp("board"), items,
+      "לחצו על חלק בשרטוט, או על השם שלו, כדי לקרוא מה הוא עושה.", "esp-only");
+  };
+
   // ----- רכיב: מה יש בערכה -----
+  // כל החלקים זה ליד זה, באותו קנה מידה: משבצת אחת = 2.54 מ"מ (המרחק בין שני חורים בלוח)
+  const WIRE_CM = 10;                             // אורך חוט בערכה, בס"מ
   Widgets["kit"] = (container) => {
-    const box = (vb, inner, label) => `<svg viewBox="${vb.map(u).join(" ")}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${inner}</svg>`;
-    const wireSvg = (color, female) => {
-      const d = `M${u(1)} ${u(3)} C${u(4)} ${u(-1)} ${u(8)} ${u(5.5)} ${u(11)} ${u(1.5)}`;
-      const male = (x, y) => `<rect x="${u(x - 0.7)}" y="${u(y - 0.35)}" width="${u(1.4)}" height="${u(0.7)}" rx="2" fill="#111827"/><rect x="${u(x - 1.3)}" y="${u(y - 0.1)}" width="${u(0.6)}" height="${u(0.2)}" fill="#d4a017"/>`;
-      const maleR = (x, y) => `<rect x="${u(x - 0.7)}" y="${u(y - 0.35)}" width="${u(1.4)}" height="${u(0.7)}" rx="2" fill="#111827"/><rect x="${u(x + 0.7)}" y="${u(y - 0.1)}" width="${u(0.6)}" height="${u(0.2)}" fill="#d4a017"/>`;
-      const fem = (x, y) => `<rect x="${u(x - 0.9)}" y="${u(y - 0.4)}" width="${u(1.8)}" height="${u(0.8)}" rx="2" fill="#111827"/><circle cx="${u(x + 0.6)}" cy="${u(y)}" r="${u(0.15)}" fill="#64748b"/>`;
-      const stroke = color === "#f8fafc" ? `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="${u(0.32)}"/>` : "";
-      return `${stroke}<path d="${d}" fill="none" stroke="${color}" stroke-width="${u(0.22)}" stroke-linecap="round"/>${male(1, 3)}${female ? fem(11, 1.5) : maleR(11, 1.5)}`;
+    const at = (dx, dy, inner) => `<g transform="translate(${u(dx)} ${u(dy)})">${inner}</g>`;
+    const cm = v => v / 0.254;                    // ס"מ ← משבצות
+    const R = (x, y, w, h, fill, extra = "") => `<rect x="${u(x)}" y="${u(y)}" width="${u(w)}" height="${u(h)}" fill="${fill}" ${extra}/>`;
+    // חוט: פין (או חור) בכל קצה, ראש פלסטיק שחור, והחוט עצמו
+    const L = cm(WIRE_CM);
+    const wire = (y, color, female) => {
+      const x0 = 0.5, x1 = x0 + L, outline = color === "#f8fafc" ? `<path d="M${u(x0 + 7)} ${u(y)} Q${u(x0 + L / 2)} ${u(y + 0.8)} ${u(x1 - 7)} ${u(y)}" fill="none" stroke="#94a3b8" stroke-width="${u(0.62)}"/>` : "";
+      return `${outline}<path d="M${u(x0 + 7)} ${u(y)} Q${u(x0 + L / 2)} ${u(y + 0.8)} ${u(x1 - 7)} ${u(y)}" fill="none" stroke="${color}" stroke-width="${u(0.5)}" stroke-linecap="round"/>
+        ${R(x0, y - 0.12, 2.4, 0.24, "#d4a017")}${R(x0 + 2.2, y - 0.5, 5.4, 1.0, "#111827", 'rx="2"')}
+        ${female ? R(x1 - 7.6, y - 0.5, 7.6, 1.0, "#111827", 'rx="2"') + `<circle cx="${u(x1 - 0.4)}" cy="${u(y)}" r="${u(0.18)}" fill="#64748b"/>`
+                 : R(x1 - 7.6, y - 0.5, 5.4, 1.0, "#111827", 'rx="2"') + R(x1 - 2.4, y - 0.12, 2.4, 0.24, "#d4a017")}`;
     };
     const mm = ["#2563eb", "#16a34a", "#eab308", "#dc2626", "#1f2937", "#f8fafc"];
-    const mmSvg = mm.map((c, i) => `<g transform="translate(0 ${u(i * 0.9)})">${wireSvg(c)}</g>`).join("");
-    const usb = `<path d="M${u(2.5)} ${u(2)} C${u(6)} ${u(-1)} ${u(6)} ${u(6)} ${u(10)} ${u(3)}" fill="none" stroke="#e5e7eb" stroke-width="${u(0.5)}"/>
-      <path d="M${u(2.5)} ${u(2)} C${u(6)} ${u(-1)} ${u(6)} ${u(6)} ${u(10)} ${u(3)}" fill="none" stroke="#94a3b8" stroke-width="1"/>
-      <rect x="${u(0)}" y="${u(1.3)}" width="${u(2.6)}" height="${u(1.4)}" rx="2" fill="#f1f5f9" stroke="#94a3b8"/><rect x="${u(-0.9)}" y="${u(1.5)}" width="${u(1)}" height="${u(1)}" fill="#cbd5e1" stroke="#64748b"/>
-      <rect x="${u(10)}" y="${u(2.5)}" width="${u(1.6)}" height="${u(1)}" rx="2" fill="#f1f5f9" stroke="#94a3b8"/><rect x="${u(11.5)}" y="${u(2.7)}" width="${u(0.6)}" height="${u(0.6)}" fill="#cbd5e1" stroke="#64748b"/>`;
+    const WY = 35;                                // השורה של החוטים
+    // כבל USB: תקע גדול משמאל, הכבל מקופל באמצע, תקע קטן (אל הכרטיס) מימין
+    const usb = `${R(24.5, 25.6, 4.7, 1.8, "#cbd5e1", 'stroke="#64748b"')}${R(29.2, 24.9, 6.2, 3.2, "#e5e7eb", 'rx="4" stroke="#94a3b8"')}
+      <path d="M${u(35.4)} ${u(26.5)} C${u(38)} ${u(26.5)} ${u(37)} ${u(22.5)} ${u(43)} ${u(22.5)} C${u(52)} ${u(22.5)} ${u(52)} ${u(30.5)} ${u(44)} ${u(30.5)} C${u(37)} ${u(30.5)} ${u(37)} ${u(23.5)} ${u(44)} ${u(23.5)} C${u(51)} ${u(23.5)} ${u(51)} ${u(29.5)} ${u(45)} ${u(29.5)} C${u(40)} ${u(29.5)} ${u(41)} ${u(24.8)} ${u(46)} ${u(25)} C${u(50)} ${u(25.2)} ${u(51)} ${u(26.5)} ${u(54)} ${u(26.5)}"
+        fill="none" stroke="#e5e7eb" stroke-width="${u(0.55)}"/>
+      <path d="M${u(35.4)} ${u(26.5)} C${u(38)} ${u(26.5)} ${u(37)} ${u(22.5)} ${u(43)} ${u(22.5)} C${u(52)} ${u(22.5)} ${u(52)} ${u(30.5)} ${u(44)} ${u(30.5)} C${u(37)} ${u(30.5)} ${u(37)} ${u(23.5)} ${u(44)} ${u(23.5)} C${u(51)} ${u(23.5)} ${u(51)} ${u(29.5)} ${u(45)} ${u(29.5)} C${u(40)} ${u(29.5)} ${u(41)} ${u(24.8)} ${u(46)} ${u(25)} C${u(50)} ${u(25.2)} ${u(51)} ${u(26.5)} ${u(54)} ${u(26.5)}"
+        fill="none" stroke="#94a3b8" stroke-width="1"/>
+      ${R(54, 25.3, 3.8, 2.4, "#e5e7eb", 'rx="3" stroke="#94a3b8"')}${R(57.8, 26.05, 2.6, 0.9, "#cbd5e1", 'stroke="#64748b"')}`;
+    // סרגל: 5 ס"מ
+    const sx = 43.5, sy = 40.5, ticks = [0, 1, 2, 3, 4, 5].map(i => `<line x1="${u(sx + cm(i))}" x2="${u(sx + cm(i))}" y1="${u(sy - (i % 5 ? 0.4 : 0.7))}" y2="${u(sy)}" stroke="#64748b" stroke-width="1.5"/>`).join("");
+    const ruler = `<line x1="${u(sx)}" x2="${u(sx + cm(5))}" y1="${u(sy)}" y2="${u(sy)}" stroke="#64748b" stroke-width="1.5"/>${ticks}
+      <text x="${u(sx + cm(2.5))}" y="${u(sy - 1.1)}" class="kit-ruler" direction="rtl">5 ס״מ</text>`;
+
+    const inner = at(0, 0, drawBreadboard(false))
+      + at(37.5, 1 - ESP.y0, drawEsp("board"))
+      + at(0.5 - SCR.x0, 21 - SCR.y0, drawScreen(""))
+      + at(14.5 - BUZ.cx, 26.45 - BUZ.cy, drawBuzzer(""))
+      + at(20.5 - BTN.cx, 26.45 - BTN.cy, drawButton(""))
+      + usb
+      + mm.map((c, i) => wire(WY + i * 1.2, c)).join("")
+      + wire(WY + 7.4, "#8b5a2b", true)
+      + ruler;
+
     const items = [
-      { svg: box([ESP.x0 - 1.2, AIR_Y - 1.0, ESP.x1 - ESP.x0 + 1.6, ROW_Y.j - AIR_Y + 2.0], drawEsp("board"), "ESP32"), name: "כרטיס ESP32", text: "המחשב הקטן. יש לו 38 רגליים, בשתי שורות." },
-      { svg: box([0, -0.3, 34.8, 18.9], drawBreadboard(false), "לוח חיבורים"), name: "לוח חיבורים", text: "מחברים עליו רכיבים בלי הלחמה." },
-      { svg: box([SCR.x0 - 0.3, SCR.y0 - 0.8, SCR.x1 - SCR.x0 + 0.6, SCR.y1 - SCR.y0 + 1.1], drawScreen(""), "מסך"), name: "מסך OLED", text: "מסך קטן עם 4 רגליים." },
-      { svg: box([BUZ.cx - 3, BUZ.cy - 3, 6, 6], drawBuzzer(""), "זמזם"), name: "זמזם", text: "משמיע צפצופים. יש לו רגל + ורגל −." },
-      { svg: box([BTN.cx - 2.6, BTN.cy - 2.6, 5.2, 5.2], drawButton(""), "לחצן"), name: "לחצן", text: "כפתור קטן עם 4 רגליים." },
-      { svg: box([-1, -0.5, 14, 9], mmSvg, "חוטי זכר-זכר"), name: "6 חוטי זכר-זכר", text: "בשני הקצוות יש פין: כחול, ירוק, צהוב, אדום, שחור ולבן." },
-      { svg: box([-1, -0.5, 14, 5], wireSvg("#8b5a2b", true), "חוט זכר-נקבה"), name: "חוט זכר-נקבה", text: "בקצה אחד פין, ובקצה השני חור." },
-      { svg: box([-1.5, -0.5, 14.5, 5], usb, "כבל USB"), name: "כבל USB", text: "מחבר את הכרטיס למחשב ונותן לו חשמל." }
+      { k: "esp", name: "כרטיס ESP32", hit: [[37.0, 0.6, 23.1, 11.8]],
+        text: "המחשב הקטן: מעבד, זיכרון ו-WiFi על כרטיס אחד. יש לו 38 רגליים, בשתי שורות של 19, ואליהן מחברים את שאר החלקים." },
+      { k: "bb", name: "לוח חיבורים", hit: [[0.1, -0.2, 34.5, 18.7]],
+        text: "לוח עם הרבה חורים. מתחת לחורים יש פסי מתכת שמחברים אותם, ולכן אפשר לחבר רכיבים זה לזה בלי הלחמה. בשלב הבא נראה איך זה עובד." },
+      { k: "screen", name: "מסך", hit: [[0.2, 20.7, 11.3, 11.5]],
+        text: "מסך קטן (OLED) עם 4 רגליים. התוכנית תכתוב ותצייר עליו." },
+      { k: "buzzer", name: "זמזם (באזר)", hit: [[11.6, 23.5, 5.8, 5.9]],
+        text: "משמיע צפצופים וצלילים לפי האותות שהתוכנית שולחת לו. יש לו רגל + ורגל −, ולכן חשוב באיזה כיוון מכניסים אותו." },
+      { k: "button", name: "לחצן", hit: [[18.6, 23.5, 3.8, 5.9]],
+        text: "לחצן קטן עם 4 רגליים. התוכנית יכולה לבדוק אם הוא לחוץ, ולהגיב." },
+      { k: "usb", name: "כבל USB", hit: [[24.0, 21.8, 36.8, 9.4]],
+        text: "מחבר את הכרטיס למחשב. בהתחלה הוא רק מספק לכרטיס חשמל מהמחשב. בהמשך הוא גם מעביר נתונים: תוכניות מהמחשב אל הכרטיס, והודעות מהכרטיס אל המחשב. (בשרטוט הכבל מקופל.)" },
+      { k: "mm", name: "6 חוטי זכר-זכר", hit: [[0, WY - 0.8, L + 1, 7.6]],
+        text: "בשני הקצוות יש פין, שנכנס לחור בלוח. הצבעים: כחול, ירוק, צהוב, אדום, שחור ולבן. לכל צבע יהיה תפקיד משלו." },
+      { k: "mf", name: "חוט זכר-נקבה", hit: [[0, WY + 6.8, L + 1, 1.3]],
+        text: "בקצה אחד פין, ובקצה השני חור. את החור מלבישים על רגל של ה-ESP32 שלא נמצאת בתוך הלוח." }
     ];
-    container.innerHTML = `<div class="kit-grid">${items.map(it => `<div class="kit-card"><div class="kit-pic" dir="ltr">${it.svg}</div><b>${it.name}</b><span>${it.text}</span></div>`).join("")}</div>`;
+    pickPicture(container, [-0.5, -0.8, 61.4, 44.5], inner, items, "לחצו על חלק בתמונה, או על השם שלו, כדי לקרוא עליו.");
   };
 
   // ----- רכיב: מה יש בתוך הלחצן -----

@@ -48,11 +48,16 @@
 .pin-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 4px 0; font-size: .88rem; }
 .pin-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
 
-.kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.kit-card { background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
-.kit-pic { height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
-.kit-pic svg { max-width: 100%; max-height: 110px; }
-.kit-card span { font-size: .88rem; color: var(--muted); line-height: 1.45; }
+/* שרטוט שלוחצים על החלקים שלו (הערכה, חלקי ה-ESP32) */
+.pick { cursor: pointer; }
+.kit-ruler { font: 600 24px "Rubik", sans-serif; fill: #475569; text-anchor: middle; }
+.pick rect { fill: transparent; transition: fill .15s; }
+.pick:hover rect { fill: color-mix(in srgb, var(--topic) 12%, transparent); }
+.pick.sel rect { fill: color-mix(in srgb, var(--topic) 18%, transparent); stroke: var(--topic); stroke-width: 2; stroke-dasharray: 6 4; }
+.pick-names { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 2px 0; }
+.pick-btn { font: inherit; font-size: .88rem; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.pick-btn:hover { border-color: var(--topic); }
+.pick-btn.sel { background: var(--topic); border-color: var(--topic); color: #fff; }
 
 .btn-inside { background: #fff; border-radius: 14px; padding: 6px; max-width: 360px; margin: 0 auto; }
 .btn-inside svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -67,6 +72,4 @@
 @media (max-width: 600px) {
   .wire-table { font-size: .82rem; }
   .wire-table th, .wire-table td { padding: 6px 5px; }
-  .kit-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .kit-pic { height: 80px; } .kit-pic svg { max-height: 80px; }
 }

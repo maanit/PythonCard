@@ -7,9 +7,8 @@ LESSONS["blink"] = {
   steps: [
     { id: "b1", title: "מה זה ESP32?", blocks: [
       { type: "text", html: "<b>ESP32</b> הוא מחשב קטן על כרטיס אחד. אפשר לכתוב לו תוכניות בשפה <b>MicroPython</b>, גרסה של פייתון לכרטיסים קטנים." },
-      { type: "text", html: "לכרטיס יש <b>רגליים</b> (פינים). לכל רגל יש מספר, ואפשר לחבר אליה נורה, כפתור או חיישן." },
-      { type: "question", id: "b1q1", kind: "choice", question: "באיזו שפה נכתוב תוכניות ל-ESP32 באתר הזה?", choices: ["MicroPython", "Scratch", "Excel"], answer: "MicroPython",
-        hint: "קראו שוב את הפסקה הראשונה.", explanation: "MicroPython היא גרסה של פייתון שמתאימה לכרטיסים קטנים." }
+      { type: "widget", name: "esp-parts" },
+      { type: "text", html: "לכרטיס יש <b>רגליים</b> (פינים). לכל רגל יש מספר, ואפשר לחבר אליה רכיב: נורה, לחצן, זמזם (באזר) או חיישן." }
     ]},
     { id: "b2", title: "מדליקים נורה", blocks: [
       { type: "text", html: "בכרטיסים רבים יש נורה קטנה שמחוברת לרגל 2. התוכנית הזו מדליקה אותה:" },
