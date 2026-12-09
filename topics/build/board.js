@@ -250,7 +250,9 @@
     const focus = cfg.focus || [];
     const cls = id => focus.length ? (focus.includes(id) ? "focus" : "dim") : "";
 
-    const vb = cfg.view || [-1.4, AIR_Y - 1.3, 36.3, BOARD.y1 - AIR_Y + 1.8];
+    // בלי ה-ESP32 (וחוט הזכר-נקבה שעולה אליו) אין צורך במקום מעל הלוח
+    const above = parts.includes("esp") || wireIds.includes("mf");
+    const vb = cfg.view || (above ? [-1.4, AIR_Y - 1.3, 36.3, BOARD.y1 - AIR_Y + 1.8] : [-1.4, -0.6, 36.3, BOARD.y1 + 1.1]);
     let svg = `<svg viewBox="${vb.map(u).join(" ")}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(cfg.caption || "לוח החיבורים")}">`;
     svg += drawBreadboard(true);
     if (parts.includes("button")) svg += drawButton(cls("button"));
