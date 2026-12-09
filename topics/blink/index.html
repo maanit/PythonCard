@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>נורה מהבהבת | PythonCard</title>
+  <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="lesson-page">
+  <!-- יישום: נורה מהבהבת. התוכן נמצא ב-lesson.js בתיקייה הזו. -->
+  <header class="site-header">
+    <div class="container">
+      <a href="../../index.html" class="logo"><span class="logo-mark">⚡</span><span class="logo-text" dir="ltr">Python<b>Card</b></span></a>
+      <nav class="nav"></nav>
+    </div>
+  </header>
+
+  <div class="lesson-bar">
+    <div class="container">
+      <div class="lesson-head">
+        <h1 id="lesson-title"></h1>
+        <span id="crumb-title" hidden></span>
+        <div class="hero-progress">
+          <div class="progress-bar"><div class="progress-fill" id="lesson-progress"></div></div>
+          <span id="lesson-progress-label"></span>
+        </div>
+        <button type="button" class="btn ghost small" id="to-start">⟲ לתחילת השיעור</button>
+      </div>
+      <nav class="stepper" id="stepper" aria-label="שלבי השיעור"></nav>
+    </div>
+  </div>
+
+  <main class="container" id="stage"></main>
+
+  <footer class="site-footer">
+    <button type="button" class="link-btn" id="reset">איפוס התקדמות</button>
+    <div>PythonCard</div>
+  </footer>
+
+  <script>window.TOPIC_ID = "blink";</script>
+  <!-- משותף לכל היישומים -->
+  <script src="../topics.js"></script>
+  <script src="../../site.js"></script>
+  <script src="../../js/site.js"></script>
+  <script src="../../js/data-source.js"></script>
+  <script src="../../js/progress.js"></script>
+  <script src="../../js/ai.js"></script>
+  <script src="../../js/practice.js"></script>
+  <script src="../../js/widgets.js"></script>
+  <script src="../../js/notes.js"></script>
+  <!-- התוכן של היישום הזה -->
+  <script src="lesson.js"></script>
+  <script src="../../js/lesson.js"></script>
+  <script>Site.renderNav(Site.pageOf(window.TOPIC_ID));</script>
+</body>
+</html>

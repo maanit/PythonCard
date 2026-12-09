@@ -1,0 +1,72 @@
+/* ===== עיצוב השרטוטים בשיעור "הרכבת הכרטיס" ===== */
+.bb-wrap { background: #fff; border-radius: 14px; padding: 6px; }
+.bb-wrap svg { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.bb-wrap.esp-only { max-width: 720px; margin: 0 auto; }
+
+.bb-label { font: 600 9px "Rubik", sans-serif; fill: #64748b; text-anchor: middle; }
+.bb-num { font: 7px "Rubik", sans-serif; fill: #94a3b8; text-anchor: middle; }
+.bb-num.major { font-weight: 700; fill: #475569; font-size: 8px; }
+.bb-sign { font: 700 11px "Rubik", sans-serif; text-anchor: middle; }
+
+.bb-hole { cursor: pointer; }
+.bb-hole .hit { fill: transparent; }
+.bb-hole .h { fill: #64748b; transition: fill .15s; }
+.bb-hole:hover .h { fill: #334155; }
+.bb-hole.hl .h { fill: var(--topic); stroke: #fff; stroke-width: 1; }
+.bb-hole.hl .hit { fill: color-mix(in srgb, var(--topic) 22%, transparent); }
+
+.esp-label { font: 600 7.5px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; pointer-events: none; }
+.esp-small { font: 600 7px "Rubik", sans-serif; fill: #cbd5e1; text-anchor: middle; }
+.esp-small.start { text-anchor: start; }
+.esp-chip { font: 700 18px "Rubik", sans-serif; fill: #475569; text-anchor: middle; }
+.esp-pin { cursor: pointer; }
+.esp-pin .hit { fill: transparent; }
+.esp-pin:hover .hit, .esp-pin.sel .hit { fill: rgba(245, 158, 11, .35); }
+.scr-label { font: 600 7px "Rubik", sans-serif; fill: #e2e8f0; text-anchor: middle; }
+.scr-text { font: 700 22px "Rubik", sans-serif; fill: #38bdf8; text-anchor: middle; }
+.buz-plus { font: 700 13px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; }
+
+.part, .wire { cursor: pointer; transition: opacity .2s; }
+.wire.dim { opacity: .45; }
+.part.dim { filter: saturate(.25) brightness(1.35) contrast(.7); }
+.wire-hit { fill: none; stroke: transparent; stroke-width: 16px; }
+.wire-glow { fill: none; stroke: transparent; stroke-width: 14px; stroke-linecap: round; }
+.wire.focus .wire-glow { stroke: #f59e0b; opacity: .45; animation: bb-pulse 1.4s ease-in-out infinite; }
+.part.focus { animation: bb-glow 1.4s ease-in-out infinite; }
+@keyframes bb-pulse { 50% { opacity: .1; } }
+@keyframes bb-glow { 0%, 100% { filter: drop-shadow(0 0 2px #f59e0b) drop-shadow(0 0 6px #f59e0b); } 50% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .wire.focus .wire-glow, .part.focus { animation: none; } }
+
+.tag { pointer-events: none; }
+.tag rect { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.5; }
+.tag text { font: 700 10px "Rubik", sans-serif; fill: #92400e; text-anchor: middle; }
+
+.bb-info { margin: 10px 2px; min-height: 2.6em; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.6; }
+.hole { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+.sw { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 4px; vertical-align: -.18em; border: 1px solid #94a3b8; }
+
+.pin-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 4px 0; font-size: .88rem; }
+.pin-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
+
+.kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.kit-card { background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kit-pic { height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.kit-pic svg { max-width: 100%; max-height: 110px; }
+.kit-card span { font-size: .88rem; color: var(--muted); line-height: 1.45; }
+
+.btn-inside { background: #fff; border-radius: 14px; padding: 6px; max-width: 360px; margin: 0 auto; }
+.btn-inside svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.btn-inside .plunger { cursor: pointer; }
+.bi-col { font: 700 14px "Rubik", sans-serif; text-anchor: middle; }
+.btn-inside-ctrl { text-align: center; margin-top: 8px; }
+
+.wire-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .93rem; }
+.wire-table th, .wire-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+.wire-table th { background: var(--topic-soft); }
+.wire-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 600px) {
+  .wire-table { font-size: .82rem; }
+  .wire-table th, .wire-table td { padding: 6px 5px; }
+  .kit-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kit-pic { height: 80px; } .kit-pic svg { max-height: 80px; }
+}

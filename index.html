@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>PythonCard</title>
+  <meta name="description" content="לומדים לתכנת את כרטיס ESP32 בפייתון (MicroPython), צעד אחר צעד.">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-mark">⚡</span><span class="logo-text" dir="ltr">Python<b>Card</b></span></a>
+      <nav class="nav"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title" id="page-title"></h1>
+    <section class="topics" id="topic-grid"></section>
+  </main>
+
+  <footer class="site-footer">PythonCard</footer>
+
+  <script src="topics/topics.js"></script>
+  <script src="site.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/data-source.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/notes.js"></script>
+  <script>
+    // הדף שנבחר בתפריט (?page=...), או הדף הראשון
+    const pageId = new URLSearchParams(location.search).get("page") || SITE.pages[0].id;
+    const page = SITE.pages.find(p => p.id === pageId) || SITE.pages[0];
+    Site.renderNav(page.id);
+    document.getElementById("page-title").textContent = page.title;
+    document.title = page.title + " | PythonCard";
+    Notes.init("דף: " + page.title);
+    (async () => {
+      const grid = document.getElementById("topic-grid");
+      const list = Site.topicsOf(page.id);
+      if (!list.length) grid.innerHTML = `<p class="muted">אין עדיין יישומים בדף הזה.</p>`;
+      for (const t of list) {
+        const card = document.createElement(t.ready ? "a" : "div");
+        card.className = "topic-card" + (t.ready ? "" : " soon");
+        card.style.setProperty("--c", t.color);
+        if (t.ready) card.href = "topics/" + t.id + "/index.html?from=" + page.id;
+        let bottom = '<span class="badge">בקרוב</span>';
+        if (t.ready) {
+          const done = (await Progress.load(t.id)).steps.length;
+          const pct = Math.min(100, Math.round(done / t.steps * 100));
+          const label = done === 0 ? "התחילו ←" : done >= t.steps ? "הושלם" : "המשיכו ←";
+          bottom = `<div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="progress-label"><span>${Math.min(done, t.steps)}/${t.steps} שלבים</span><b>${label}</b></div></div>`;
+        }
+        card.innerHTML = `<div class="topic-icon">${t.icon}</div><h3>${t.title}</h3><p>${t.description}</p>${bottom}`;
+        grid.appendChild(card);
+        Notes.attach(card, { ref: page.id + " / " + t.id, where: `דף "${page.title}": כרטיס היישום ${t.title}`, snippet: t.description, order: 10 });
+      }
+    })();
+  </script>
+</body>
+</html>

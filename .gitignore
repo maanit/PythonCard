@@ -1,0 +1,10 @@
+# קבצים שלא שומרים בגיט
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+*.zip
+
+# חומרי מקור
+sources/
+.claude/settings.local.json
