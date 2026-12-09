@@ -13,6 +13,7 @@
 .bb-hole .h { fill: #64748b; transition: fill .15s; }
 .bb-hole:hover .h { fill: #334155; }
 .bb-hole.hl .h { fill: var(--topic); stroke: #fff; stroke-width: 1; }
+.bb-strips rect { fill: color-mix(in srgb, #f59e0b 30%, transparent); stroke: #d97706; stroke-width: 1.5; pointer-events: none; }
 .bb-hole.hl .hit { fill: color-mix(in srgb, var(--topic) 22%, transparent); }
 
 .esp-label { font: 600 7.5px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; pointer-events: none; }

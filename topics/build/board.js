@@ -258,6 +258,13 @@
     if (parts.includes("esp")) svg += drawEsp("board", cls("esp"));
     if (parts.includes("buzzer")) svg += drawBuzzer(cls("buzzer"));
     Object.entries(wires).forEach(([id, w]) => { svg += drawWire(id, w, cls(id)); });
+    // strips: פסי מתכת שמסומנים מההתחלה (למשל "T18" — עמודה 18 בחצי העליון, "TP" — פס ה-+ העליון). נעלמים בלחיצה הראשונה
+    if (cfg.strips) svg += `<g class="bb-strips">${cfg.strips.map(g => {
+      const [x0, y0, x1, y1] = RAIL_Y[g] !== undefined
+        ? [COL_X(RAIL_COLS[0]) + 0.5, RAIL_Y[g], COL_X(RAIL_COLS[RAIL_COLS.length - 1]) + 0.5, RAIL_Y[g]]
+        : [COL_X(+g.slice(1)), g[0] === "T" ? ROW_Y.f : ROW_Y.a, COL_X(+g.slice(1)), g[0] === "T" ? ROW_Y.j : ROW_Y.e];
+      return `<rect x="${u(Math.min(x0, x1) - 0.45)}" y="${u(Math.min(y0, y1) - 0.45)}" width="${u(Math.abs(x1 - x0) + 0.9)}" height="${u(Math.abs(y1 - y0) + 0.9)}" rx="${u(0.45)}"/>`;
+    }).join("")}</g>`;
     focus.forEach(f => {
       if (wires[f]) { svg += tag(wires[f].from) + tag(wires[f].to); }
       else (TAGS[f] || []).forEach(h => { svg += tag(h); });
@@ -277,7 +284,11 @@
       if (group) svgEl.querySelectorAll(`.bb-hole[data-g="${group}"]`).forEach(h => h.classList.add("hl"));
     }
 
+    if (cfg.strips) cfg.strips.forEach(g => svgEl.querySelectorAll(`.bb-hole[data-g="${g}"]`).forEach(h => h.classList.add("hl")));
+
     svgEl.addEventListener("click", e => {
+      const strips = svgEl.querySelector(".bb-strips");
+      if (strips && e.target.closest(".bb-hole, .esp-pin, .wire, .part")) strips.remove();
       const hit = { hole: null, group: null, pin: null, wire: null, part: null };
       const wireEl = e.target.closest(".wire"), pinEl = e.target.closest(".esp-pin"), holeEl = e.target.closest(".bb-hole"), partEl = e.target.closest(".part");
       if (wireEl) {
