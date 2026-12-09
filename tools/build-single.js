@@ -1,6 +1,7 @@
 // ===== בונה את כל האתר כקובץ HTML אחד =====
-// שימוש:  node tools/build-single.js
-// התוצאה: dist/pythoncard.html — מדביקים את כל התוכן שלו בגוגל סייט: הוספה ← הטמעה ← הטמעת קוד.
+// שימוש:  node tools/build-single.js          → dist/pythoncard.html (כל האתר)
+//         node tools/build-single.js build    → dist/pythoncard-build.html (רק היישום build; נפתח ישר בשיעור)
+// מדביקים את כל התוכן של הקובץ בגוגל סייט: הוספה ← הטמעה ← הטמעת קוד.
 //
 // איך זה עובד:
 // - כל קבצי האתר (HTML, JS, CSS, גופנים ותמונות) נכנסים לקובץ אחד, בתוך אובייקט FILES.
@@ -15,7 +16,10 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const OUT = path.join(ROOT, "dist", "pythoncard.html");
+const ONLY = process.argv[2] || null;            // יישום אחד בלבד (לא חובה)
+if (ONLY && !fs.existsSync(path.join(ROOT, "topics", ONLY, "index.html"))) { console.error(`אין יישום בשם ${ONLY} (צריך להיות topics/${ONLY}/index.html)`); process.exit(1); }
+const OUT = path.join(ROOT, "dist", ONLY ? `pythoncard-${ONLY}.html` : "pythoncard.html");
+const START = ONLY ? `topics/${ONLY}/index.html` : "index.html";
 const FAKE = "https://pythoncard.local/";
 const MIME = { ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp" };
 
@@ -63,10 +67,12 @@ const addJs = p => {
   files[p] = inlineImages(fixJs(read(p), p), path.posix.dirname(p));
 };
 ["site.js", "approvals.js", "topics/topics.js"].forEach(addJs);
+// יישום אחד: שאר היישומים מוסתרים (לא בדף הבית, לא בחיפוש ולא בקישור "להמשך")
+if (ONLY) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => id !== ${JSON.stringify(ONLY)}));\n`;
 fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).forEach(f => addJs("js/" + f));
 
 // ----- הדפים -----
-const topicDirs = fs.readdirSync(path.join(ROOT, "topics")).filter(d => exists(`topics/${d}/index.html`));
+const topicDirs = fs.readdirSync(path.join(ROOT, "topics")).filter(d => exists(`topics/${d}/index.html`) && (!ONLY || d === ONLY));
 const pagePaths = ["index.html", ...topicDirs.map(d => `topics/${d}/index.html`)];
 topicDirs.forEach(d => fs.readdirSync(path.join(ROOT, "topics", d)).filter(f => f.endsWith(".js")).forEach(f => addJs(`topics/${d}/${f}`)));
 
@@ -117,7 +123,7 @@ const shell = `<!DOCTYPE html>
 (function () {
   var FAKE = ${json(FAKE)}, FILES = ${json(files)}, STYLES = ${json(styles)}, PAGES = ${json(pages)};
   var frame = document.getElementById("pc-frame"), warn = document.getElementById("pc-warn");
-  var cur = { path: "index.html", search: "", hash: "" };
+  var cur = { path: ${json(START)}, search: "", hash: "" };
 
   // שמירה בדפדפן: אם אסור, שומרים בזיכרון עד שסוגרים את הדף
   var store = null, memOnly = false;
@@ -199,7 +205,7 @@ const shell = `<!DOCTYPE html>
     });
   };
 
-  show("index.html");
+  show(${json(START)});
 })();
 </script>
 </body>
