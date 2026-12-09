@@ -12,6 +12,42 @@
     `<div class="pc-svg ${cls}" dir="ltr"><svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${inner}</svg></div>`;
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // פריסה: השרטוט, ולידו (בטלפון: מתחתיו) לוח צד עם ההסבר, המשימה והכפתורים.
+  // כך מה שקורה אחרי לחיצה תמיד נראה בלי לגלול
+  const stage = (svgHtml, panelHtml, cls = "") =>
+    `<div class="pc-stage ${cls}">${svgHtml}<div class="pc-panel">${panelHtml}</div></div>`;
+
+  // משימות בשורה אחת: המשימה הנוכחית ונקודות התקדמות. מחזירה update(check) כמו missionList
+  function taskLine(box, tasks, done, alreadyDone) {
+    let cur = alreadyDone ? tasks.length : 0;
+    const paint = () => {
+      const dots = tasks.map((_, i) => `<i class="${i < cur ? "on" : ""}"></i>`).join("");
+      box.innerHTML = cur < tasks.length
+        ? `<span class="tl-dots">${dots}</span><span>🎯 ${tasks[cur].text}</span>`
+        : `<span class="tl-dots">${dots}</span><span class="tl-done">✓ השלמתם את כל המשימות</span>`;
+    };
+    paint();
+    if (alreadyDone) done();
+    return check => {
+      let moved = false;
+      while (cur < tasks.length && check(tasks[cur])) { cur++; moved = true; }
+      if (!moved) return;
+      paint();
+      box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+      if (cur === tasks.length) done();
+    };
+  }
+  // חלקים שלוחצים עליהם בשרטוט: גם במקלדת (Tab ו-Enter)
+  const focusable = html => html.replace(/<g data-k="(\w+)" class="part">/g, '<g data-k="$1" class="part" tabindex="0" role="button">')
+                                .replace(/<g class="part" data-k="(\w+)">/g, '<g class="part" data-k="$1" tabindex="0" role="button">');
+  function onPick(container, fn) {
+    container.addEventListener("click", e => { const el = e.target.closest("[data-k]"); if (el) fn(el.dataset.k); });
+    container.addEventListener("keydown", e => {
+      const el = e.target.closest && e.target.closest("[data-k]");
+      if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fn(el.dataset.k); }
+    });
+  }
+
   // צליל קצר (לזמזם). נוצר רק אחרי לחיצה של המשתמש
   let audio = null;
   function tone(on) {
@@ -95,18 +131,15 @@
   }
 
   Widgets["pc-parts"] = (container, cfg, done, alreadyDone) => {
-    const keys = Object.keys(PC_PARTS);
-    container.innerHTML = svgWrap("0 0 640 400", pcPicture(), "מחשב שולחני פתוח", "pick-svg")
-      + `<div class="pick-names">${keys.map(k => `<button type="button" class="pick-btn" data-k="${k}">${PC_PARTS[k].name}</button>`).join("")}</div>
-         <div class="pc-info" aria-live="polite">לחצו על חלק בתמונה, או על אחד השמות.</div>`;
+    container.innerHTML = stage(focusable(svgWrap("0 0 640 400", pcPicture(), "מחשב שולחני פתוח", "pick-svg")),
+      `<div class="pc-task"></div><div class="pc-info" aria-live="polite">לחצו על חלק בתמונה.</div>`);
     const info = container.querySelector(".pc-info");
-    const update = cfg.tasks ? missionList(container, cfg.tasks, done, alreadyDone) : (done(), null);
-    container.addEventListener("click", e => {
-      const el = e.target.closest("[data-k]");
-      if (!el) return;
-      const k = el.dataset.k, p = PC_PARTS[k];
+    const update = cfg.tasks ? taskLine(container.querySelector(".pc-task"), cfg.tasks, done, alreadyDone) : (done(), null);
+    if (!cfg.tasks) container.querySelector(".pc-task").remove();
+    onPick(container, k => {
+      const p = PC_PARTS[k];
       container.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("sel", x.dataset.k === k));
-      info.innerHTML = `<b>${p.name}</b>: ${p.text}`;
+      info.innerHTML = `<b>${p.name}</b><br>${p.text}`;
       if (update) update(t => t.k === k);
     });
   };
@@ -187,62 +220,74 @@
       ${keys.map(k => { const [x, y, w, h] = MOBO[k].box; return `<g class="part" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${MOBO[k].color}" stroke="#0f172a" stroke-width="1.5"/></g>`; }).join("")}
       <path d="M330 52 h46 M330 72 h46 M330 92 h46 M330 112 h46 M330 132 h46 M330 152 h46 M330 172 h46" stroke="#facc15" stroke-width="5" pointer-events="none"/>
       ${lbl("ram", 353, 205)}${lbl("power", 465, 176)}${lbl("usb", 45, 146)}${lbl("video", 45, 236)}${lbl("disk", 295, 247)}`;
-    container.innerHTML = svgWrap("0 0 512 290", inner, "לוח אם", "pick-svg")
-      + `<div class="pick-names">${keys.map(k => `<button type="button" class="pick-btn" data-k="${k}">${MOBO[k].name}</button>`).join("")}</div>
-         <div class="pc-info" aria-live="polite">לחצו על חלק בלוח, וראו את הקווים שמחברים אותו למעבד.</div>
-         <div class="mission-line">נסו ${need} חלקים שונים: <b class="count">0</b>/${need}</div>`;
-    const info = container.querySelector(".pc-info"), cnt = container.querySelector(".count");
+    container.innerHTML = stage(focusable(svgWrap("0 0 512 290", inner, "לוח אם", "pick-svg")),
+      `<div class="pc-task"></div><div class="pc-info" aria-live="polite">לחצו על חלק בלוח, וראו את הקווים שמחברים אותו למעבד.</div>`);
+    const info = container.querySelector(".pc-info");
+    const tasks = ["לחצו על חלק בלוח", "לחצו על חלק אחר", "ועוד חלק אחד"].slice(0, need).map((text, i) => ({ text, i }));
+    const update = taskLine(container.querySelector(".pc-task"), tasks, done, alreadyDone);
     const seen = new Set();
-    if (alreadyDone) { cnt.textContent = need; done(); }
-    container.addEventListener("click", e => {
-      const el = e.target.closest("[data-k]");
-      if (!el) return;
-      const k = el.dataset.k;
+    onPick(container, k => {
       container.querySelectorAll("[data-k]").forEach(x => x.classList.toggle("sel", x.dataset.k === k));
       container.querySelectorAll(".trace").forEach(t => t.classList.toggle("on", t.dataset.t === k));
-      info.innerHTML = `<b>${MOBO[k].name}</b>: ${MOBO[k].text}`;
+      info.innerHTML = `<b>${MOBO[k].name}</b><br>${MOBO[k].text}`;
       seen.add(k);
-      if (!alreadyDone) { cnt.textContent = Math.min(seen.size, need); if (seen.size >= need) done(); }
+      update(t => seen.size > t.i);
     });
   };
 
-  // ---------- 4. מיון לקבוצות ----------
+  // ---------- 4. מיון לקבוצות: כרטיס אחד בכל פעם ----------
+  // config: cats — הקבוצות; items [{ name, icon, ans: [קבוצות], why }]; hint — מה לכתוב כשטועים
+  // כשלפריט יש שתי תשובות (מסך מגע), מופיע גם כפתור "X וגם Y"
   Widgets["sort"] = (container, cfg, done, alreadyDone) => {
     const { cats, items } = cfg;
-    container.innerHTML = `<div class="sort-grid">${items.map((it, i) => `
-      <div class="sort-card" data-i="${i}">
-        <div class="sort-icon">${it.icon}</div><div class="sort-name">${it.name}</div>
-        <div class="sort-chips">${cats.map(c => `<button type="button" class="chip" data-c="${c}" aria-pressed="false">${c}</button>`).join("")}</div>
-        <div class="sort-why"></div>
-      </div>`).join("")}</div>
-      <div class="sort-bar"><button type="button" class="btn sort-check">בדיקה</button><span class="sort-msg" aria-live="polite">${cfg.hint || "סמנו לכל כרטיס את הקבוצה שלו. אפשר לסמן יותר מאחת."}</span></div>`;
-    const cards = [...container.querySelectorAll(".sort-card")], msg = container.querySelector(".sort-msg");
-    const chosen = items.map(() => new Set());
-    if (alreadyDone) {
-      items.forEach((it, i) => { it.ans.forEach(c => chosen[i].add(c)); paint(i); cards[i].classList.add("ok"); });
-      done();
+    const choices = cats.map(c => [c]);
+    items.forEach(it => { if (it.ans.length > 1 && !choices.some(ch => same(ch, it.ans))) choices.push(it.ans); });
+    function same(a, b) { return a.length === b.length && a.every(x => b.includes(x)); }
+    container.innerHTML = `<div class="sorter">
+      <div class="bins" style="--n:${cats.length}">${cats.map(c => `<div class="bin" data-c="${c}"><div class="bin-title">${c}</div><div class="bin-items"></div></div>`).join("")}</div>
+      <div class="sort-now">
+        <div class="sort-card"><div class="sort-icon"></div><div class="sort-name"></div></div>
+        <div class="sort-side">
+          <div class="sort-q"></div>
+          <div class="sort-choices">${choices.map((ch, i) => `<button type="button" class="btn ghost sort-ch" data-i="${i}">${ch.join(" וגם ")}</button>`).join("")}</div>
+        </div>
+      </div>
+      <div class="pc-info sort-msg" aria-live="polite"></div></div>`;
+    const card = container.querySelector(".sort-card"), msg = container.querySelector(".sort-msg");
+    const q = container.querySelector(".sort-q"), btns = [...container.querySelectorAll(".sort-ch")];
+    let cur = 0, busy = false;
+    const addToBins = it => it.ans.forEach(c => container.querySelector(`.bin[data-c="${c}"] .bin-items`)
+      .insertAdjacentHTML("beforeend", `<span class="bin-item" title="${it.name}">${it.icon}<small>${it.name}</small></span>`));
+    function show() {
+      if (cur >= items.length) {
+        card.innerHTML = `<div class="sort-icon">✓</div><div class="sort-name">סיימתם!</div>`;
+        card.classList.add("ok");
+        q.textContent = "מיינתם את כל הכרטיסים.";
+        btns.forEach(b => b.disabled = true);
+        return;
+      }
+      const it = items[cur];
+      card.className = "sort-card";
+      card.innerHTML = `<div class="sort-icon">${it.icon}</div><div class="sort-name">${it.name}</div>`;
+      q.innerHTML = `כרטיס ${cur + 1} מתוך ${items.length}: לאיזו קבוצה הוא שייך?`;
     }
-    function paint(i) {
-      cards[i].querySelectorAll(".chip").forEach(ch => { const on = chosen[i].has(ch.dataset.c); ch.classList.toggle("on", on); ch.setAttribute("aria-pressed", on); });
-    }
+    if (alreadyDone) { items.forEach(addToBins); cur = items.length; show(); done(); return; }
+    msg.textContent = cfg.intro || "בחרו קבוצה לכל כרטיס.";
+    show();
     container.addEventListener("click", e => {
-      const ch = e.target.closest(".chip");
-      if (!ch) return;
-      const i = +ch.closest(".sort-card").dataset.i, c = ch.dataset.c;
-      chosen[i].has(c) ? chosen[i].delete(c) : chosen[i].add(c);
-      cards[i].classList.remove("ok", "bad");
-      paint(i);
-    });
-    container.querySelector(".sort-check").addEventListener("click", () => {
-      let wrong = 0;
-      items.forEach((it, i) => {
-        const ok = chosen[i].size === it.ans.length && it.ans.every(c => chosen[i].has(c));
-        cards[i].classList.toggle("ok", ok); cards[i].classList.toggle("bad", !ok);
-        cards[i].querySelector(".sort-why").innerHTML = ok && it.why ? it.why : "";
-        if (!ok) wrong++;
-      });
-      if (wrong) msg.textContent = `${wrong === 1 ? "כרטיס אחד עוד לא נכון" : wrong + " כרטיסים עוד לא נכונים"}. תקנו ובדקו שוב.`;
-      else { msg.textContent = "✓ הכול נכון!"; done(); }
+      const b = e.target.closest(".sort-ch");
+      if (!b || busy || cur >= items.length) return;
+      const it = items[cur];
+      if (same(choices[+b.dataset.i], it.ans)) {
+        busy = true;
+        card.classList.add("ok");
+        msg.innerHTML = `✓ <b>${it.name}</b>: ${it.ans.join(" וגם ")}. ${it.why || ""}`;
+        addToBins(it);
+        setTimeout(() => { cur++; busy = false; show(); if (cur >= items.length) done(); }, it.why ? 1400 : 700);
+      } else {
+        card.classList.remove("bad"); void card.offsetWidth; card.classList.add("bad");
+        msg.innerHTML = `לא בדיוק. ${it.hint || cfg.hint || "נסו שוב."}`;
+      }
     });
   };
 
@@ -254,10 +299,10 @@
       <text x="45" y="362" class="lbl small">שקע · 230V</text>
       <path d="M80 295 C120 295 120 332 165 332" class="cable thick"/>
       <g transform="translate(120 0)">${pcPicture(false)}</g>`;
-    container.innerHTML = svgWrap("0 0 760 400", inner, "מחשב עם ספק כוח", "power-svg off")
-      + `<div class="power-ctrl"><button type="button" class="power-btn" aria-pressed="false"><span>⏻</span> הדלקה</button></div>
-         <div class="power-volts" hidden>ספק הכוח: 230V מהשקע ← <b>12V</b> למעבד, <b>5V</b> ו-<b>3.3V</b> לשאר החלקים</div>
-         <div class="pc-info" aria-live="polite">המחשב מחובר לשקע, אבל כבוי. לחצו על כפתור ההדלקה.</div>`;
+    container.innerHTML = stage(svgWrap("0 0 760 400", inner, "מחשב עם ספק כוח", "power-svg off"),
+      `<div class="power-ctrl"><button type="button" class="power-btn" aria-pressed="false"><span>⏻</span> הדלקה</button></div>
+       <div class="pc-info" aria-live="polite">המחשב מחובר לשקע, אבל כבוי. לחצו על כפתור ההדלקה.</div>
+       <div class="power-volts" hidden>230V מהשקע ← ספק הכוח ← <b>12V</b>, <b>5V</b> ו-<b>3.3V</b> לחלקים</div>`);
     const wrap = container.querySelector(".power-svg"), btn = container.querySelector(".power-btn");
     const info = container.querySelector(".pc-info"), volts = container.querySelector(".power-volts");
     let on = false;
@@ -292,10 +337,10 @@
       <text x="550" y="145" class="lbl small">מקלדת · קלט</text>
       <path d="M470 90 H380" class="df-wire"/><path d="M290 90 H208" class="df-wire"/>
       <g class="df-bits"></g>`;
-    container.innerHTML = svgWrap("0 0 640 195", inner, "מקלדת, מעבד ומסך")
-      + `<div class="df-keys">${Object.keys(KEYS).map(k => `<button type="button" class="df-key" data-key="${k}">${k}</button>`).join("")}</div>
+    container.innerHTML = stage(svgWrap("0 0 640 195", inner, "מקלדת, מעבד ומסך"),
+      `<div class="df-keys">${Object.keys(KEYS).map(k => `<button type="button" class="df-key" data-key="${k}">${k}</button>`).join("")}</div>
          <div class="pc-info df-info" aria-live="polite">לחצו על מקש.</div>
-         <div class="mission-line">הקלידו ${need} אותיות: <b class="count">0</b>/${need}</div>`;
+         <div class="mission-line">הקלידו ${need} אותיות: <b class="count">0</b>/${need}</div>`, "df");
     const bitsG = container.querySelector(".df-bits"), text = container.querySelector(".df-text"), cpu = container.querySelector(".df-cpu");
     const info = container.querySelector(".df-info"), cnt = container.querySelector(".count"), btns = [...container.querySelectorAll(".df-key")];
     let typed = 0, busy = false;
@@ -346,9 +391,9 @@
       <!-- מחשב נייד -->
       <rect x="10" y="110" width="110" height="74" rx="6" fill="#334155"/><rect x="18" y="118" width="94" height="58" rx="2" fill="#38bdf8" class="esp-laptop"/>
       <path d="M2 188 H128 L120 198 H10 Z" fill="#64748b"/>
-      <text x="65" y="222" class="lbl small">מחשב</text>
+      <text x="65" y="222" class="lbl small">מחשב</text><text x="145" y="145" class="lbl small usb-t">USB</text>
       <!-- כבל USB -->
-      <g class="esp-usb"><path d="M120 160 C140 160 140 170 168 170" class="cable thick"/><rect x="160" y="163" width="14" height="14" rx="3" fill="#e5e7eb" stroke="#64748b"/></g>
+      <g class="esp-usb esp-plug" tabindex="0" role="button" aria-label="כבל USB: לחצו כדי לנתק או לחבר"><path d="M120 160 C140 160 140 170 168 170" class="usb-hit"/><path d="M120 160 C140 160 140 170 168 170" class="cable thick"/><rect x="160" y="163" width="14" height="14" rx="3" fill="#e5e7eb" stroke="#64748b"/></g>
       <!-- הכרטיס -->
       <g class="esp-board">
         <rect x="170" y="104" width="250" height="132" rx="8" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>${pins}
@@ -368,16 +413,16 @@
       <g class="esp-buzzer"><circle cx="500" cy="60" r="30" fill="#111827"/><circle cx="500" cy="60" r="6" fill="#374151"/>
         <path d="M540 40 q12 20 0 40 M552 30 q20 30 0 60 M564 20 q26 40 0 80" class="waves"/>
         <text x="500" y="112" class="lbl small">זמזם · פלט</text></g>`;
-    container.innerHTML = svgWrap("0 0 600 360", inner, "כרטיס ESP32 עם לחצן וזמזם", "esp-sim")
-      + `<div class="power-ctrl"><button type="button" class="btn ghost small esp-plug">🔌 ניתוק הכבל</button></div>
-         <div class="pc-info" aria-live="polite">לחצו על הלחצן בשרטוט והחזיקו.</div>`;
+    container.innerHTML = stage(svgWrap("0 20 600 335", inner, "כרטיס ESP32 עם לחצן וזמזם", "esp-sim"),
+      `<div class="pc-task"></div>
+       <div class="pc-info" aria-live="polite">לחצו על הלחצן האדום בשרטוט והחזיקו.</div>`);
     const tasks = [
       { text: "לחצו על הלחצן", t: "press" },
-      { text: "נתקו את כבל ה-USB ולחצו שוב על הלחצן", t: "press-off" },
-      { text: "חברו את הכבל בחזרה", t: "plug" }
+      { text: "נתקו את כבל ה-USB (לחצו על הכבל), ולחצו שוב על הלחצן", t: "press-off" },
+      { text: "חברו את הכבל בחזרה (לחצו עליו שוב)", t: "plug" }
     ];
-    const update = missionList(container, tasks, done, alreadyDone);
-    const wrap = container.querySelector(".esp-sim"), btn = container.querySelector(".esp-button");
+    const update = taskLine(container.querySelector(".pc-task"), tasks, done, alreadyDone);
+    const wrap = container.querySelector(".pc-svg.esp-sim"), btn = container.querySelector(".esp-button");
     const dots = container.querySelector(".esp-dots"), info = container.querySelector(".pc-info"), plug = container.querySelector(".esp-plug");
     let powered = true, down = false, anim = 0;
 
@@ -428,15 +473,16 @@
     ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, release));
     btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); press(); } });
     btn.addEventListener("keyup", release);
-    plug.addEventListener("click", () => {
+    const toggle = () => {
       release();
       powered = !powered;
       wrap.classList.toggle("unplugged", !powered);
-      plug.textContent = powered ? "🔌 ניתוק הכבל" : "🔌 חיבור הכבל";
       info.innerHTML = powered
         ? "הכרטיס מקבל חשמל דרך כבל ה-USB, והתוכנית שבזיכרון שלו מתחילה לרוץ מההתחלה."
         : "הכבל מנותק: אין חשמל, והכרטיס כבוי.";
       if (powered) update(t => t.t === "plug");
-    });
+    };
+    plug.addEventListener("click", toggle);
+    plug.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   };
 })();
