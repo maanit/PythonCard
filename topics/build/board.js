@@ -59,7 +59,7 @@
     "RX":  { cat: "avoid", text: "GPIO 3. דרכה הכרטיס מקבל מידע מהמחשב (למשל תוכנית חדשה) דרך כבל ה-USB. לא מחברים אליה כלום." },
     "TX":  { cat: "avoid", text: "GPIO 1. דרכה הכרטיס שולח מידע למחשב דרך כבל ה-USB. לא מחברים אליה כלום." },
     "G22": { cat: "used", text: "GPIO 22. בשיעור הזה: החוט הצהוב מחבר אותה ל-SCL של המסך. היא נותנת את הקצב: מתי לקרוא כל פיסת מידע." },
-    "G23": { cat: "used", text: "GPIO 23. בשיעור הזה: החוט האדום מחבר אותה לרגל ה-+ של הזמזם. דרכה התוכנית משמיעה צלילים." }
+    "G23": { cat: "used", text: "GPIO 23. בשיעור הזה: החוט האדום מחבר אותה לרגל ה-+ של הזמזם. באמצעותה שולטים על הזמזם." }
   };
 
   // החוטים: מאיפה, לאן, ונקודת עזר לקימור
@@ -75,8 +75,10 @@
   const PART_NAMES = { esp: "כרטיס ה-ESP32", screen: "המסך", buzzer: "הזמזם", button: "הלחצן" };
   const LEGS = {
     esp:    [],
-    screen: [{ h: "f25", t: "רגל GND של המסך" }, { h: "f26", t: "רגל VCC של המסך" }, { h: "f27", t: "רגל SCL של המסך" }, { h: "f28", t: "רגל SDA של המסך" }],
-    buzzer: [{ h: "j22", t: "רגל הפלוס של הזמזם" }, { h: "j25", t: "רגל המינוס של הזמזם" }],
+    // d: מה הרגל עושה
+    screen: [{ h: "f25", t: "רגל GND של המסך", d: "אדמה (מינוס) למסך" }, { h: "f26", t: "רגל VCC של המסך", d: "מכאן המסך מקבל חשמל (3.3 וולט)" },
+             { h: "f27", t: "רגל SCL של המסך", d: "הקצב: אומרת למסך מתי לקרוא כל פיסת מידע" }, { h: "f28", t: "רגל SDA של המסך", d: "הנתונים: מה לצייר על המסך" }],
+    buzzer: [{ h: "j22", t: "רגל הפלוס של הזמזם", d: "דרכה התוכנית שולטת על הזמזם" }, { h: "j25", t: "רגל המינוס של הזמזם", d: "אדמה (מינוס) לזמזם" }],
     button: [{ h: "a1", t: "רגל של הלחצן" }, { h: "d1", t: "רגל של הלחצן" }, { h: "a3", t: "רגל של הלחצן" }, { h: "d3", t: "רגל של הלחצן" }]
   };
   const TAGS = { esp: ["j1", "j19"], screen: ["f25", "f28"], buzzer: ["j22", "j25"], button: ["a1", "d3"] };
@@ -172,8 +174,9 @@
     s += `<rect x="${u(SCR_CX - 2)}" y="${u(SCR.y1 - 1.5)}" width="${u(4)}" height="${u(0.9)}" rx="3" fill="#c2410c"/>`;
     ["GND", "VCC", "SCL", "SDA"].forEach((t, i) => {
       const x = COL_X(25 + i);
+      s += `<g class="leg" data-leg="f${25 + i}"><rect class="hit" x="${u(x - 0.5)}" y="${u(ROW_Y.f - 0.5)}" width="${P}" height="${u(1.9)}"/>`;
       s += `<rect x="${u(x - 0.3)}" y="${u(ROW_Y.f - 0.3)}" width="${u(0.6)}" height="${u(0.6)}" rx="1.5" fill="#d4a017" stroke="#a16207" stroke-width=".8"/>`;
-      s += `<text x="${u(x)}" y="${u(ROW_Y.f + 1.0)}" class="scr-label">${t}</text>`;
+      s += `<text x="${u(x)}" y="${u(ROW_Y.f + 1.0)}" class="scr-label">${t}</text></g>`;
     });
     return s + `</g>`;
   }
@@ -229,16 +232,16 @@
   // ----- תיאור של חור: מה מחובר אליו -----
   function describe(id, parts, wires) {
     const g = groupOf(id);
-    const things = [];
+    const things = [], roles = [];
     if (g[0] === "T" && parts.includes("esp")) {
       const c = +g.slice(1);
-      if (c <= 19) things.push(`רגל ${ltr(BOTTOM[c - 1])} של ה-ESP32`);
+      if (c <= 19) { things.push(`רגל ${ltr(BOTTOM[c - 1])} של ה-ESP32`); roles.push(`${ltr(BOTTOM[c - 1])}: ${PIN_INFO[BOTTOM[c - 1]].text}`); }
     }
-    parts.forEach(p => (LEGS[p] || []).forEach(l => { if (groupOf(l.h) === g) things.push(`${l.t} (${ltr(l.h)})`); }));
+    parts.forEach(p => (LEGS[p] || []).forEach(l => { if (groupOf(l.h) === g) { things.push(`${l.t} (${ltr(l.h)})`); if (l.d) roles.push(`${l.t}: ${l.d}.`); } }));
     Object.entries(wires).forEach(([wid, w]) => [w.from, w.to].forEach(h => { if (h[0] !== "T" && groupOf(h) === g) things.push(`${w.name} (${ltr(h)})`); }));
     const name = id.startsWith("R") ? `חור בפס ${id.includes("N") ? "−" : "+"}` : `החור ${ltr(id)}`;
     if (!things.length) return `${name}. אין עדיין שום דבר מחובר ${id.startsWith("R") ? "לפס הזה" : "לעמודה הזו"}.`;
-    return `${name} מחובר ל: ${[...new Set(things)].join(" · ")}`;
+    return `${name} מחובר ל: ${[...new Set(things)].join(" · ")}` + roles.map(r => `<br>${r}`).join("");
   }
 
   // ----- רכיב: הלוח -----
@@ -293,6 +296,7 @@
       if (strips && e.target.closest(".bb-hole, .esp-pin, .wire, .part")) strips.remove();
       const hit = { hole: null, group: null, pin: null, wire: null, part: null };
       const wireEl = e.target.closest(".wire"), pinEl = e.target.closest(".esp-pin"), holeEl = e.target.closest(".bb-hole"), partEl = e.target.closest(".part");
+      const legEl = e.target.closest(".leg");
       if (wireEl) {
         const w = wires[wireEl.dataset.wire];
         hit.wire = wireEl.dataset.wire;
@@ -305,6 +309,12 @@
         if (row === "B") { hit.group = "T" + col; light(hit.group); }
         else light(null);
         info.innerHTML = `רגל ${ltr(label)}: ${PIN_INFO[label].text}` + (row === "B" ? ` החורים ${ltr("f" + col)} עד ${ltr("i" + col)} מחוברים אליה.` : "");
+      } else if (legEl) {
+        // רגל של רכיב (למשל של המסך): מה היא עושה, ואילו חורים מחוברים אליה
+        const h = legEl.dataset.leg, l = Object.values(LEGS).flat().find(x => x.h === h);
+        hit.hole = h; hit.group = groupOf(h);
+        light(hit.group);
+        info.innerHTML = `<b>${l.t}</b> (${ltr(h)}): ${l.d}. החורים שנדלקו מחוברים אליה.`;
       } else if (holeEl) {
         hit.hole = holeEl.dataset.h; hit.group = holeEl.dataset.g;
         light(hit.group);

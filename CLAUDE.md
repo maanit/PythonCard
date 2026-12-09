@@ -15,7 +15,7 @@
 - מפתחות השמירה בדפדפן מתחילים ב-`pycard-` (כדי לא להתנגש עם MyMath כששניהם פתוחים מאותו שרת מקומי).
 
 ## בלוקים בשיעור
-`text`, `big`, `tip`, `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`), `widget`, ו-`code`:
+`text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`), `widget`, ו-`code`:
 ```js
 { type: "code", title: "לא חובה", code: `
 from machine import Pin

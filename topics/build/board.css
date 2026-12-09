@@ -23,6 +23,9 @@
 .esp-pin { cursor: pointer; }
 .esp-pin .hit { fill: transparent; }
 .esp-pin:hover .hit, .esp-pin.sel .hit { fill: rgba(245, 158, 11, .35); }
+.leg { cursor: pointer; }
+.leg .hit { fill: transparent; }
+.leg:hover .hit { fill: rgba(245, 158, 11, .35); }
 .scr-label { font: 600 7px "Rubik", sans-serif; fill: #e2e8f0; text-anchor: middle; }
 .scr-text { font: 700 22px "Rubik", sans-serif; fill: #38bdf8; text-anchor: middle; }
 .buz-plus { font: 700 13px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; }

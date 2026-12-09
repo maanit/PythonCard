@@ -82,8 +82,10 @@
     let gate = false;
 
     if (block.type === "text") el.innerHTML = block.html;
-    else if (block.type === "big") { el.innerHTML = block.html; if (block.small) el.classList.add("small"); }   // משפט מודגש באותיות גדולות. small: true — גופן קטן יותר, למשפט ארוך
-    else if (block.type === "tip") el.innerHTML = `<div class="tip-icon">💡</div><div>${block.html}</div>`;
+    // משפט מודגש באותיות גדולות. small: true — גופן קטן יותר, למשפט ארוך. color — צבע האותיות (למשל "#1d4ed8")
+    else if (block.type === "big") { el.innerHTML = block.html; if (block.small) el.classList.add("small"); if (block.color) el.style.color = block.color; }
+    // warn: true — אזהרה: אדום ובאותיות גדולות
+    else if (block.type === "tip") { el.innerHTML = `<div class="tip-icon">${block.warn ? "⚠️" : "💡"}</div><div>${block.html}</div>`; if (block.warn) el.classList.add("warn"); }
     else if (block.type === "example") el.innerHTML = `<div class="example-title">${block.title || "דוגמה"}</div><div>${block.html}</div>`;
     // קוד פייתון: block.code (טקסט רגיל), block.title (לא חובה). עם כפתור העתקה
     else if (block.type === "code") {
