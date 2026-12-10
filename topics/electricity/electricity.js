@@ -4,14 +4,15 @@
 //   Widgets["ex-switch"]  — מעגל עם סוללה, נורה ומתג
 //   Widgets["ex-predict"] — ארבעה מעגלים: מנחשים אילו נורות יידלקו
 //   Widgets["ex-voltage"] — מתח: מיכל מים, ומעגל עם 1–3 סוללות. סרגל מתחים (1.5V עד 230V)
-//   Widgets["ex-current"] — זרם: שני מונים שסופרים אלקטרונים בשני מקומות במעגל
+//   Widgets["ex-current"] — זרם: שני מונים שסופרים אלקטרונים בשני מקומות במעגל (באמפר)
 //   Widgets["ex-resist"]  — התנגדות: צינור צר, ונגד שמשנים את ערכו
 //   Widgets["ex-ohm"]     — חוק אוהם: מחוונים למתח ולהתנגדות, מד זרם ומשולש V/I/R
 //   Widgets["ex-power"]   — הספק: מחוונים למתח ולזרם, נורה שמתחממת, והשוואה למכשירים
-//   Widgets["ex-short"]   — קצר: חוט שעוקף את הנורה
-//   Widgets["ex-series"]  — טור ומקביל: מוציאים נורות
-//   Widgets["ex-led"]     — LED ונגד: כיוון ה-LED, ונגדים בגדלים שונים
-//   Widgets["ex-pin"]     — רגל של ה-ESP32 מדליקה LED (ומנוע שצריך זרם גדול מדי)
+//   Widgets["ex-short"]   — קצר בסוללה: חוט שעוקף את הנורה, והנזק שהולך וגדל
+//   Widgets["ex-board"]   — ESP32 עם לחצן (G4) וזמזם (G23): הלחצן הוא מתג
+//   Widgets["ex-bshort"]  — קצר בכרטיס: חוט בין 3V3 ל-GND, והמחשב מכבה את ה-USB
+//   Widgets["ex-home"]    — מעגל הסוללה ליד המעגל בבית: לחיצה על חלק מראה את החלק המקביל
+//   Widgets["ex-breaker"] — לוח חשמל עם מפסק: מכשירים במקביל, עומס וקצר
 //   Widgets["ex-match"]   — סיכום: מתאימים מושג ליחידה ולהסבר
 
 (function () {
@@ -89,12 +90,35 @@
       }));
       if (already) { box.querySelector(`[data-i="${q.answer}"]`).classList.add("correct"); win(); }
     }
-    if (!already) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (PREVIEW) box.insertAdjacentHTML("beforeend", `<div class="ex-preview">${q.hint ? `<div><b>רמז אחרי טעות:</b> ${q.hint}</div>` : ""}<div><b>אחרי תשובה נכונה:</b> ✓ נכון. ${q.why || ""}</div></div>`);
+    else if (!already) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ---------- מצב הערות (?notes=1) ----------
+  // כל המשימות והשאלה מוצגות מיד, ולכל חלק יש כפתור 📝
+  const PREVIEW = typeof Notes !== "undefined" && Notes.enabled;
+  let current = "", seq = 0;   // שם הרכיב שנבנה עכשיו, ומספור ההערות בתוכו
+  function note(el, part, where) {
+    if (!PREVIEW || !el) return;
+    const k = document.querySelector(".step-kicker"), t = document.querySelector(".step-title");
+    const n = k ? parseInt(k.textContent.replace(/\D+/g, " ").trim(), 10) || 0 : 0;
+    const title = t ? t.textContent.replace("📝", "").trim() : "";
+    Notes.attach(el, { ref: `${current} / ${part}`, where: `שלב ${n} (${title}), ${where}`, order: (n - 1) * 100 + 50 + (seq++) });
+  }
+  // לוח הצד במצב הערות: רשימת כל המשימות, ההסבר והשאלה
+  function previewPanel(container, tasks, q) {
+    const taskEl = container.querySelector(".ex-task"), qEl = container.querySelector(".ex-quiz");
+    taskEl.classList.add("ex-tasklist");
+    taskEl.innerHTML = tasks.map((t, i) => `<div class="ex-tl-item">🎯 ${i + 1}. ${t.text}</div>`).join("");
+    taskEl.querySelectorAll(".ex-tl-item").forEach((el, i) => note(el, `משימה ${i + 1}`, `משימה ${i + 1}`));
+    note(container.querySelector(".ex-info"), "הסבר", "ההסבר בלוח הצד (משתנה לפי מה שלוחצים)");
+    if (q) { ask(qEl, q, () => {}, false); note(qEl, "שאלה", "השאלה בסוף הרכיב"); }
   }
 
   // משימות, ואחריהן שאלה. רק כשעונים נכון על השאלה, הרכיב הושלם
   function setup(container, tasks, q, done, already) {
     const taskEl = container.querySelector(".ex-task"), qEl = container.querySelector(".ex-quiz");
+    if (PREVIEW) { previewPanel(container, tasks, q); done(); return () => {}; }
     const end = () => {
       if (!q) return done();
       taskEl.hidden = true;
@@ -178,7 +202,7 @@
 
   // נגד: פסי הצבע לפי הערך (4 פסים: ספרה, ספרה, כופל, דיוק)
   const BANDS = {
-    0: ["#111827"], 10: ["#7c2d12", "#111827", "#111827", "#ca8a04"], 20: ["#dc2626", "#111827", "#111827", "#ca8a04"],
+    0: ["#111827"], 1: ["#7c2d12", "#111827", "#ca8a04", "#ca8a04"], 4: ["#facc15", "#111827", "#ca8a04", "#ca8a04"], 10: ["#7c2d12", "#111827", "#111827", "#ca8a04"], 20: ["#dc2626", "#111827", "#111827", "#ca8a04"],
     47: ["#facc15", "#7c3aed", "#111827", "#ca8a04"], 50: ["#16a34a", "#111827", "#111827", "#ca8a04"],
     100: ["#7c2d12", "#111827", "#7c2d12", "#ca8a04"], 220: ["#dc2626", "#dc2626", "#7c2d12", "#ca8a04"],
     1000: ["#7c2d12", "#111827", "#dc2626", "#ca8a04"]
@@ -191,14 +215,6 @@
   };
   const resistor = (x, y, R) => `<g class="res" transform="translate(${x} ${y})">${resistorInner(R)}</g>`;
 
-  // LED: הרגליים מגיעות לחוט בנקודה (0, 0). הרגל הארוכה (+) מימין
-  const LED_SHAPE = `<circle cy="-60" r="46" class="led-glow"/>
-    <path d="M-6 -38 V-16 L-20 0" class="leg"/>
-    <path d="M6 -38 V-27 L13 -21 V-11 L20 0" class="leg"/>
-    <rect x="-17" y="-44" width="34" height="7" rx="2" class="led-rim"/>
-    <path d="M-14 -44 V-64 A14 14 0 0 1 14 -64 V-44 Z" class="led-dome"/>
-    <g class="smoke"><circle cx="-5" cy="-84" r="7"/><circle cx="6" cy="-94" r="9"/><circle cx="-2" cy="-108" r="11"/></g>`;
-
   // מעגל מלבני רגיל: הסוללה בצד שמאל. האלקטרונים יוצאים מהמינוס (למטה) וחוזרים לפלוס (למעלה)
   const loop = (l, t, r, b) => [[l, b], [r, b], [r, t], [l, t]];
 
@@ -209,6 +225,7 @@
       <g class="dots"></g>
       ${battV(90, 190, 90, "1.5V")}
       ${bulb(300, 90)}
+      <rect x="277" y="283" width="46" height="14" class="gap"/>
       <g class="sw" tabindex="0" role="button" aria-label="מתג: לחצו כדי לסגור או לפתוח">
         <rect x="245" y="220" width="110" height="90" class="hit"/>
         <circle cx="270" cy="290" r="7" class="sw-pin"/><circle cx="330" cy="290" r="7" class="sw-pin"/>
@@ -219,7 +236,7 @@
       <text x="300" y="333" class="t">מתג</text>`;
     container.innerHTML = stage(svgWrap("0 0 600 345", inner, "מעגל חשמלי: סוללה, נורה ומתג"), panel());
     const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info"), b = container.querySelector(".bulb");
-    info.innerHTML = "הנקודות הכחולות הן <b>אלקטרונים</b>: חלקיקים קטנים מאוד שנמצאים בתוך החוט. לחצו על המתג.";
+    info.innerHTML = "הנקודות הכחולות מייצגות <b>אלקטרונים</b>: חלקיקים קטנים מאוד שנמצאים בתוך החוט. לחצו על המתג.";
     const f = flow(container.querySelector(".dots"), loop(90, 90, 510, 290), { gap: 30 });
     animate(container, dt => f.step(dt));
     const update = setup(container, [
@@ -257,6 +274,7 @@
         why: "המתג סגור, ולכן המעגל סגור והנורה נדלקת." }
     ];
     const ORIG = [[0, 0], [300, 0], [0, 180], [300, 180]];
+    const NUM = [2, 1, 4, 3];   // מספור מימין לשמאל, כמו שקוראים בעברית
     const inner = CASES.map((c, i) => `<g class="cell" data-i="${i}" tabindex="0" role="button" aria-label="מעגל ${i + 1}" transform="translate(${ORIG[i][0]} ${ORIG[i][1]})">
         <rect x="6" y="6" width="288" height="168" rx="14" class="cell-bg"/>
         <path d="${c.wire}" class="w thin"/>${c.extra || ""}
@@ -264,6 +282,7 @@
         ${battH(150, 140, 0.7)}${bulb(150, 62, 0.75)}
         <g class="badge"><rect x="14" y="14" width="96" height="28" rx="14"/><text x="62" y="33" class="t s">?</text></g>
         <text x="268" y="34" class="mark"></text>
+        <text x="274" y="163" class="num s mut">${NUM[i]}</text>
       </g>`).join("");
     container.innerHTML = stage(svgWrap("0 0 600 360", inner, "ארבעה מעגלים קטנים"),
       panel(`<button type="button" class="btn ex-check" disabled>בדיקה</button>`));
@@ -300,7 +319,7 @@
       if (checked) {
         if (guess[i] === CASES[i].ok) { info.innerHTML = CASES[i].why; return; }
         guess[i] = CASES[i].ok; paint();
-        info.innerHTML = "<b>מעגל " + (i + 1) + ":</b> " + CASES[i].why;
+        info.innerHTML = "<b>מעגל " + NUM[i] + ":</b> " + CASES[i].why;
         if (guess.every((g, j) => g === CASES[j].ok)) setTimeout(finish, 1200);
         return;
       }
@@ -315,6 +334,17 @@
       else info.innerHTML = `${good} מתוך 4 נכונים. לחצו על המעגלים שמסומנים באדום, כדי לראות למה.`;
     });
     if (already) { CASES.forEach((c, i) => { guess[i] = c.ok; }); checked = true; reveal(); paint(); finish(); }
+    if (PREVIEW) {
+      note(container.querySelector(".ex-task"), "משימה", "המשימה");
+      note(info, "הסבר", "ההסבר בלוח הצד");
+      const list = document.createElement("div");
+      list.className = "ex-preview";
+      list.innerHTML = "<b>ההסברים שמופיעים אחרי בדיקה:</b>" + [1, 0, 3, 2].map(i =>
+        `<div class="ex-tl-item">מעגל ${NUM[i]} (${CASES[i].ok ? "נדלקת" : "לא נדלקת"}): ${CASES[i].why}</div>`).join("");
+      container.querySelector(".ex-panel").appendChild(list);
+      list.querySelectorAll(".ex-tl-item").forEach((el, k) => note(el, `הסבר מעגל ${k + 1}`, `ההסבר של מעגל ${k + 1}`));
+      done();
+    }
   };
 
   // ---------- 3. מתח ----------
@@ -401,26 +431,26 @@
       <path d="M90 145 V90 H510 V290 H90 V235" class="w"/>
       <line x1="220" y1="268" x2="220" y2="312" class="gate"/><line x1="488" y1="200" x2="532" y2="200" class="gate"/>
       <g class="dots"></g>
-      ${battV(90, 190, 90, "1.5V")}
+      ${battV(90, 190, 90, "3V")}
       ${bulb(300, 90)}
       ${badge(220, 244, "מונה א", "ca")}${badge(436, 200, "מונה ב", "cb")}
-      <text x="300" y="165" class="t big amp">זרם: 150 mA</text>`;
+      <text x="300" y="165" class="t big amp">זרם: 1A</text>`;
     container.innerHTML = stage(svgWrap("0 0 600 330", inner, "זרם: שני מונים במעגל"),
-      panel(`<div class="ex-seg" role="group" aria-label="הסוללה"><button type="button" class="seg on" data-v="1">סוללה 1.5V</button><button type="button" class="seg" data-v="2">סוללה 3V</button></div>
+      panel(`<div class="ex-seg" role="group" aria-label="הסוללה"><button type="button" class="seg on" data-v="1">סוללה 3V</button><button type="button" class="seg" data-v="2">סוללה 6V</button></div>
         <button type="button" class="link-btn ex-reset">איפוס המונים</button>`));
     const info = container.querySelector(".ex-info");
     const ca = container.querySelector(".ca .cnt"), cb = container.querySelector(".cb .cnt"), amp = container.querySelector(".amp");
     const f = flow(container.querySelector(".dots"), loop(90, 90, 510, 290), { gap: 36 });
-    let v = 1, A = 0, B = 0;
+    let A = 0, B = 0;
     f.speed = 3 * f.G;
     setBulb(container.querySelector(".bulb"), 0.5);
-    info.innerHTML = "<b>זרם</b> הוא כמה חשמל עובר בחוט בכל שנייה. המונים סופרים את האלקטרונים שעוברים בשני מקומות במעגל.";
+    info.innerHTML = "<b>זרם</b> הוא כמה חשמל עובר בחוט בכל שנייה. היחידה: <b>אמפר (A)</b>.";
     const update = setup(container, [
       { text: "חכו שמונה א יגיע ל-20, והשוו למונה ב", t: "a20" },
-      { text: "החליפו לסוללה של 3V", t: "v2" }
+      { text: "החליפו לסוללה של 6V", t: "v2" }
     ], {
       q: "מונה א סופר 6 אלקטרונים בשנייה. כמה סופר מונה ב בשנייה?", choices: ["3", "6", "12"], answer: 1,
-      why: "הזרם שווה בכל מקום במעגל: כל מה שיוצא מהסוללה עובר בנורה וחוזר אליה. שום דבר לא נעלם בדרך."
+      why: "הזרם שווה בכל מקום במעגל. שום דבר לא נעלם בדרך."
     }, done, already);
     animate(container, dt => {
       f.step(dt);
@@ -429,15 +459,15 @@
       if (A >= 20) update(t => t.t === "a20");
     });
     container.querySelectorAll(".seg").forEach(s => s.addEventListener("click", () => {
-      v = +s.dataset.v;
+      const v = +s.dataset.v;
       container.querySelectorAll(".seg").forEach(x => x.classList.toggle("on", x === s));
       f.speed = 3 * v * f.G;
-      container.querySelector(".bt-v").textContent = v === 1 ? "1.5V" : "3V";
-      amp.textContent = `זרם: ${150 * v} mA`;
+      container.querySelector(".bt-v").textContent = v === 1 ? "3V" : "6V";
+      amp.textContent = `זרם: ${v}A`;
       setBulb(container.querySelector(".bulb"), 0.5 * v);
       info.innerHTML = v === 1
-        ? "סוללה של 1.5V: בכל מונה עוברים 3 אלקטרונים בשנייה. הזרם: 150 mA."
-        : "סוללה של 3V דוחפת חזק יותר: עכשיו עוברים 6 בשנייה, פי 2. גם הזרם גדל פי 2, ל-300 mA. ושני המונים עדיין שווים.";
+        ? "סוללה של 3V: עוברים 3 אלקטרונים בשנייה. הזרם: 1A."
+        : "סוללה של 6V דוחפת חזק יותר: עוברים פי 2. הזרם: 2A. ושני המונים עדיין שווים.";
       if (v === 2) update(t => t.t === "v2");
     }));
     container.querySelector(".ex-reset").addEventListener("click", () => { A = 0; B = 0; });
@@ -445,69 +475,66 @@
 
   // ---------- 5. התנגדות ----------
   Widgets["ex-resist"] = (container, cfg, done, already) => {
-    const RS = [0, 10, 20, 50, 100], HS = [22, 14, 10, 6, 4];
+    const RS = [0, 1, 4, 10], HS = [22, 14, 8, 4];
     const inner = `
       <path class="water-p"/><path class="pipe-wall top"/><path class="pipe-wall bot"/>
       <g class="drops"></g>
       <text x="300" y="122" class="t s">צינור צר = התנגדות גדולה</text>
       <path d="M90 205 V170 H510 V320 H90 V285" class="w"/>
       <g class="dots"></g>
-      ${battV(90, 245, 80, "3V")}
+      ${battV(90, 245, 80, "6V")}
       <g class="res" transform="translate(300 170)"></g>
-      <text x="300" y="203" class="num rlabel">10Ω</text>
+      <text x="300" y="203" class="num rlabel"></text>
       ${bulb(410, 320)}
       <text x="235" y="262" class="t big amp"></text>`;
     container.innerHTML = stage(svgWrap("0 0 600 340", inner, "התנגדות: צינור ונגד"),
-      panel(`<label class="ex-ctl"><span>התנגדות הנגד: <output>10Ω</output></span><input type="range" min="0" max="4" step="1" value="1" aria-label="התנגדות"></label>`));
+      panel(`<label class="ex-ctl"><span>הנגד: <output></output></span><input type="range" min="0" max="3" step="1" value="1" aria-label="התנגדות"></label>`));
     const info = container.querySelector(".ex-info"), range = container.querySelector("input"), out = container.querySelector("output");
     const f = flow(container.querySelector(".dots"), loop(90, 170, 510, 320), { gap: 30 });
     const drops = flow(container.querySelector(".drops"), [[20, 62], [580, 62]], { gap: 32, r: 4.5, closed: false, cls: "drop" });
     animate(container, dt => { f.step(dt); drops.step(dt); });
     const update = setup(container, [
-      { text: "הגדילו את ההתנגדות עד הסוף (100Ω)", t: 4 },
+      { text: "הגדילו את ההתנגדות עד הסוף (10Ω)", t: 3 },
       { text: "הקטינו את ההתנגדות ל-0", t: 0 }
     ], {
       q: "מה קורה לזרם כשההתנגדות גדלה?", choices: ["גדל", "קטן", "לא משתנה"], answer: 1,
-      why: "התנגדות גדולה מקשה על האלקטרונים לעבור, ולכן עוברים פחות בכל שנייה: הזרם קטן."
+      why: "התנגדות גדולה מקשה על האלקטרונים לעבור, ולכן הזרם קטן."
     }, done, already);
     function set(i) {
-      const R = RS[i], h = HS[i], I = Math.round(3000 / (10 + R));
-      const top = `M20 40 H230 L250 ${62 - h} H350 L370 40 H580`, bot = `M20 84 H230 L250 ${62 + h} H350 L370 84 H580`;
-      container.querySelector(".pipe-wall.top").setAttribute("d", top);
-      container.querySelector(".pipe-wall.bot").setAttribute("d", bot);
+      const R = RS[i], h = HS[i], I = 6 / (2 + R);
+      container.querySelector(".pipe-wall.top").setAttribute("d", `M20 40 H230 L250 ${62 - h} H350 L370 40 H580`);
+      container.querySelector(".pipe-wall.bot").setAttribute("d", `M20 84 H230 L250 ${62 + h} H350 L370 84 H580`);
       container.querySelector(".water-p").setAttribute("d", `M20 40 H230 L250 ${62 - h} H350 L370 40 H580 V84 H370 L350 ${62 + h} H250 L230 84 H20 Z`);
       container.querySelector(".res").innerHTML = resistorInner(R);
-      container.querySelector(".rlabel").textContent = R + "Ω";
-      container.querySelector(".amp").textContent = `זרם: ${I} mA`;
+      container.querySelector(".rlabel").textContent = R ? R + "Ω" : "בלי נגד";
+      container.querySelector(".amp").textContent = `זרם: ${fmt(I)}A`;
       out.textContent = R + "Ω";
-      f.speed = 6 + I * 0.5; drops.speed = 6 + I * 0.5;
-      setBulb(container.querySelector(".bulb"), Math.max(0.06, I / 300));
+      f.speed = 15 + I * 45; drops.speed = 15 + I * 45;
+      setBulb(container.querySelector(".bulb"), I / 3);
       return { R, I };
     }
     set(1);
-    info.innerHTML = "הנגד מקשה על האלקטרונים לעבור, כמו צינור צר שמקשה על המים. הזיזו את המחוון.";
+    info.innerHTML = "<b>נגד</b> מקשה על האלקטרונים לעבור, כמו צינור צר. הזיזו את המחוון.";
     range.addEventListener("input", () => {
       const i = +range.value, { R, I } = set(i);
-      info.innerHTML = i === 0
-        ? "<b>0Ω: בלי נגד.</b> רק הנורה מתנגדת לזרם. הזרם הכי גדול, 300 mA, והנורה מאירה הכי חזק."
-        : i === 4 ? `<b>${R}Ω:</b> הצינור צר מאוד. הזרם קטן, רק ${I} mA, והנורה כמעט כבויה.`
-        : `<b>${R}Ω:</b> הזרם ${I} mA. ככל שההתנגדות גדלה, הזרם קטן.`;
+      info.innerHTML = i === 0 ? "<b>בלי נגד:</b> הזרם הכי גדול, 3A, והנורה מאירה הכי חזק."
+        : `<b>${R}Ω:</b> הזרם ${fmt(I)}A. ככל שההתנגדות גדלה, הזרם קטן.`;
       update(t => t.t === i);
     });
   };
 
   // ---------- 6. חוק אוהם ----------
   Widgets["ex-ohm"] = (container, cfg, done, already) => {
-    const VS = [1.5, 3, 4.5, 6, 9];
+    const VS = [2, 4, 6, 8, 10, 12], RS = [1, 2, 3, 4, 6];
     const F = { V: "V = I × R", I: "I = V ÷ R", R: "R = V ÷ I" };
     const inner = `
       <path d="M70 140 V80 H380 V290 H70 V230" class="w"/>
       <g class="dots"></g>
-      ${battV(70, 185, 90, "1.5V")}
+      ${battV(70, 185, 90, "2V")}
       <g transform="translate(225 80)"><rect x="-32" y="-12" width="64" height="24" rx="10" class="r-body"/></g>
-      <text x="225" y="116" class="num rlabel">100Ω</text>
-      <g transform="translate(380 185)"><circle r="24" class="meter"/><text y="6" class="num">mA</text></g>
-      <text x="225" y="190" class="num huge reading">15 mA</text>
+      <text x="225" y="116" class="num rlabel"></text>
+      <g transform="translate(380 185)"><circle r="24" class="meter"/><text y="7" class="num big">A</text></g>
+      <text x="225" y="190" class="num huge reading"></text>
       <text x="225" y="222" class="num calc"></text>
       <path d="M505 50 L585 200 H425 Z" class="tri"/>
       <path d="M460 135 H550 M505 135 V200" class="tri-line"/>
@@ -516,29 +543,29 @@
       <text x="505" y="240" class="num formula">I = V ÷ R</text>
       <text x="505" y="270" class="t s mut">לחצו על אות במשולש</text>`;
     container.innerHTML = stage(svgWrap("0 0 600 310", inner, "חוק אוהם"),
-      panel(`<label class="ex-ctl"><span>מתח V: <output class="ov">1.5V</output></span><input type="range" class="rv" min="0" max="4" step="1" value="0" aria-label="מתח"></label>
-        <label class="ex-ctl"><span>התנגדות R: <output class="or">100Ω</output></span><input type="range" class="rr" min="100" max="1000" step="50" value="100" aria-label="התנגדות"></label>`));
+      panel(`<label class="ex-ctl"><span>מתח V: <output class="ov"></output></span><input type="range" class="rv" min="0" max="5" step="1" value="0" aria-label="מתח"></label>
+        <label class="ex-ctl"><span>התנגדות R: <output class="or"></output></span><input type="range" class="rr" min="0" max="4" step="1" value="1" aria-label="התנגדות"></label>`));
     const info = container.querySelector(".ex-info"), rv = container.querySelector(".rv"), rr = container.querySelector(".rr");
     const f = flow(container.querySelector(".dots"), loop(70, 80, 380, 290), { gap: 30 });
     animate(container, dt => f.step(dt));
-    info.innerHTML = "<b>חוק אוהם:</b> הזרם שווה למתח חלקי ההתנגדות, <span dir=\"ltr\">I = V ÷ R</span>. וולט חלקי אוהם נותן אמפר, ו-1A = 1000mA.";
+    info.innerHTML = "<b>חוק אוהם:</b> זרם = מתח ÷ התנגדות.";
     const update = setup(container, [
-      { text: "שנו את המחוונים וקבלו זרם של 10 mA", t: 10 },
-      { text: "עכשיו קבלו זרם של 30 mA", t: 30 }
+      { text: "שנו את המחוונים וקבלו זרם של 2A", t: 2 },
+      { text: "עכשיו קבלו זרם של 3A", t: 3 }
     ], {
-      kind: "number", q: "סוללה של 9V ונגד של 450Ω. כמה מיליאמפר יעברו?", answer: 20, unit: "mA",
-      hint: "חלקו 9 ב-450, והכפילו ב-1000 כדי לעבור למיליאמפר.", why: "9 ÷ 450 = 0.02A, כלומר 20 mA."
+      kind: "number", q: "סוללה של 6V ונגד של 2Ω. כמה אמפר יעברו?", answer: 3, unit: "A",
+      hint: "חלקו את המתח בהתנגדות: <span dir=\"ltr\">6 ÷ 2</span>.", why: "<span dir=\"ltr\">6 ÷ 2 = 3A</span>."
     }, done, already);
     function draw() {
-      const V = VS[+rv.value], R = +rr.value, mA = 1000 * V / R;
-      container.querySelector(".ov").textContent = fmt(V) + "V";
+      const V = VS[+rv.value], R = RS[+rr.value], I = V / R;
+      container.querySelector(".ov").textContent = V + "V";
       container.querySelector(".or").textContent = R + "Ω";
-      container.querySelector(".bt-v").textContent = fmt(V) + "V";
+      container.querySelector(".bt-v").textContent = V + "V";
       container.querySelector(".rlabel").textContent = R + "Ω";
-      container.querySelector(".reading").textContent = fmt(mA.toFixed(1)) + " mA";
-      container.querySelector(".calc").textContent = `${fmt(V)} ÷ ${R} = ${Number((V / R).toPrecision(3))}A`;
-      f.speed = 6 + mA * 2.6;
-      update(t => Math.abs(mA - t.t) < 0.05);
+      container.querySelector(".reading").textContent = fmt(I) + " A";
+      container.querySelector(".calc").textContent = `${V} ÷ ${R} = ${fmt(I)}`;
+      f.speed = 10 + I * 20;
+      update(t => Math.abs(I - t.t) < 1e-9);
     }
     rv.addEventListener("input", draw); rr.addEventListener("input", draw);
     draw();
@@ -550,8 +577,8 @@
 
   // ---------- 7. הספק ----------
   Widgets["ex-power"] = (container, cfg, done, already) => {
-    const VS = [1.5, 3, 6, 9, 12];
-    const DEV = [["נורת LED", 0.05], ["ESP32", 0.5], ["מטען טלפון", 10], ["מחשב נייד", 60], ["קומקום", 2000]];
+    const VS = [2, 3, 4, 6, 12];
+    const DEV = [["זמזם", 0.1], ["ESP32", 0.5], ["מטען טלפון", 10], ["מחשב נייד", 60], ["קומקום", 2000]];
     const len = w => (Math.log10(w) + 2) / (Math.log10(2000) + 2) * 200;
     const inner = `
       ${[95, 130, 165].map(x => `<path d="M${x} 128 q-8 -10 0 -20 q8 -10 0 -20 q-8 -10 0 -20" class="heat"/>`).join("")}
@@ -566,35 +593,34 @@
         <text x="${489 - len(w)}" y="${y + 5}" class="num s end">${fmt(w)}W</text>`; }).join("")}
       <g class="pmark"><line y1="46" y2="330" class="pline"/><text y="346" class="t s ptext"></text></g>`;
     container.innerHTML = stage(svgWrap("0 0 600 355", inner, "הספק: נורה והשוואה למכשירים"),
-      panel(`<label class="ex-ctl"><span>מתח V: <output class="ov"></output></span><input type="range" class="rv" min="0" max="4" step="1" value="1" aria-label="מתח"></label>
-        <label class="ex-ctl"><span>זרם I: <output class="oi"></output></span><input type="range" class="ri" min="1" max="20" step="1" value="5" aria-label="זרם"></label>`));
+      panel(`<label class="ex-ctl"><span>מתח V: <output class="ov"></output></span><input type="range" class="rv" min="0" max="4" step="1" value="0" aria-label="מתח"></label>
+        <label class="ex-ctl"><span>זרם I: <output class="oi"></output></span><input type="range" class="ri" min="1" max="6" step="1" value="2" aria-label="זרם"></label>`));
     const info = container.querySelector(".ex-info"), rv = container.querySelector(".rv"), ri = container.querySelector(".ri");
     const b = container.querySelector(".bulb"), pmark = container.querySelector(".pmark");
-    info.innerHTML = "<b>הספק</b> הוא כמה עבודה החשמל עושה בכל שנייה: כמה אור, חום או תנועה. היחידה: <b>וואט (W)</b>.";
+    info.innerHTML = "<b>הספק</b> הוא כמה עבודה החשמל עושה בכל שנייה: אור, חום או תנועה. היחידה: <b>וואט (W)</b>.";
     const update = setup(container, [
       { text: "הגיעו להספק של 6W", t: 6 },
-      { text: "הגיעו להספק של 24W", t: 24 }
+      { text: "הגיעו להספק של 12W", t: 12 }
     ], {
       kind: "number", q: "מטען טלפון נותן 5V ו-2A. מה ההספק?", answer: 10, unit: "W",
-      hint: "הספק = מתח × זרם.", why: "5 × 2 = 10W."
+      hint: "הספק = מתח × זרם.", why: "<span dir=\"ltr\">5 × 2 = 10W</span>."
     }, done, already);
     function draw() {
-      const V = VS[+rv.value], I = +ri.value / 10, P = Number((V * I).toFixed(2));
-      container.querySelector(".ov").textContent = fmt(V) + "V";
+      const V = VS[+rv.value], I = +ri.value / 2, P = V * I;
+      container.querySelector(".ov").textContent = V + "V";
       container.querySelector(".oi").textContent = fmt(I) + "A";
-      container.querySelector(".calc").textContent = `${fmt(V)}V × ${fmt(I)}A = ${fmt(P)}W`;
-      const x = 495 - len(P);
-      pmark.setAttribute("transform", `translate(${x.toFixed(1)} 0)`);
+      container.querySelector(".calc").textContent = `${V}V × ${fmt(I)}A = ${fmt(P)}W`;
+      pmark.setAttribute("transform", `translate(${(495 - len(P)).toFixed(1)} 0)`);
       container.querySelector(".ptext").textContent = `הנורה: ${fmt(P)}W`;
-      setBulb(b, Math.min(1, Math.pow(P / 24, 0.6)));
-      container.querySelectorAll(".heat").forEach(h => { h.style.opacity = Math.min(1, P / 20).toFixed(2); });
-      update(t => Math.abs(P - t.t) < 1e-6);
+      setBulb(b, Math.min(1, Math.pow(P / 36, 0.6)));
+      container.querySelectorAll(".heat").forEach(h => { h.style.opacity = Math.min(1, P / 30).toFixed(2); });
+      update(t => Math.abs(P - t.t) < 1e-9);
     }
     rv.addEventListener("input", draw); ri.addEventListener("input", draw);
     draw();
   };
 
-  // ---------- 8. קצר ----------
+  // ---------- 8. קצר בסוללה: והנזק שהוא עושה ----------
   Widgets["ex-short"] = (container, cfg, done, already) => {
     const SHORT = [[90, 290], [510, 290], [510, 90], [380, 90], [380, 175], [220, 175], [220, 90], [90, 90]];
     const inner = `
@@ -602,229 +628,342 @@
       <g class="short-w" tabindex="0" role="button" aria-label="חוט שעוקף את הנורה: לחצו כדי לחבר או לנתק">
         <path d="M220 90 V175 H380 V90" class="hit-line"/><path d="M220 90 V175 H380 V90" class="ghost"/></g>
       <g class="dots"></g>
+      <g class="smoke-w">${[[240, 160], [300, 165], [360, 160], [510, 200]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9" style="animation-delay:${i * 0.4}s"/>`).join("")}</g>
       ${[40, 140].map(x => `<path d="M${x} 168 q-7 -9 0 -18 q7 -9 0 -18 q-7 -9 0 -18" class="heat bheat"/>`).join("")}
       ${battV(90, 190, 90, "3V")}
       ${bulb(300, 90)}
-      <text x="300" y="245" class="t big amp">זרם: 300 mA</text>`;
-    container.innerHTML = stage(svgWrap("0 0 600 320", inner, "קצר חשמלי"), panel());
+      <text x="300" y="245" class="t big amp">זרם: 1A</text>`;
+    container.innerHTML = stage(svgWrap("0 0 600 320", inner, "קצר חשמלי בסוללה"), panel());
     const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info"), g = container.querySelector(".dots");
     const b = container.querySelector(".bulb"), amp = container.querySelector(".amp");
-    let f = flow(g, loop(90, 90, 510, 290), { gap: 30, speed: 80 }), shorted = false;
+    let f = flow(g, loop(90, 90, 510, 290), { gap: 30, speed: 80 }), shorted = false, heat = 0, level = 0;
     setBulb(b, 1);
-    animate(container, dt => f.step(dt));
-    info.innerHTML = "הנורה דולקת. הקו המקווקו הוא מקום לחוט נוסף, שמחבר את שני הצדדים של הנורה.";
+    const LEVELS = [
+      "",
+      "<b class=\"danger-t\">קצר!</b> האלקטרונים עוקפים את הנורה דרך החוט, שכמעט אין בו התנגדות. הזרם גדול מאוד, והחוטים מתחממים.",
+      "החוט חם מאוד: <b>הבידוד</b>, הפלסטיק שמסביב לחוט, נמס ומעלה עשן.",
+      "<b class=\"danger-t\">הסוללה מתחממת ומתנפחת.</b> סוללה כזו יכולה לדלוף חומר מסוכן. סוללה של טלפון יכולה אפילו לבעור."
+    ];
+    info.innerHTML = "הנורה דולקת. הקו המקווקו הוא מקום לחוט, שמחבר את שני הצדדים של הנורה.";
     const update = setup(container, [
       { text: "חברו את החוט: לחצו על הקו המקווקו", t: "on" },
-      { text: "נתקו את החוט (לחצו עליו שוב)", t: "off" }
+      { text: "חכו וראו מה קורה לחוטים ולסוללה", t: "hot" },
+      { text: "מהר! נתקו את החוט (לחצו עליו)", t: "off" }
     ], {
-      q: "למה הנורה כבתה?", choices: ["הסוללה נגמרה", "האלקטרונים עברו בחוט, שכמעט אין בו התנגדות, ולא דרך הנורה", "המעגל נפתח"], answer: 1,
-      why: "האלקטרונים עוברים בדרך הקלה. בחוט כמעט אין התנגדות, ולכן הזרם גדל מאוד: הסוללה והחוטים מתחממים, והנורה כבה."
+      q: "מה קורה בקצר?", choices: ["הזרם גדול מאוד, והחוטים והסוללה מתחממים", "הזרם נעצר", "הנורה מאירה חזק יותר"], answer: 0,
+      why: "בקצר האלקטרונים עוברים בדרך שכמעט אין בה התנגדות. הזרם גדל מאוד, והחום יכול להמיס חוטים ולגרום לשריפה."
     }, done, already);
+    animate(container, dt => {
+      f.step(dt);
+      heat = shorted ? Math.min(5, heat + dt) : Math.max(0, heat - 1.5 * dt);
+      const lv = heat > 4 ? 3 : heat > 2 ? 2 : heat > 0.05 ? 1 : 0;
+      if (lv !== level) {
+        level = lv;
+        [1, 2, 3].forEach(n => svg.classList.toggle("hot" + n, lv >= n));
+        if (shorted) info.innerHTML = LEVELS[lv];
+        if (lv === 3) update(t => t.t === "hot");
+      }
+    });
     press(container.querySelector(".short-w"), () => {
       shorted = !shorted;
       f.remove();
       f = shorted ? flow(g, SHORT, { gap: 16, speed: 360, r: 4.5 }) : flow(g, loop(90, 90, 510, 290), { gap: 30, speed: 80 });
       svg.classList.toggle("shorted", shorted);
       setBulb(b, shorted ? 0 : 1);
-      amp.textContent = shorted ? "זרם: בערך 5,000 mA!" : "זרם: 300 mA";
-      info.innerHTML = shorted
-        ? "<b class=\"danger-t\">קצר!</b> האלקטרונים עוקפים את הנורה דרך החוט. הזרם גדול מאוד, הסוללה והחוטים מתחממים, והנורה כבויה."
-        : "החוט נותק. האלקטרונים שוב עוברים דרך הנורה, והזרם חזר להיות קטן.";
+      amp.textContent = shorted ? "זרם: יותר מ-5A!" : "זרם: 1A";
+      info.innerHTML = shorted ? LEVELS[1] : "החוט נותק. האלקטרונים שוב עוברים דרך הנורה, והזרם חזר להיות 1A. החוטים והסוללה מתקררים לאט.";
       update(t => t.t === (shorted ? "on" : "off"));
     });
   };
 
-  // ---------- 9. טור ומקביל ----------
-  Widgets["ex-series"] = (container, cfg, done, already) => {
+  // ---------- 9. החשמל בכרטיס: לחצן וזמזם ----------
+  let audio = null;
+  function tone(on) {
+    try {
+      if (on) {
+        audio = audio || { ctx: new (window.AudioContext || window.webkitAudioContext)() };
+        if (audio.osc) return;
+        const o = audio.ctx.createOscillator(), gn = audio.ctx.createGain();
+        o.type = "square"; o.frequency.value = 880; gn.gain.value = 0.04;
+        o.connect(gn).connect(audio.ctx.destination); o.start();
+        audio.osc = o;
+      } else if (audio && audio.osc) { audio.osc.stop(); audio.osc = null; }
+    } catch (e) { /* בלי צליל — לא נורא */ }
+  }
+  const pinPad = (y, name) => `<rect x="196" y="${y - 6}" width="20" height="12" rx="2" class="pad"/><text x="172" y="${y + 5}" class="num pin-n">${name}</text>`;
+  const BOARD = `<rect x="30" y="40" width="170" height="260" rx="10" class="board"/>
+      <rect x="62" y="130" width="96" height="80" rx="5" class="esp-chip"/><text x="110" y="176" class="num">ESP32</text>
+      <rect x="92" y="296" width="36" height="14" rx="3" class="usb"/>`;
+
+  Widgets["ex-board"] = (container, cfg, done, already) => {
     const inner = `
-      <path d="M110 280 H30 V70 H270 V280 H190" class="w"/>
-      <path d="M410 280 H330 V70 H570 V280 H490 M330 175 H570" class="w"/>
-      <g class="dots s-dots"></g><g class="dots pa-dots"></g><g class="dots pb-dots"></g>
-      ${battH(150, 280)}${battH(450, 280)}
-      ${bulb(100, 70, 1, "s1")}${bulb(200, 70, 1, "s2")}${bulb(450, 70, 1, "p1")}${bulb(450, 175, 1, "p2")}
-      <line x1="300" y1="20" x2="300" y2="300" class="divider"/>
-      <text x="150" y="320" class="t">בטור</text><text x="450" y="320" class="t">במקביל</text>`;
-    container.innerHTML = stage(svgWrap("0 0 600 330", inner, "שתי נורות בטור ושתי נורות במקביל"), panel());
-    const info = container.querySelector(".ex-info");
-    const fs = flow(container.querySelector(".s-dots"), [[110, 280], [30, 280], [30, 70], [270, 70], [270, 280], [190, 280]], { gap: 30 });
-    const fa = flow(container.querySelector(".pa-dots"), [[410, 280], [330, 280], [330, 70], [570, 70], [570, 280], [490, 280]], { gap: 30 });
-    const fb = flow(container.querySelector(".pb-dots"), [[410, 280], [330, 280], [330, 175], [570, 175], [570, 280], [490, 280]], { gap: 30 });
-    fb.off = 15;
-    animate(container, dt => { fs.step(dt); fa.step(dt); fb.step(dt); });
-    const inB = { s1: true, s2: true, p1: true, p2: true };
-    const el = k => container.querySelector(`.bulb[data-k="${k}"]`);
-    function draw() {
-      const s = inB.s1 && inB.s2;
-      setBulb(el("s1"), inB.s1 && s ? 0.4 : 0); setBulb(el("s2"), inB.s2 && s ? 0.4 : 0);
-      setBulb(el("p1"), inB.p1 ? 1 : 0); setBulb(el("p2"), inB.p2 ? 1 : 0);
-      fs.speed = s ? 35 : 0; fa.speed = inB.p1 ? 70 : 0; fb.speed = inB.p2 ? 70 : 0;
-      Object.keys(inB).forEach(k => el(k).classList.toggle("out", !inB[k]));
-    }
-    draw();
-    info.innerHTML = "<b>בטור</b>: הנורות על אותה דרך, אחת אחרי השנייה. <b>במקביל</b>: לכל נורה יש דרך משלה. לחצו על נורה כדי להוציא אותה.";
+      <path d="M216 110 H310 M350 110 H440 V280 H216" class="w"/>
+      <path d="M216 195 H458 M502 195 H540 V280 H440" class="w"/>
+      <g class="dots d1"></g><g class="dots d2"></g>
+      ${BOARD}
+      ${pinPad(110, "G4")}${pinPad(195, "G23")}${pinPad(280, "GND")}
+      <rect x="315" y="103" width="30" height="14" class="gap"/>
+      <g class="push" tabindex="0" role="button" aria-label="לחצן: לחצו והחזיקו">
+        <rect x="290" y="40" width="80" height="85" class="hit"/>
+        <circle cx="310" cy="110" r="5" class="sw-pin"/><circle cx="350" cy="110" r="5" class="sw-pin"/>
+        <g class="push-move"><line x1="304" y1="96" x2="356" y2="96" class="bridge"/><rect x="326" y="74" width="8" height="22" class="plunger"/><rect x="314" y="62" width="32" height="14" rx="5" class="cap"/></g>
+      </g>
+      <text x="330" y="46" class="t s">לחצן</text>
+      <circle cx="480" cy="195" r="24" class="buzz"/><circle cx="480" cy="195" r="5" class="buzz-hole"/>
+      <text x="466" y="168" class="num s">+</text>
+      <path d="M462 158 q18 -14 36 0 M452 144 q28 -22 56 0" class="waves"/>
+      <text x="480" y="240" class="t s">זמזם</text>`;
+    container.innerHTML = stage(svgWrap("0 0 600 320", inner, "ESP32 עם לחצן וזמזם"), panel());
+    const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info"), btn = container.querySelector(".push");
+    const f1 = flow(container.querySelector(".d1"), [[196, 280], [440, 280], [440, 110], [196, 110]], { gap: 30 });
+    const f2 = flow(container.querySelector(".d2"), [[196, 280], [540, 280], [540, 195], [196, 195]], { gap: 30 });
+    f2.off = 14;
+    animate(container, dt => { f1.step(dt); f2.step(dt); });
+    info.innerHTML = "על הכרטיס רצה תוכנית: כשלוחצים על הלחצן, הזמזם מצפצף. לחצו על הלחצן והחזיקו.";
     const update = setup(container, [
-      { text: "הוציאו נורה אחת מהמעגל בטור (לחצו עליה)", t: "s" },
-      { text: "הוציאו נורה אחת מהמעגל במקביל", t: "p" }
+      { text: "לחצו על הלחצן והחזיקו", t: "buzz" },
+      { text: "עזבו את הלחצן", t: "release" }
     ], {
-      q: "בבית, כשנורה אחת נשרפת, המקרר והטלוויזיה ממשיכים לעבוד. איך הם מחוברים?", choices: ["בטור", "במקביל"], answer: 1,
-      why: "במקביל לכל מכשיר יש דרך משלו, ולכן הוא לא תלוי באחרים."
+      q: "במעגל הזה, הלחצן עובד כמו:", choices: ["מתג", "סוללה", "נורה"], answer: 0,
+      why: "כשלוחצים, הלחצן סוגר את המעגל. כשעוזבים, הוא פותח אותו."
     }, done, already);
-    container.querySelectorAll(".bulb[data-k]").forEach(bl => press(bl, () => {
-      const k = bl.dataset.k;
-      inB[k] = !inB[k];
-      draw();
-      if (k[0] === "s") info.innerHTML = inB.s1 && inB.s2
-        ? "שתי הנורות בטור דולקות, אבל חלש: הן מתחלקות באותה דחיפה של הסוללה."
-        : "<b>בטור</b> יש רק דרך אחת. כשנורה אחת חסרה, המעגל נפתח, ו<b>שתי</b> הנורות כבות.";
-      else info.innerHTML = inB.p1 && inB.p2
-        ? "שתי הנורות במקביל דולקות חזק: כל אחת מקבלת את כל הדחיפה של הסוללה."
-        : "<b>במקביל</b> לנורה השנייה יש דרך משלה, והיא ממשיכה לדלוק.";
-      if (!inB[k]) update(t => t.t === k[0]);
-    }));
+    let down = false, timer = 0;
+    function pressDown() {
+      if (down) return;
+      down = true; btn.classList.add("down"); svg.classList.add("thinking");
+      f1.speed = 50;
+      info.innerHTML = "1. הלחצן <b>סוגר את המעגל</b> בין G4 ל-GND, בדיוק כמו מתג. המעבד מרגיש שהמעגל נסגר.";
+      timer = setTimeout(() => {
+        if (!down) return;
+        svg.classList.remove("thinking"); svg.classList.add("beep"); tone(true);
+        f2.speed = 50;
+        info.innerHTML = "2. התוכנית נותנת מתח ברגל G23. המעגל של הזמזם נסגר, והוא מצפצף. הזמזם הוא כמו הנורה: הוא משתמש בחשמל.";
+        update(t => t.t === "buzz");
+      }, reduced() ? 50 : 600);
+    }
+    function release() {
+      if (!down) return;
+      down = false; clearTimeout(timer);
+      btn.classList.remove("down"); svg.classList.remove("thinking", "beep"); tone(false);
+      f1.speed = 0; f2.speed = 0;
+      info.innerHTML = "עזבתם: המעגל של הלחצן נפתח, והתוכנית מכבה את הזמזם.";
+      update(t => t.t === "release");
+    }
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); pressDown(); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, release));
+    btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); pressDown(); } });
+    btn.addEventListener("keyup", release);
   };
 
-  // ---------- 10. LED ונגד ----------
-  Widgets["ex-led"] = (container, cfg, done, already) => {
-    const RS = [0, 47, 100, 220, 1000];
+  // ---------- 10. קצר בכרטיס ----------
+  Widgets["ex-bshort"] = (container, cfg, done, already) => {
     const inner = `
-      <path d="M110 145 V90 H490 V290 H320 M280 290 H110 V235" class="w"/>
+      <rect x="10" y="90" width="130" height="85" rx="6" fill="#334155"/><rect x="18" y="98" width="114" height="69" rx="2" class="lap-scr"/>
+      <g class="usb-pop"><rect x="24" y="112" width="102" height="40" rx="5"/><text x="75" y="129" class="t s">⚠ יציאת USB</text><text x="75" y="146" class="t s">כובתה</text></g>
+      <path d="M2 179 H148 L140 189 H10 Z" fill="#64748b"/>
+      <text x="75" y="212" class="t s">מחשב</text>
+      <path d="M140 140 C170 140 170 160 200 160" class="cable-u"/>
+      <g class="bw" tabindex="0" role="button" aria-label="חוט בין 3V3 ל-GND: לחצו כדי לחבר או להוריד">
+        <path d="M390 100 H480 V240 H390" class="hit-line"/><path d="M390 100 H480 V240 H390" class="ghost"/></g>
       <g class="dots"></g>
-      ${battV(110, 190, 90, "3.3V")}
-      <g class="res" transform="translate(300 90)"></g>
-      <text x="300" y="124" class="num rlabel"></text>
-      <g transform="translate(300 290)"><g class="led">${LED_SHAPE}</g></g>
-      <text x="0" y="322" class="t s longleg">רגל ארוכה (+)</text>
-      <text x="300" y="188" class="t big amp"></text>`;
-    container.innerHTML = stage(svgWrap("0 0 600 335", inner, "LED ונגד"),
-      panel(`<div class="ex-seg wrap" role="group" aria-label="הנגד">${RS.map(r => `<button type="button" class="seg" data-r="${r}">${r}Ω</button>`).join("")}</div>
-        <div class="ex-row"><button type="button" class="btn ghost small ex-flip">⇄ הפכו את ה-LED</button><button type="button" class="btn small ex-new" hidden>LED חדש</button></div>`));
-    const info = container.querySelector(".ex-info"), led = container.querySelector(".led"), amp = container.querySelector(".amp");
-    const f = flow(container.querySelector(".dots"), loop(110, 90, 490, 290), { gap: 30 });
+      <rect x="200" y="50" width="170" height="230" rx="10" class="board"/>
+      <rect x="240" y="110" width="90" height="80" rx="5" class="esp-chip"/><text x="285" y="155" class="num">ESP32</text>
+      <rect x="220" y="222" width="44" height="24" rx="3" class="reg"/>
+      <circle cx="350" cy="70" r="7" class="pled"/>
+      <rect x="370" y="94" width="20" height="12" rx="2" class="pad"/><text x="345" y="105" class="num pin-n">3V3</text>
+      <rect x="370" y="234" width="20" height="12" rx="2" class="pad"/><text x="345" y="245" class="num pin-n">GND</text>
+      <text x="530" y="175" class="t s mut">חוט</text>`;
+    container.innerHTML = stage(svgWrap("0 0 560 300", inner, "קצר בכרטיס: חוט בין 3V3 ל-GND"), panel());
+    const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info");
+    const f = flow(container.querySelector(".dots"), [[355, 240], [480, 240], [480, 100], [355, 100]], { gap: 16, r: 4.5 });
     animate(container, dt => f.step(dt));
-    let R = 220, flipped = true, burned = false, sx = -1, tween = 0;
+    let shorted = false, timer = 0;
+    info.innerHTML = "הכרטיס מחובר למחשב ועובד: הנורית הקטנה דולקת. הקו המקווקו הוא חוט שמישהו חיבר בטעות בין 3V3 ל-GND.";
     const update = setup(container, [
-      { text: "הדליקו את ה-LED (רמז: הפכו אותו)", t: "lit" },
-      { text: "הורידו את הנגד: בחרו 0Ω", t: "burn" },
-      { text: "שימו LED חדש, עם נגד של 220Ω", t: "ok220" }
+      { text: "חברו את החוט (לחצו על הקו המקווקו)", t: "on" },
+      { text: "חכו וראו מה המחשב עושה", t: "usb" },
+      { text: "הורידו את החוט (לחצו עליו שוב)", t: "off" }
     ], {
-      q: "לאיזה צד של הסוללה מחברים את הרגל הארוכה של ה-LED?", choices: ["לצד הפלוס (+)", "לצד המינוס (−)", "לא משנה"], answer: 0,
-      why: "הרגל הארוכה היא הפלוס של ה-LED. אם הופכים אותו, הוא לא נדלק (אבל גם לא נשרף)."
+      q: "מה בודקים לפני שמחברים את הכרטיס למחשב?", choices: ["שאין חוט שמחבר ישירות בין 3V3 ל-GND", "שהזמזם מצפצף", "שהמחשב טעון"], answer: 0,
+      why: "חוט כזה עושה קצר. בודקים את החיבורים לפני שמחברים את הכבל."
     }, done, already);
-    function flipTo(target) {
-      const id = ++tween, from = sx, t0 = performance.now(), ms = reduced() ? 1 : 260;
-      (function step(t) {
-        if (id !== tween) return;
-        const p = Math.min(1, (t - t0) / ms);
-        sx = from + (target - from) * p;
-        led.setAttribute("transform", `scale(${Math.abs(sx) < 0.02 ? 0.02 : sx.toFixed(3)} 1)`);
-        if (p < 1) requestAnimationFrame(step);
-      })(t0);
-    }
-    function draw(event) {
-      const I = burned || flipped ? 0 : R === 0 ? Infinity : 1300 / R;
-      if (I === Infinity) {
-        burned = true;
-        led.classList.remove("pop"); void led.getBoundingClientRect(); led.classList.add("pop");
-        event = "burn";
-      }
-      const lit = !burned && !flipped;
-      led.classList.toggle("burned", burned); led.classList.toggle("on", lit);
-      led.style.setProperty("--b", lit ? Math.min(1, Math.pow(I / 12, 0.7)).toFixed(2) : 0);
-      f.speed = lit ? I * 8 : 0;
-      container.querySelector(".res").innerHTML = R ? resistorInner(R) : "";
-      container.querySelector(".rlabel").textContent = R ? (R >= 1000 ? "1kΩ" : R + "Ω") : "בלי נגד";
-      container.querySelector(".longleg").setAttribute("x", flipped ? 255 : 345);
-      container.querySelector(".ex-new").hidden = !burned;
-      container.querySelectorAll(".seg").forEach(s => s.classList.toggle("on", +s.dataset.r === R));
-      amp.textContent = burned ? "ה-LED נשרף" : `זרם: ${fmt(I.toFixed(1))} mA`;
-      if (burned) info.innerHTML = event === "burn"
-        ? "<b class=\"danger-t\">בלי נגד עבר זרם גדול מדי, וה-LED נשרף!</b> הוא לא יידלק יותר. לחצו על «LED חדש»."
-        : "ה-LED שרוף, וחשמל לא עובר בו. לחצו על «LED חדש».";
-      else if (flipped) info.innerHTML = "ה-LED הפוך, ולכן הוא כבוי. LED מעביר חשמל רק בכיוון אחד: הרגל הארוכה (+) צריכה להיות בצד של הפלוס של הסוללה.";
-      else if (R === 47) info.innerHTML = "<b>28 mA: יותר מדי.</b> ה-LED מאיר חזק, אבל מתחמם ויתקלקל. ל-LED רגיל מתאים עד 20 mA.";
-      else if (R === 100) info.innerHTML = "<b>13 mA:</b> בסדר. ה-LED מאיר טוב.";
-      else if (R === 220) info.innerHTML = "<b>6 mA:</b> מתאים. זה הנגד שמחברים עם LED לכרטיס ה-ESP32.";
-      else info.innerHTML = "<b>1.3 mA:</b> הנגד גדול, והזרם קטן. ה-LED דולק חלש.";
-      if (lit) update(t => t.t === "lit" || (t.t === "ok220" && R === 220));
-      if (event === "burn") update(t => t.t === "burn");
-    }
-    container.querySelectorAll(".seg").forEach(s => s.addEventListener("click", () => { R = +s.dataset.r; draw(); }));
-    container.querySelector(".ex-flip").addEventListener("click", () => { flipped = !flipped; flipTo(flipped ? -1 : 1); draw(); });
-    container.querySelector(".ex-new").addEventListener("click", () => { burned = false; led.classList.remove("pop"); draw(); });
-    led.setAttribute("transform", "scale(-1 1)");
-    draw();
-  };
-
-  // ---------- 11. רגל של ה-ESP32 ----------
-  Widgets["ex-pin"] = (container, cfg, done, already) => {
-    const pin = (y, name) => `<rect x="196" y="${y - 6}" width="20" height="12" rx="2" class="pad"/><text x="172" y="${y + 5}" class="num pin-n">${name}</text>`;
-    const inner = `
-      <path d="M216 170 H520 V250 H216" class="w"/>
-      <g class="dots"></g>
-      <rect x="30" y="40" width="170" height="260" rx="10" class="board"/>
-      <rect x="62" y="122" width="96" height="96" rx="5" class="esp-chip"/><text x="110" y="175" class="num">ESP32</text>
-      <rect x="92" y="296" width="36" height="14" rx="3" class="usb"/>
-      ${pin(90, "3V3")}${pin(170, "G2")}${pin(250, "GND")}
-      <g class="dev-led"><g class="res" transform="translate(290 170)">${resistorInner(220)}</g><text x="290" y="200" class="num s">220Ω</text>
-        <g transform="translate(410 170)"><g class="led" transform="scale(-1 1)">${LED_SHAPE}</g></g></g>
-      <g class="dev-motor" hidden><circle cx="410" cy="170" r="32" class="motor"/><text x="410" y="178" class="num big">M</text>
-        <rect x="440" y="164" width="22" height="12" rx="3" class="shaft"/><text x="410" y="122" class="t s">מנוע קטן</text></g>
-      <g class="vbub"><rect x="226" y="124" width="64" height="26" rx="13"/><text x="258" y="142" class="num s vtxt">0V</text></g>
-      <text x="262" y="95" class="t s mut">3.3V תמיד</text>
-      <text x="262" y="275" class="t s mut">0V (−)</text>
-      <text x="400" y="40" class="num code">led = Pin(2, Pin.OUT)</text>
-      <text x="400" y="225" class="t s amp"></text>`;
-    container.innerHTML = stage(svgWrap("0 0 560 320", inner, "ESP32: רגל G2 מחוברת לנגד ול-LED"),
-      panel(`<div class="ex-row"><button type="button" class="ex-code-btn" data-on="1">led.on()</button><button type="button" class="ex-code-btn" data-on="0">led.off()</button></div>
-        <div class="ex-seg" role="group" aria-label="מה מחובר לרגל"><button type="button" class="seg on" data-d="led">LED ונגד</button><button type="button" class="seg" data-d="motor">מנוע קטן</button></div>`));
-    const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info"), led = container.querySelector(".led");
-    const amp = container.querySelector(".amp"), vtxt = container.querySelector(".vtxt"), btns = container.querySelectorAll(".ex-code-btn");
-    const f = flow(container.querySelector(".dots"), [[196, 250], [520, 250], [520, 170], [196, 170]], { gap: 30 });
-    animate(container, dt => f.step(dt));
-    let on = false, dev = "led";
-    info.innerHTML = "לרגל G2 מחוברים נגד של 220Ω ו-LED, ומשם חוט לרגל GND. לחצו על הפקודות.";
-    const update = setup(container, [
-      { text: "לחצו על led.on()", t: "on" },
-      { text: "לחצו על led.off()", t: "off" },
-      { text: "בחרו «מנוע קטן», ולחצו על motor.on()", t: "motor" }
-    ], {
-      q: "למה לא מחברים מנוע ישר לרגל של הכרטיס?", choices: ["המנוע צריך זרם גדול יותר ממה שהרגל יכולה לתת", "למנוע אין רגל ארוכה", "מנוע עובד רק במקביל"], answer: 0,
-      why: "רגל של ה-ESP32 נותנת זרם קטן, בערך 20 mA. מנוע מחברים דרך רכיב נוסף שמקבל חשמל ממקור אחר."
-    }, done, already);
-    function draw() {
-      const m = dev === "motor", v = m ? "motor" : "led";
-      btns[0].textContent = v + ".on()"; btns[1].textContent = v + ".off()";
-      container.querySelector(".code").textContent = `${v} = Pin(2, Pin.OUT)`;
-      container.querySelector(".dev-led").hidden = m; container.querySelector(".dev-motor").hidden = !m;
-      vtxt.textContent = on ? "3.3V" : "0V";
-      svg.classList.toggle("pin-on", on); svg.classList.toggle("overload", on && m);
-      led.classList.toggle("on", on && !m); led.style.setProperty("--b", on && !m ? 0.75 : 0);
-      f.speed = on && !m ? 48 : 0;
-      amp.textContent = !on ? "" : m ? "המנוע צריך בערך 200 mA ✗" : "זרם: 6 mA ✓";
-      container.querySelectorAll(".seg").forEach(s => s.classList.toggle("on", s.dataset.d === dev));
-    }
-    btns.forEach(bt => bt.addEventListener("click", () => {
-      on = bt.dataset.on === "1"; draw();
-      if (dev === "led") {
-        info.innerHTML = on
-          ? "<code>led.on()</code> שם ברגל G2 מתח של 3.3 וולט. המעגל נסגר דרך הנגד וה-LED אל GND, וה-LED נדלק. <b>GND</b> הוא הצד − של המעגל, 0 וולט."
-          : "<code>led.off()</code> מוריד את הרגל ל-0 וולט. אין דחיפה, והזרם נעצר. התוכנית סוגרת ופותחת את המעגל, כמו מתג.";
-        update(t => t.t === (on ? "on" : "off"));
+    press(container.querySelector(".bw"), () => {
+      shorted = !shorted;
+      clearTimeout(timer);
+      svg.classList.toggle("shorted", shorted);
+      svg.classList.remove("usboff");
+      f.speed = shorted ? 380 : 0;
+      if (shorted) {
+        info.innerHTML = "<b class=\"danger-t\">קצר!</b> החוט מחבר את 3V3 ישירות ל-GND. הזרם עוקף את כל הכרטיס, והרכיב שמוריד את המתח (באדום) מתחמם מאוד.";
+        update(t => t.t === "on");
+        timer = setTimeout(() => {
+          svg.classList.add("usboff"); f.speed = 0;
+          info.innerHTML = "המחשב זיהה זרם גדול מדי, וכיבה את יציאת ה-USB כדי להגן על עצמו. לא כל מחשב עושה את זה: קצר כזה יכול לשרוף את הכרטיס, ולפעמים גם את יציאת ה-USB של המחשב.";
+          update(t => t.t === "usb");
+        }, reduced() ? 300 : 1800);
       } else {
-        info.innerHTML = on
-          ? "<b class=\"danger-t\">יותר מדי!</b> מנוע קטן צריך בערך 200 mA, פי 10 ממה שרגל של ה-ESP32 נותנת (בערך 20 mA). הרגל לא תפעיל אותו, ואפשר לקלקל את הכרטיס."
-          : "הרגל כבויה.";
-        if (on) update(t => t.t === "motor");
+        info.innerHTML = "החוט הוסר, והכרטיס עובד שוב. הפעם היה מזל: הוא לא נשרף.";
+        update(t => t.t === "off");
+      }
+    });
+  };
+
+  // ---------- 11. החשמל בבית ----------
+  // מתג אנכי: פתוח = הידית מוטה הצידה
+  const knife = (x, y1, y2) => `<rect x="${x - 30}" y="${y1 - 12}" width="60" height="${y2 - y1 + 24}" class="hit"/>
+    <circle cx="${x}" cy="${y1}" r="6" class="sw-pin"/><circle cx="${x}" cy="${y2}" r="6" class="sw-pin"/>
+    <line x1="${x}" y1="${y1}" x2="${x + 28}" y2="${y1 + 40}" class="lever"/>`;
+  const setKnife = (g, x, y1, y2, closed) => {
+    const l = g.querySelector(".lever");
+    l.setAttribute("x2", closed ? x : x + 28); l.setAttribute("y2", closed ? y2 : y1 + 40);
+  };
+  Widgets["ex-home"] = (container, cfg, done, already) => {
+    const PAIR = {
+      src: "<b>סוללה ↔ לוח החשמל.</b> שניהם נותנים את הדחיפה, המתח. בסוללה 1.5V. בבית 230V: מתח מסוכן לחיים.",
+      sw: "<b>מתג ↔ מתג על הקיר.</b> שניהם פותחים וסוגרים את המעגל.",
+      lamp: "<b>נורה ↔ מנורה.</b> שתיהן משתמשות בחשמל ומאירות.",
+      wire: "<b>חוטים ↔ חוטים בתוך הקיר.</b> לכל מנורה בבית יש שני חוטים: אחד מביא את החשמל, והשני מחזיר אותו. כך נסגר המעגל."
+    };
+    const part = (k, side, html) => `<g class="part" data-k="${k}" data-s="${side}" tabindex="0" role="button">${html}</g>`;
+    const inner = `
+      <text x="125" y="24" class="t">מעגל עם סוללה</text><text x="455" y="24" class="t">המעגל בבית</text>
+      <rect x="268" y="36" width="364" height="282" rx="12" class="wall"/>
+      ${part("wire", "b", `<path d="M40 145 V80 H210 V155 M210 205 V280 H40 V215" class="hitw"/><path d="M40 145 V80 H210 V155 M210 205 V280 H40 V215" class="w"/>`)}
+      ${part("wire", "h", `<path d="M310 140 V80 H600 V155 M600 205 V280 H310 V220" class="hitw"/><path d="M310 140 V80 H600 V155 M600 205 V280 H310 V220" class="w"/>`)}
+      <g class="dots db"></g><g class="dots dh"></g>
+      <rect x="203" y="161" width="14" height="38" class="gap"/><rect x="593" y="161" width="14" height="38" class="gap home-gap"/>
+      ${part("src", "b", battV(40, 180, 70, "1.5V"))}
+      ${part("src", "h", `<rect x="285" y="140" width="50" height="80" rx="5" class="panel-box"/><text x="310" y="170" class="num s light">230V</text>
+        <rect x="296" y="182" width="10" height="22" rx="2" class="mini-brk"/><rect x="314" y="182" width="10" height="22" rx="2" class="mini-brk"/>`)}
+      ${part("lamp", "b", bulb(125, 80, 0.8))}
+      ${part("lamp", "h", `<g transform="translate(455 80) scale(1 -1) translate(-455 -80)">${bulb(455, 80)}</g><line x1="455" y1="40" x2="455" y2="80" class="w thin"/>`)}
+      ${part("sw", "b", knife(210, 155, 205))}
+      ${part("sw", "h", `<rect x="584" y="138" width="32" height="84" rx="6" class="plate"/>${knife(600, 155, 205)}`)}
+      <text x="310" y="306" class="t s">לוח חשמל</text>`;
+    container.innerHTML = stage(svgWrap("0 0 640 330", inner, "מעגל עם סוללה, ולידו המעגל בבית"), panel());
+    const info = container.querySelector(".ex-info");
+    const fb = flow(container.querySelector(".db"), loop(40, 80, 210, 280), { gap: 26 });
+    const fh = flow(container.querySelector(".dh"), loop(310, 80, 600, 280), { gap: 30 });
+    const closed = { b: false, h: false }, seen = new Set();
+    let t = 0;
+    animate(container, dt => {
+      fb.step(dt); t += dt;
+      if (closed.h) { fh.off = 12 * Math.sin(t * Math.PI * 2 * (reduced() ? 0.2 : 1.2)); fh.draw(); }
+    });
+    info.innerHTML = "שני המעגלים בנויים אותו דבר. לחצו על חלק באחד מהם, ותראו את החלק המקביל בשני.";
+    const update = setup(container, [
+      { text: "הדליקו את המנורה בבית (המתג על הקיר)", t: "home" },
+      { text: "לחצו על לוח החשמל, על המנורה ועל החוטים בבית", t: "parts" }
+    ], {
+      q: "מה דומה בין מעגל הסוללה למעגל בבית?", choices: ["בשניהם החשמל עובר רק במעגל סגור", "בשניהם יש 1.5V", "אין ביניהם שום דבר דומה"], answer: 0,
+      why: "בשניהם יש מקור מתח, מתג, צרכן (נורה) וחוטים שסוגרים מעגל. ההבדל: בבית המתח גבוה ומסוכן."
+    }, done, already);
+    container.querySelectorAll(".part").forEach(p => press(p, () => {
+      const k = p.dataset.k, s = p.dataset.s;
+      container.querySelectorAll(".part").forEach(x => x.classList.toggle("pair", x.dataset.k === k));
+      info.innerHTML = PAIR[k];
+      if (k === "sw") {
+        closed[s] = !closed[s];
+        const x = s === "b" ? 210 : 600;
+        setKnife(p, x, 155, 205, closed[s]);
+        setBulb(container.querySelector(`.part[data-k="lamp"][data-s="${s}"] .bulb`), closed[s] ? 1 : 0);
+        if (s === "b") fb.speed = closed.b ? 60 : 0;
+        if (s === "h" && closed.h) {
+          info.innerHTML += " בבית האלקטרונים לא זורמים בכיוון אחד: הם זזים הלוך וחזור, 50 פעמים בשנייה. זה נקרא <b>זרם חילופין</b>. אבל גם כאן, בלי מעגל סגור אין אור.";
+          update(x => x.t === "home");
+        }
+      } else if (s === "h") {
+        seen.add(k);
+        if (seen.has("src") && seen.has("lamp") && seen.has("wire")) update(x => x.t === "parts");
       }
     }));
-    container.querySelectorAll(".seg").forEach(s => s.addEventListener("click", () => {
-      dev = s.dataset.d; on = false; draw();
-      info.innerHTML = dev === "motor" ? "עכשיו מחובר לרגל G2 מנוע קטן, במקום ה-LED. מה יקרה?" : "שוב מחוברים לרגל נגד ו-LED.";
+  };
+
+  // ---------- 12. מפסק בלוח החשמל: עומס וקצר בבית ----------
+  Widgets["ex-breaker"] = (container, cfg, done, already) => {
+    const APPS = [
+      { k: "lamp", name: "מנורה", icon: "💡", a: 0.5 }, { k: "tv", name: "טלוויזיה", icon: "📺", a: 1 },
+      { k: "kettle", name: "קומקום", icon: "☕", a: 9 }, { k: "heat", name: "תנור חימום", icon: "🔥", a: 9 },
+      { k: "bad", name: "כבל פגום", icon: "⚡", a: 0 }
+    ];
+    const XS = [185, 270, 355, 440, 535], LIMIT = 16, MAXA = 20, BX = 150, BW = 440;
+    const inner = `
+      <text x="75" y="48" class="t s">לוח חשמל</text>
+      <rect x="20" y="60" width="110" height="220" rx="8" class="panel-box"/>
+      <g class="brk" tabindex="0" role="button" aria-label="מפסק">
+        <rect x="45" y="110" width="60" height="110" rx="6" class="brk-body"/>
+        <rect x="63" y="122" width="24" height="40" rx="4" class="brk-lever"/>
+      </g>
+      <text x="75" y="244" class="t s light">מפסק</text><text x="75" y="266" class="num s light">16A</text>
+      <path d="M130 90 H600 M130 250 H600" class="w rail"/>
+      ${APPS.map((p, i) => `<g class="app ${p.k === "bad" ? "bad" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="${p.name}">
+        <line x1="${XS[i]}" y1="90" x2="${XS[i]}" y2="250" class="rung"/>
+        <rect x="${XS[i] - 38}" y="132" width="76" height="72" rx="10" class="app-box"/>
+        <text x="${XS[i]}" y="164" class="icon">${p.icon}</text>
+        <text x="${XS[i]}" y="190" class="t s">${p.name}</text>
+        <text x="${XS[i]}" y="230" class="num s app-a">${p.k === "bad" ? "קצר" : fmt(p.a) + "A"}</text></g>`).join("")}
+      <rect x="${BX}" y="282" width="${BW}" height="18" rx="9" class="meter-bg"/>
+      <rect x="${BX}" y="282" width="0" height="18" rx="9" class="meter-fill"/>
+      <line x1="${BX + BW * LIMIT / MAXA}" y1="276" x2="${BX + BW * LIMIT / MAXA}" y2="306" class="limit"/>
+      <text x="${BX + BW * LIMIT / MAXA}" y="272" class="num s">16A</text>
+      <text x="370" y="326" class="t s total"></text>`;
+    container.innerHTML = stage(svgWrap("0 0 620 335", inner, "לוח חשמל עם מפסק, ומכשירים בבית"), panel());
+    const svg = container.querySelector(".ex-svg"), info = container.querySelector(".ex-info");
+    const fill = container.querySelector(".meter-fill"), total = container.querySelector(".total");
+    const on = new Set(["lamp"]);
+    let tripped = false, overT = 0, shortT = 0;
+    info.innerHTML = "כל מכשיר מחובר לאותם שני חוטים. לחצו על מכשיר כדי להדליק או לכבות אותו.";
+    const update = setup(container, [
+      { text: "הדליקו את הקומקום ואת תנור החימום יחד", t: "over" },
+      { text: "החזירו את המפסק (לחצו עליו)", t: "reset" },
+      { text: "חברו את המכשיר עם הכבל הפגום", t: "short" }
+    ], {
+      q: "מה התפקיד של המפסק בלוח החשמל?", choices: ["לנתק את החשמל כשהזרם גדול מדי, לפני שהחוטים מתחממים", "להגדיל את המתח", "לחסוך בחשמל"], answer: 0,
+      why: "המפסק מגן על החוטים בקיר. כשהזרם גדול מדי, הוא קופץ ומנתק את החשמל."
+    }, done, already);
+    const amps = () => APPS.filter(p => on.has(p.k)).reduce((s, p) => s + p.a, 0);
+    function draw() {
+      const I = tripped ? 0 : on.has("bad") ? MAXA : amps();
+      APPS.forEach((p, i) => container.querySelector(`.app[data-i="${i}"]`).classList.toggle("on", on.has(p.k)));
+      svg.classList.toggle("tripped", tripped);
+      fill.setAttribute("width", (BW * Math.min(1, I / MAXA)).toFixed(1));
+      fill.classList.toggle("over", I > LIMIT);
+      total.textContent = tripped ? "אין חשמל: המפסק קפץ" : on.has("bad") ? "זרם: ענק!" : `זרם: ${fmt(I)}A`;
+    }
+    function trip(why) {
+      tripped = true; overT = 0; shortT = 0;
+      svg.classList.remove("hot");
+      info.innerHTML = why === "short"
+        ? "<b class=\"danger-t\">קצר! המפסק קפץ מיד.</b> בכבל הפגום שני החוטים נוגעים זה בזה, והזרם ענק. בלי מפסק, החוטים בקיר היו מתחממים, הבידוד היה נמס, ויכולה הייתה לפרוץ שריפה."
+        : "<b>המפסק קפץ!</b> הקומקום והתנור יחד צריכים יותר מ-16A. זרם כזה היה מחמם את החוטים בקיר, והמפסק ניתק את החשמל לפני שזה קרה.";
+      draw();
+      update(t => t.t === why);
+    }
+    animate(container, dt => {
+      if (tripped) return;
+      if (on.has("bad")) { shortT += dt; if (shortT > 0.3) trip("short"); }
+      else if (amps() > LIMIT) { overT += dt; svg.classList.add("hot"); if (overT > 1.5) trip("over"); }
+      else { overT = 0; svg.classList.remove("hot"); }
+    });
+    container.querySelectorAll(".app").forEach(a => press(a, () => {
+      const p = APPS[+a.dataset.i];
+      on.has(p.k) ? on.delete(p.k) : on.add(p.k);
+      draw();
+      if (tripped) info.innerHTML = "אין חשמל, כי המפסק קפץ. לחצו על המפסק כדי להחזיר אותו.";
+      else if (p.k === "bad") info.innerHTML = on.has("bad") ? "הכבל של המכשיר הזה פגום: שני החוטים שבתוכו נוגעים זה בזה." : "ניתקתם את המכשיר עם הכבל הפגום.";
+      else info.innerHTML = `${p.name}: ${fmt(p.a)}A. כל מכשיר מחובר בנפרד לשני החוטים, ולכן הזרמים מתחברים: סך הכול ${fmt(amps())}A.`;
     }));
+    press(container.querySelector(".brk"), () => {
+      if (!tripped) { info.innerHTML = "המפסק פועל. הוא יקפוץ לבד אם הזרם יהיה גדול מ-16A."; return; }
+      tripped = false;
+      info.innerHTML = "החזרתם את המפסק. אם הבעיה עדיין קיימת, הוא יקפוץ שוב. כבו מכשיר, או נתקו את הכבל הפגום.";
+      draw();
+      update(t => t.t === "reset");
+    });
     draw();
   };
 
-  // ---------- 12. סיכום: התאמה ----------
+  // ---------- 13. סיכום: התאמה ----------
   Widgets["ex-match"] = (container, cfg, done, already) => {
     const C = [
       { k: "v", name: "מתח", unit: "וולט (V)", mean: "כמה חזק הסוללה דוחפת", water: "גובה המים", f: "" },
@@ -872,6 +1011,20 @@
       container.innerHTML = `<div class="ex-match"><div class="ex-task"><span class="tl-done">✓ כל ההתאמות נכונות. הנה כל המושגים יחד:</span></div>${table()}</div>`;
       done();
     };
+    if (PREVIEW) {
+      container.innerHTML = `<div class="ex-match">${ROUNDS.map((R, n) => `<div class="ex-preview ex-round"><b>סבב ${n + 1}: ${R.title}</b>
+        ${C.map(c => `<div>${c.name} ← ${c[R.key]}</div>`).join("")}</div>`).join("")}${table()}</div>`;
+      container.querySelectorAll(".ex-round").forEach((el, n) => note(el, `סבב ${n + 1}`, `סבב התאמה ${n + 1}`));
+      note(container.querySelector(".ex-table"), "טבלה", "טבלת הסיכום שמופיעה בסוף");
+      done();
+      return;
+    }
     already ? final() : show();
   };
+
+  // במצב הערות: לזכור איזה רכיב נבנה, כדי לכתוב אותו בהערות
+  Object.keys(Widgets).filter(k => k.startsWith("ex-")).forEach(k => {
+    const fn = Widgets[k];
+    Widgets[k] = (...args) => { current = k; seq = 0; return fn(...args); };
+  });
 })();

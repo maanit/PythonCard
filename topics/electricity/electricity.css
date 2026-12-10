@@ -6,6 +6,9 @@
 .lesson-page .block { margin: 8px 0; }
 .lesson-page .block-widget { padding: 10px; }
 .lesson-page .step-nav { margin-top: 10px; padding-top: 10px; }
+/* אזהרה: שורה אחת, והשרטוט קטן יותר בעמוד שיש בו אזהרה */
+.lesson-page .block-tip.warn { font-size: 1.05rem; padding: 8px 14px; }
+.blocks:has(.block-tip.warn) .ex-svg svg { max-height: max(220px, calc(100vh - 505px)); }
 
 /* פריסה: שרטוט, ולידו לוח צד. השרטוט לא גבוה מהמסך, כדי שהכול ייראה בלי לגלול */
 .ex-stage { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; align-items: center; }
@@ -37,6 +40,13 @@
 .ex-fb { margin-top: 8px; padding: 6px 10px; border-radius: 10px; display: none; line-height: 1.6; font-size: .92rem; }
 .ex-fb.ok { display: block; background: var(--success-soft); color: #166534; }
 .ex-fb.bad { display: block; background: var(--error-soft); color: var(--error); }
+
+/* מצב הערות: כל המשימות, ההסברים והשאלה מוצגים מיד */
+.ex-task.ex-tasklist { flex-direction: column; align-items: stretch; gap: 6px; }
+.ex-tl-item { padding: 2px 0; }
+.ex-preview { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; border: 1px dashed #94a3b8; font-size: .88rem; line-height: 1.6; display: flex; flex-direction: column; gap: 4px; }
+.ex-match .ex-preview { font-size: .95rem; }
+.ex-panel .note-btn, .ex-match .note-btn { left: auto; right: -12px; top: -8px; width: 28px; height: 28px; font-size: .85rem; }
 
 /* כפתורים ומחוונים */
 .ex-seg { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -167,36 +177,100 @@
 .shorted .amp { fill: #b91c1c; }
 @keyframes ex-hot { to { opacity: .55; } }
 
-/* LED */
-.led { --b: 0; }
-.led .led-glow { fill: url(#ex-red); opacity: var(--b); transition: opacity .3s; }
-.led .leg { fill: none; stroke: #9ca3af; stroke-width: 3; stroke-linejoin: round; }
-.led .led-rim { fill: #fca5a5; stroke: #b91c1c; stroke-width: 1.5; }
-.led .led-dome { fill: #fecaca; stroke: #b91c1c; stroke-width: 1.5; transition: fill .3s; }
-.led.on .led-dome { fill: #ef4444; }
-.led.burned .led-dome, .led.burned .led-rim { fill: #3f3f46; stroke: #18181b; }
-.led .smoke { display: none; fill: #9ca3af; }
-.led.burned .smoke { display: inline; }
-.led.burned .smoke circle { animation: ex-smoke 1.8s ease-out infinite; }
-.led.burned .smoke circle:nth-child(2) { animation-delay: .6s; }
-.led.burned .smoke circle:nth-child(3) { animation-delay: 1.2s; }
-@keyframes ex-smoke { from { opacity: .8; transform: translateY(14px); } to { opacity: 0; transform: translateY(-16px); } }
-.led.pop .led-glow { animation: ex-flash .6s ease-out; }
-@keyframes ex-flash { 0% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; } }
+/* קצר בסוללה: הנזק הולך וגדל */
+.smoke-w circle { fill: #9ca3af; opacity: 0; }
+.hot1 .w { stroke: #ea580c; }
+.hot2 .smoke-w circle { animation: ex-smoke 1.6s ease-out infinite; }
+.hot3 .batt .bt-body { transform: scaleX(1.25); transform-box: fill-box; transform-origin: center; transition: transform 1s; }
+@keyframes ex-smoke { from { opacity: .8; transform: translateY(6px); } to { opacity: 0; transform: translateY(-26px); } }
+
+/* כיסוי לרווח במתג פתוח */
+.gap { fill: #fff; }
+.home-gap { fill: #fff7ed; }
+
+/* קצר בכרטיס: נקודות רק כשהחוט מחובר */
+.ex-svg:not(.shorted) .bw ~ .dots { display: none; }
+
+/* מתג אנכי, ומקום ללחיצה */
+.hit { fill: transparent; }
+.lever { stroke: #b45309; stroke-width: 6; stroke-linecap: round; }
+.part:hover .lever, .part:focus-visible .lever { stroke: #f59e0b; }
 
 /* ESP32 */
-.board { fill: #1e3a8a; stroke: #0f172a; stroke-width: 2; }
-.esp-chip { fill: #cbd5e1; stroke: #64748b; stroke-width: 2; }
+.board { fill: #1e3a8a; stroke: #0f172a; stroke-width: 2; transition: filter .4s; }
+.esp-chip { fill: #cbd5e1; stroke: #64748b; stroke-width: 2; transition: fill .2s; }
+.thinking .esp-chip { fill: #fde047; }
 .usb { fill: #9ca3af; }
 .pad { fill: #d4d4d8; stroke: #71717a; }
 .pin-n { fill: #fff !important; font-size: 14px !important; }
-.vbub rect { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; transition: fill .2s; }
-.pin-on .vbub rect { fill: #fde68a; stroke: #d97706; }
-.overload .vbub rect { fill: #fecaca; stroke: #dc2626; animation: ex-hot .4s ease-in-out infinite alternate; }
-.overload .amp { fill: #b91c1c; font-weight: 800; }
-.code { font-size: 14px !important; fill: #0f766e !important; }
-.motor { fill: #e5e7eb; stroke: #475569; stroke-width: 3; }
-.shaft { fill: #94a3b8; }
+
+/* לחצן וזמזם */
+.push .cap { fill: #ef4444; stroke: #7f1d1d; stroke-width: 2; }
+.push .plunger { fill: #64748b; }
+.push .bridge { stroke: #475569; stroke-width: 5; stroke-linecap: round; }
+.push .push-move { transition: transform .08s; }
+.push.down .push-move { transform: translateY(14px); }
+.push:hover .cap, .push:focus-visible .cap { stroke: #facc15; stroke-width: 3; }
+.buzz { fill: #111827; }
+.buzz-hole { fill: #374151; }
+.waves { fill: none; stroke: #f59e0b; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.beep .waves { animation: ex-wave .35s ease-in-out infinite alternate; }
+@keyframes ex-wave { from { opacity: .25; } to { opacity: 1; } }
+
+/* קצר בכרטיס */
+.lap-scr { fill: #38bdf8; transition: fill .3s; }
+.cable-u { fill: none; stroke: #475569; stroke-width: 6; stroke-linecap: round; }
+.usb-pop { display: none; }
+.usb-pop rect { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; }
+.usb-pop text { fill: #b91c1c; font-size: 12px; }
+.usboff .usb-pop { display: inline; }
+.reg { fill: #475569; stroke: #1e293b; transition: fill .3s; }
+.shorted .reg { fill: #dc2626; animation: ex-hot .4s ease-in-out infinite alternate; }
+.pled { fill: #ef4444; filter: drop-shadow(0 0 4px #ef4444); }
+.shorted .pled { fill: #4b5563; filter: none; }
+.usboff .board { filter: grayscale(1) brightness(.7); }
+.usboff .reg { animation: none; fill: #7f1d1d; }
+.bw .hit-line { fill: none; stroke: transparent; stroke-width: 26; }
+.bw .ghost { fill: none; stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 8 7; stroke-linejoin: round; }
+.bw:hover .ghost, .bw:focus-visible .ghost { stroke: #f59e0b; }
+.shorted .bw .ghost { stroke: #ea580c; stroke-width: 5; stroke-dasharray: none; }
+
+/* החשמל בבית */
+.wall { fill: #fff7ed; stroke: #fed7aa; stroke-width: 2; }
+.panel-box { fill: #6b7280; stroke: #374151; stroke-width: 2; }
+.mini-brk { fill: #f3f4f6; }
+.light { fill: #fff !important; }
+.plate { fill: #fff; stroke: #cbd5e1; stroke-width: 2; }
+.hitw { fill: none; stroke: transparent; stroke-width: 22; }
+.part { cursor: pointer; outline: none; }
+.part.pair { filter: drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #f59e0b); }
+.part:focus-visible { filter: drop-shadow(0 0 3px #6366f1); }
+
+/* מפסק ומכשירים */
+.brk { cursor: pointer; outline: none; }
+.brk-body { fill: #f9fafb; stroke: #374151; stroke-width: 2; }
+.brk-lever { fill: #16a34a; transition: transform .2s, fill .2s; }
+.tripped .brk-lever { transform: translateY(46px); fill: #dc2626; }
+.brk:hover .brk-body, .brk:focus-visible .brk-body { stroke: #f59e0b; stroke-width: 3; }
+.rail { transition: stroke .3s; }
+.hot .rail { stroke: #ea580c; animation: ex-hot .4s ease-in-out infinite alternate; }
+.app { cursor: pointer; outline: none; }
+.app .rung { stroke: #cbd5e1; stroke-width: 4; stroke-dasharray: 6 6; }
+.app.on .rung { stroke: #f59e0b; stroke-dasharray: none; }
+.tripped .app.on .rung { stroke: #94a3b8; }
+.app .app-box { fill: #fff; stroke: #cbd5e1; stroke-width: 2; transition: fill .2s; }
+.app.on .app-box { fill: #fef9c3; stroke: #f59e0b; }
+.tripped .app.on .app-box { fill: #f1f5f9; stroke: #94a3b8; }
+.app.bad .app-box { stroke: #dc2626; stroke-dasharray: 5 3; }
+.app.bad.on .app-box { fill: #fee2e2; }
+.app:hover .app-box, .app:focus-visible .app-box { stroke-width: 3; }
+.app .icon { font-size: 24px; text-anchor: middle; opacity: .45; pointer-events: none; }
+.app.on .icon { opacity: 1; }
+.tripped .app .icon { opacity: .35; }
+.meter-bg { fill: #e2e8f0; }
+.meter-fill { fill: #22c55e; transition: width .3s; }
+.meter-fill.over { fill: #dc2626; }
+.limit { stroke: #dc2626; stroke-width: 3; }
 
 /* סיכום: התאמה */
 .ex-match { display: flex; flex-direction: column; gap: 10px; }
@@ -238,6 +312,6 @@
   .ex-table th, .ex-table td { padding: 4px 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heat, .shorted .w, .shorted .batt .bt-body, .led.burned .smoke circle, .led.pop .led-glow, .overload .vbub rect, .ex-task.pop, .m-item.ok { animation: none !important; }
+  .heat, .shorted .w, .shorted .batt .bt-body, .hot2 .smoke-w circle, .shorted .reg, .hot .rail, .beep .waves, .ex-task.pop, .m-item.ok { animation: none !important; }
   .sw .sw-lever, .pmark, .water { transition: none; }
 }

@@ -223,7 +223,8 @@ const shell = `<!DOCTYPE html>
     });
   };
 
-  show(${json(START)});
+  // פרמטרים בכתובת של הקובץ (למשל ?notes=1 למצב הערות) עוברים לדף הראשון
+  show(${json(START)}, location.search);
 })();
 </script>
 </body>
