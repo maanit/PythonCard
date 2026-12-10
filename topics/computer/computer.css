@@ -165,3 +165,13 @@
 .esp-sim .usb-hit { fill: none; stroke: transparent; stroke-width: 30; }
 .esp-sim .esp-plug:hover .cable, .esp-sim .esp-plug:focus-visible .cable { stroke: #f59e0b; }
 .esp-sim .usb-t { fill: #64748b; }
+
+/* צילום עם אזורים שלוחצים עליהם */
+.pc-photo { position: relative; margin: 0 auto; aspect-ratio: var(--ar); width: min(100%, calc(max(240px, 100vh - 490px) * (var(--ar)))); }
+.pc-photo img { width: 100%; height: 100%; display: block; border-radius: 12px; user-select: none; -webkit-user-select: none; }
+.pc-photo figcaption { position: absolute; bottom: 4px; left: 6px; font-size: .62rem; color: #e2e8f0; background: rgba(15, 23, 42, .6); padding: 1px 6px; border-radius: 6px; direction: ltr; }
+.spot { position: absolute; border: 2.5px dashed rgba(250, 204, 21, .9); border-radius: 10px; background: rgba(250, 204, 21, .08); cursor: pointer; padding: 0;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .5); transition: background .15s; }
+.spot:hover, .spot:focus-visible { background: rgba(250, 204, 21, .25); outline: none; }
+.spot.sel { border-style: solid; border-color: #facc15; background: rgba(250, 204, 21, .3); box-shadow: 0 0 0 3px rgba(250, 204, 21, .4); }
+@media (max-width: 760px) { .pc-photo { width: min(100%, calc(27vh * (var(--ar)))); } }

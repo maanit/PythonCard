@@ -1,6 +1,7 @@
 // ===== רכיבים לשיעור "מה יש בתוך מחשב" =====
+//   Widgets["photo-spots"] — צילום (לוח אם אמיתי) עם אזורים שלוחצים עליהם. config: src, w, h, credit, spots, tasks
 //   Widgets["pc-parts"]  — מחשב שולחני פתוח. לחיצה על חלק מסבירה עליו. config: tasks [{ text, k }]
-//   Widgets["cpu-race"]  — מתחרים במעבד: 5 תרגילי חיבור, ואז כמה המעבד היה מספיק באותו זמן
+//   Widgets["cpu-race"]  — מתחרים במעבד: 3 תרגילי חיבור (config: n), ואז כמה המעבד היה מספיק באותו זמן
 //   Widgets["mobo"]      — לוח אם. לחיצה על חלק מדליקה את הקווים שלו אל המעבד. config: need (כמה חלקים לנסות)
 //   Widgets["sort"]      — מיון כרטיסים לקבוצות (קלט/פלט וכו'). config: cats, items [{ name, icon, ans: [...], why }]
 //   Widgets["power"]     — מתג הפעלה: שקע ← ספק כוח ← לוח אם, מסך ומאוורר
@@ -65,7 +66,8 @@
 
   // ---------- 1. החלקים של המחשב ----------
   const PC_PARTS = {
-    cpu:   { name: "מעבד (CPU)", text: "מבצע את ההוראות של התוכנית, אחת אחרי השנייה. מעליו יש בדרך כלל מאוורר, כי הוא מתחמם." },
+    cpu:   { name: "מעבד (CPU)", text: "השבב שמבצע את ההוראות של התוכנית, אחת אחרי השנייה. הוא יושב בשקע על לוח האם. כשהמחשב סגור, מעליו יש גוש מתכת ומאוורר, כי הוא מתחמם." },
+    fan:   { name: "מאוורר", text: "מוציא מהקופסה את האוויר החם. חלקים מתחממים כשהם עובדים, בעיקר המעבד." },
     ram:   { name: "זיכרון (RAM)", text: "מקום עבודה זמני: שם המעבד שומר את מה שהוא עובד עליו עכשיו. כשמכבים את המחשב, מה שבזיכרון נמחק." },
     disk:  { name: "אחסון (דיסק)", text: "שומר קבצים ותוכנות גם כשהמחשב כבוי." },
     mobo:  { name: "לוח האם", text: "הלוח הגדול שכל החלקים מחוברים אליו. הקווים שעליו מעבירים חשמל ומידע בין החלקים." },
@@ -87,19 +89,29 @@
       <rect x="28" y="24" width="230" height="352" rx="8" fill="#1e293b"/>
       <g data-k="mobo" class="part">
         <rect x="40" y="36" width="206" height="250" rx="6" fill="#15803d" stroke="#14532d" stroke-width="2"/>
-        <path d="M60 60 H100 M60 70 H96 M200 250 V270 M210 250 V270 M220 250 V270 M70 230 H120 V250 M150 200 H190" stroke="#facc15" stroke-width="2" opacity=".7" fill="none"/>
-        <rect x="58" y="205" width="40" height="10" rx="2" fill="#0f172a"/><rect x="58" y="222" width="40" height="10" rx="2" fill="#0f172a"/>
+        <path d="M146 84 H162 M146 96 H162 M146 108 H162 M146 120 H162 M146 132 H178 M92 140 V186 M108 140 V186 M124 140 V206 M60 150 H72 V120 M60 162 H80 V140 M190 172 V214 M200 120 H226" stroke="#facc15" stroke-width="2" opacity=".75" fill="none"/>
+        <rect x="44" y="42" width="16" height="64" rx="2" fill="#94a3b8"/><rect x="47" y="48" width="10" height="8" fill="#1e293b"/><rect x="47" y="62" width="10" height="8" fill="#1e293b"/><rect x="47" y="76" width="10" height="12" fill="#1e293b"/>
+        <rect x="52" y="188" width="96" height="9" rx="2" fill="#0f172a"/><rect x="52" y="208" width="96" height="9" rx="2" fill="#0f172a"/>
+        <circle cx="75" cy="252" r="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="226" y="116" width="14" height="52" rx="2" fill="#f1f5f9" stroke="#94a3b8"/>
+        <rect x="72" y="66" width="74" height="74" rx="4" fill="#0f172a"/>
       </g>
       <g data-k="cpu" class="part">
-        <rect x="84" y="86" width="74" height="74" rx="6" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <circle cx="121" cy="123" r="30" fill="#475569"/>
-        <g class="fan${off}" style="transform-origin:121px 123px"><path d="M121 123 L121 97 A10 10 0 0 1 138 110 Z M121 123 L147 123 A10 10 0 0 1 134 140 Z M121 123 L121 149 A10 10 0 0 1 104 136 Z M121 123 L95 123 A10 10 0 0 1 108 106 Z" fill="#cbd5e1"/></g>
-        <text x="121" y="178" class="lbl light">CPU</text>
+        <rect x="80" y="74" width="58" height="58" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <rect x="88" y="82" width="42" height="42" rx="2" fill="#e2e8f0" stroke="#94a3b8"/>
+        <path d="M82 76 l8 0 l-8 8 z" fill="#ca8a04"/>
+        <text x="109" y="108" class="lbl small">CPU</text>
+      </g>
+      <g data-k="fan" class="part">
+        <rect x="196" y="50" width="48" height="48" rx="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="220" cy="74" r="20" fill="#1e293b"/>
+        <g class="fan${off}" style="transform-origin:220px 74px" fill="#94a3b8"><path d="M220 74 L220 56 A7.2 7.2 0 0 1 231.7 65 Z" transform="rotate(0 220 74)"/><path d="M220 74 L220 56 A7.2 7.2 0 0 1 231.7 65 Z" transform="rotate(90 220 74)"/><path d="M220 74 L220 56 A7.2 7.2 0 0 1 231.7 65 Z" transform="rotate(180 220 74)"/><path d="M220 74 L220 56 A7.2 7.2 0 0 1 231.7 65 Z" transform="rotate(270 220 74)"/></g>
+        <circle cx="220" cy="74" r="5" fill="#64748b"/>
       </g>
       <g data-k="ram" class="part">
-        <rect x="186" y="62" width="12" height="120" rx="2" fill="#1d4ed8" stroke="#1e3a8a"/>
-        <rect x="206" y="62" width="12" height="120" rx="2" fill="#1d4ed8" stroke="#1e3a8a"/>
-        <path d="M188 76h8M188 92h8M188 108h8M188 124h8M188 140h8M208 76h8M208 92h8M208 108h8M208 124h8M208 140h8" stroke="#facc15" stroke-width="4"/>
+        <rect x="162" y="52" width="12" height="120" rx="2" fill="#1d4ed8" stroke="#1e3a8a"/>
+        <rect x="178" y="52" width="12" height="120" rx="2" fill="#1d4ed8" stroke="#1e3a8a"/>
+        <path d="M164 66h8M164 82h8M164 98h8M164 114h8M164 130h8M164 146h8M180 66h8M180 82h8M180 98h8M180 114h8M180 130h8M180 146h8" stroke="#facc15" stroke-width="4"/>
       </g>
       <g data-k="disk" class="part">
         <rect x="150" y="214" width="86" height="58" rx="5" fill="#64748b" stroke="#334155" stroke-width="2"/>
@@ -144,9 +156,30 @@
     });
   };
 
+  // ---------- צילום עם אזורים שלוחצים עליהם ----------
+  // config: src, w, h (גודל הצילום בפיקסלים), alt, credit, spots [{ k, name, text, box: [x, y, w, h] בפיקסלים של הצילום }], tasks [{ text, k }]
+  Widgets["photo-spots"] = (container, cfg, done, alreadyDone) => {
+    const pct = (v, of) => (v / of * 100).toFixed(2) + "%";
+    const photo = `<figure class="pc-photo" style="--ar:${cfg.w}/${cfg.h}">
+        <img src="${cfg.src}" alt="${cfg.alt || ""}" draggable="false">
+        ${cfg.spots.map(s => `<button type="button" class="spot" data-k="${s.k}" aria-label="${s.name}"
+          style="left:${pct(s.box[0], cfg.w)};top:${pct(s.box[1], cfg.h)};width:${pct(s.box[2], cfg.w)};height:${pct(s.box[3], cfg.h)}"></button>`).join("")}
+        ${cfg.credit ? `<figcaption>${cfg.credit}</figcaption>` : ""}</figure>`;
+    container.innerHTML = stage(photo, `<div class="pc-task"></div><div class="pc-info" aria-live="polite">לחצו על אחד האזורים המסומנים בצילום.</div>`, "photo");
+    const info = container.querySelector(".pc-info");
+    const update = cfg.tasks ? taskLine(container.querySelector(".pc-task"), cfg.tasks, done, alreadyDone) : (done(), null);
+    if (!cfg.tasks) container.querySelector(".pc-task").remove();
+    onPick(container, k => {
+      const s = cfg.spots.find(x => x.k === k);
+      container.querySelectorAll(".spot").forEach(x => x.classList.toggle("sel", x.dataset.k === k));
+      info.innerHTML = `<b>${s.name}</b><br>${s.text}`;
+      if (update) update(t => t.k === k);
+    });
+  };
+
   // ---------- 2. מתחרים במעבד ----------
   Widgets["cpu-race"] = (container, cfg, done, alreadyDone) => {
-    const N = 5;
+    const N = cfg.n || 3;
     container.innerHTML = `<div class="race">
       <div class="race-side me"><div class="race-who">🧑 אתם</div><div class="race-q">מוכנים?</div>
         <div class="race-row"><input type="text" inputmode="numeric" class="answer-input" aria-label="התשובה" disabled>
