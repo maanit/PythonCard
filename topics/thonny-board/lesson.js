@@ -61,11 +61,10 @@ LESSONS["thonny-board"] = {
     ]},
 
     { id: "firmware", title: "התקנת MicroPython על הכרטיס", blocks: [
-      { type: "text", html: "אם על הכרטיס עוד אין MicroPython, מתקינים אותו מאותו חלון: לחצו למטה על <b>Install or update MicroPython (esptool)</b>, ובחרו כמו בתמונה:" },
-      { type: "image", src: "images/esptool.png", width: 460, alt: "חלון Install MicroPython (esptool)",
-        caption: "Target port: היציאה שלכם. family: <b>ESP32</b>. variant: <b dir=\"ltr\">Espressif • ESP32 / WROOM</b>. לחצו <b>Install</b>." },
-      { type: "tip", warn: true, html: "ההתקנה מוחקת את כל מה שיש על הכרטיס. אל תנתקו את הכבל עד שההתקנה מסתיימת." },
-      { type: "tip", html: "אם ההתקנה לא מתחילה, החזיקו את כפתור <b>BOOT</b> שעל הכרטיס, ולחצו Install שוב." }
+      { type: "text", html: "אם על הכרטיס עוד אין MicroPython, מתקינים אותו מאותו חלון: לחצו למטה על <b>Install or update MicroPython (esptool)</b>, בחרו כמו בתמונה, ולחצו <b>Install</b>." },
+      { type: "image", src: "images/esptool.png", width: 400, alt: "חלון Install MicroPython (esptool)",
+        caption: "ב-Target port בוחרים את היציאה שלכם. אם ההתקנה לא מתחילה, החזיקו את כפתור <b>BOOT</b> שעל הכרטיס ולחצו Install שוב." },
+      { type: "tip", warn: true, html: "ההתקנה מוחקת את כל מה שיש על הכרטיס. אל תנתקו את הכבל עד שההתקנה מסתיימת." }
     ]},
 
     { id: "hello-board", title: "שלום מהכרטיס", blocks: [

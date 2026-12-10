@@ -23,7 +23,7 @@ LESSONS["thonny-install"] = {
     { id: "file", title: "איזה קובץ להוריד?", blocks: [
       { type: "image", src: "images/assets.png", width: 640, alt: "רשימת הקבצים להורדה תחת Assets",
         caption: "הקבצים תחת Assets. מספר הגרסה אצלכם יכול להיות אחר." },
-      { type: "text", html: "<code>x64.exe</code>: למחשב Windows רגיל. <code>arm64.exe</code>: למחשב Windows עם מעבד ARM (נדיר). <code>.pkg</code>: למק." },
+      { type: "text", html: "למחשב Windows רגיל: הקובץ שמסתיים ב-<code>x64.exe</code>.<br>למחשב Windows עם מעבד ARM (נדיר): הקובץ שמסתיים ב-<code>arm64.exe</code>.<br>למק: קובץ שמסתיים ב-<code>.pkg</code>." },
       { type: "question", id: "file-q1", kind: "choice", question: "איזה קובץ מורידים למחשב Windows רגיל?",
         choices: ["thonny-...-x64.exe", "thonny-...-x64.pkg", "Source code (zip)"], answer: "thonny-...-x64.exe",
         hint: "קבצים של Windows מסתיימים ב-exe.", explanation: "קובץ <code>.exe</code> הוא תוכנת התקנה של Windows. קובץ <code>.pkg</code> מיועד למק." }
