@@ -96,6 +96,16 @@ for (const p of pagePaths) {
     return files[f] !== undefined ? `<script>__PC.inc(${JSON.stringify(f)})</script>` : m;
   });
   html = inlineImages(html, path.posix.dirname(p));
+  // יישום אחד (להטמעה): בלי הכותרת של האתר, פחות רווח למעלה, ובסוף השיעור רק "לתחילת השיעור"
+  if (ONLY) html = html.replace(/<\/head>/, `<style>
+  .site-header { display: none; }
+  .lesson-bar { top: 0; }
+  .lesson-head { padding-top: 6px; }
+  .stepper { padding: 6px 0; }
+  .step-card { margin-top: 10px; }
+  .finish-actions > a { display: none; }
+  .finish-actions .again { background: linear-gradient(135deg, var(--topic), var(--pink)); color: #fff; border: 0; }
+</style>\n</head>`);
   // בתחילת ה-head: כתובת הבסיס, וקוד ההכנה של הדף
   html = html.replace(/<head>/, `<head>\n<base href="${FAKE}${p}">\n<script>parent.__PC_PREP(window);</script>`);
   pages[p] = html;
