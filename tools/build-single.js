@@ -70,6 +70,15 @@ const addJs = p => {
 // יישום אחד: שאר היישומים מוסתרים (לא בדף הבית, לא בחיפוש ולא בקישור "להמשך")
 if (ONLY) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => id !== ${JSON.stringify(ONLY)}));\n`;
 fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).forEach(f => addJs("js/" + f));
+// יישום אחד (להטמעה): אפשר לעבור בין העמודים גם בלי להשלים את המשימות (בתוך העמוד החשיפה ההדרגתית נשארת)
+if (ONLY) {
+  const swap = (from, to) => {
+    if (!files["js/lesson.js"].includes(from)) { console.error(`js/lesson.js השתנה: לא נמצא ${from}`); process.exit(1); }
+    files["js/lesson.js"] = files["js/lesson.js"].replace(from, to);
+  };
+  swap("const unlocked = i => preview ||", "const unlocked = i => true ||");
+  swap(`<button type="button" class="btn next" disabled>`, `<button type="button" class="btn next">`);
+}
 
 // ----- הדפים -----
 const topicDirs = fs.readdirSync(path.join(ROOT, "topics")).filter(d => exists(`topics/${d}/index.html`) && (!ONLY || d === ONLY));
@@ -176,7 +185,6 @@ const shell = `<!DOCTYPE html>
       css: function (p) { w.document.write("<style>" + STYLES[p] + "<\\/style>"); }
     };
     if (memOnly) Object.defineProperty(w, "localStorage", { value: store, configurable: true });
-
     // קבצי JS שנטענים תוך כדי ריצה: הקוד מגיע מ-FILES
     var orig = w.Node.prototype.appendChild;
     w.Node.prototype.appendChild = function (n) {
