@@ -1,0 +1,57 @@
+// ===== שיעור: התקנת Thonny =====
+// מורידים ומתקינים את Thonny, מריצים שורה ראשונה על המחשב, ופותחים את חלונות Files ו-Shell.
+// מבוסס על המצגת sources/התקנת סביבת עבודה.pptx
+
+LESSONS["thonny-install"] = {
+  title: "התקנת Thonny",
+  summary: "התקנתם את Thonny, הרצתם בו שורת פייתון ראשונה על המחשב, ופתחתם את חלונות הקבצים וה-Shell.",
+  steps: [
+    { id: "what", title: "מה זה Thonny?", blocks: [
+      { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק." },
+      { type: "text", html: "בהמשך נחבר אליה את כרטיס ה-ESP32: כותבים את הקוד במחשב, ו-Thonny שולחת אותו לכרטיס." },
+      { type: "question", id: "what-q1", kind: "choice", question: "בשביל מה נשתמש ב-Thonny?",
+        choices: ["כדי לחבר את הכרטיס לחשמל", "כדי לכתוב קוד ולהריץ אותו, במחשב ובכרטיס", "כדי לגלוש באינטרנט"], answer: "כדי לכתוב קוד ולהריץ אותו, במחשב ובכרטיס",
+        explanation: "Thonny היא סביבת עבודה לפייתון: כותבים בה קוד ומריצים אותו." }
+    ]},
+
+    { id: "download", title: "הורדה", blocks: [
+      { type: "text", html: "פתחו את דף ההורדות של Thonny:<br><a href=\"https://github.com/thonny/thonny/releases/latest\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\">github.com/thonny/thonny/releases/latest</a>" },
+      { type: "image", src: "images/github-release.png", width: 640, alt: "דף הגרסה של Thonny באתר GitHub",
+        caption: "בראש הדף כתוב מספר הגרסה. <b>גללו למטה</b> עד הכותרת Assets." }
+    ]},
+
+    { id: "file", title: "איזה קובץ להוריד?", blocks: [
+      { type: "image", src: "images/assets.png", width: 640, alt: "רשימת הקבצים להורדה תחת Assets",
+        caption: "הקבצים תחת Assets. מספר הגרסה אצלכם יכול להיות אחר." },
+      { type: "text", html: "<code>x64.exe</code>: למחשב Windows רגיל. <code>arm64.exe</code>: למחשב Windows עם מעבד ARM (נדיר). <code>.pkg</code>: למק." },
+      { type: "question", id: "file-q1", kind: "choice", question: "איזה קובץ מורידים למחשב Windows רגיל?",
+        choices: ["thonny-...-x64.exe", "thonny-...-x64.pkg", "Source code (zip)"], answer: "thonny-...-x64.exe",
+        hint: "קבצים של Windows מסתיימים ב-exe.", explanation: "קובץ <code>.exe</code> הוא תוכנת התקנה של Windows. קובץ <code>.pkg</code> מיועד למק." }
+    ]},
+
+    { id: "install", title: "התקנה", blocks: [
+      { type: "text", html: "פתחו את הקובץ שהורדתם. בכל חלון לחצו <b>Next</b>, ובסוף <b>Install</b>." },
+      { type: "tip", html: "אם כבר מותקנת אצלכם גרסה ישנה של Thonny (גרסה 4), הסירו אותה קודם, ורק אחר כך התקינו את החדשה." },
+      { type: "text", html: "בסוף ההתקנה יופיע סמליל של Thonny בתפריט התחל. פתחו את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
+    ]},
+
+    { id: "hello", title: "שורה ראשונה", blocks: [
+      { type: "text", html: "בחלון הגדול של Thonny (העורך) כתבו את השורה הזו, או העתיקו אותה:" },
+      { type: "code", code: `
+print("שלום")` },
+      { type: "text", html: "לחצו על הכפתור הירוק ▶ (או על F5). Thonny תבקש לשמור את הקובץ: תנו לו שם, למשל <code>hello.py</code>. התוצאה תופיע בחלון התחתון, <b>Shell</b>." },
+      { type: "question", id: "hello-q1", kind: "choice", question: "מה הופיע בחלון Shell?",
+        choices: ["print(\"שלום\")", "שלום", "שום דבר"], answer: "שלום",
+        hint: "<code>print</code> מדפיסה את מה שכתוב בתוך הסוגריים.", explanation: "<code>print</code> מדפיסה את הטקסט שבתוך המירכאות, בלי המירכאות." }
+    ]},
+
+    { id: "views", title: "חלונות Files ו-Shell", blocks: [
+      { type: "text", html: "בתפריט העליון לחצו על <b>View</b>, ובדקו שיש סימן ✓ ליד <b>Files</b> וליד <b>Shell</b>. אם אין, לחצו עליהם." },
+      { type: "image", src: "images/view-menu.png", width: 420, alt: "תפריט View ב-Thonny, עם סימון ליד Files וליד Shell",
+        caption: "חלון Files מציג את הקבצים. חלון Shell מציג את התוצאות של התוכנית." },
+      { type: "question", id: "views-q1", kind: "choice", question: "באיזה חלון מופיע מה שהתוכנית מדפיסה?",
+        choices: ["Files", "Shell", "View"], answer: "Shell",
+        explanation: "התוצאות של <code>print</code> מופיעות בחלון Shell." }
+    ]}
+  ]
+};

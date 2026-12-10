@@ -4,7 +4,7 @@
 
 const SITE = {
   "pages": [
-    { "id": "start", "title": "צעדים ראשונים", "topics": ["computer", "electricity", "build", "blink"] }
+    { "id": "start", "title": "צעדים ראשונים", "topics": ["computer", "electricity", "build", "thonny-install", "thonny-board", "thonny-modes", "blink"] }
   ],
   "hidden": []
 };
