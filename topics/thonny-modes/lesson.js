@@ -9,7 +9,8 @@ LESSONS["thonny-modes"] = {
     { id: "where", title: "איפה רץ הקוד?", blocks: [
       { type: "text", html: "ל-Thonny יש שני מצבים:" },
       { type: "example", title: "שני מפרשים", html: "<b>Local Python 3</b>: הקוד רץ <b>על המחשב</b>. לא צריך כרטיס.<br><b>MicroPython (ESP32)</b>: הקוד נשלח <b>לכרטיס</b> ורץ עליו. הכרטיס חייב להיות מחובר." },
-      { type: "text", html: "המצב הנוכחי כתוב בפינה הימנית התחתונה של חלון Thonny. לחיצה עליו פותחת רשימה שבה אפשר להחליף." },
+      { type: "image", src: "images/corner.svg", width: 520, alt: "איור: הפינה הימנית התחתונה של Thonny, ורשימת המפרשים שנפתחת",
+        caption: "המצב הנוכחי כתוב בפינה הימנית התחתונה של חלון Thonny. לחיצה עליו פותחת רשימה שבה אפשר להחליף." },
       { type: "question", id: "where-q1", kind: "choice", question: "אתם בבית, בלי כרטיס, ורוצים לתרגל פייתון. איזה מפרש תבחרו?",
         choices: ["Local Python 3", "MicroPython (ESP32)"], answer: "Local Python 3",
         explanation: "בלי כרטיס מריצים את הקוד על המחשב, עם Local Python 3." }
@@ -31,6 +32,7 @@ LESSONS["thonny-modes"] = {
 
     { id: "turtle", title: "מריצים על המחשב", blocks: [
       { type: "text", html: "העתיקו לעורך את התוכנית הזו והריצו (▶). היא מציירת ריבוע בחלון חדש:" },
+      { type: "row", items: [
       { type: "code", code: `
 import turtle
 
@@ -44,6 +46,8 @@ for _ in range(4):
     t.left(90)
 
 turtle.done()` },
+      { type: "image", src: "images/turtle.svg", width: 320, alt: "איור: חלון Python Turtle Graphics עם ריבוע ירוק" }
+      ]},
       { type: "question", id: "turtle-q1", kind: "choice", question: "איפה הופיע הציור?",
         choices: ["על המסך של המחשב", "על המסך הקטן של הכרטיס"], answer: "על המסך של המחשב",
         explanation: "בחרנו Local Python 3, ולכן התוכנית רצה על המחשב. החבילה <code>turtle</code> קיימת רק בפייתון של המחשב." }
@@ -53,7 +57,8 @@ turtle.done()` },
       { type: "text", html: "עכשיו, כשהמפרש הוא עדיין Local Python 3, נסו להריץ:" },
       { type: "code", code: `
 from machine import Pin` },
-      { type: "text", html: "ב-Shell תופיע שגיאה: <code dir=\"ltr\">No module named 'machine'</code>." },
+      { type: "image", src: "images/machine-error.svg", width: 560, alt: "איור של חלון Shell עם השגיאה No module named machine",
+        caption: "ב-Shell תופיע שגיאה באדום." },
       { type: "question", id: "machine-q1", kind: "choice", question: "למה המחשב לא מכיר את <code>machine</code>?",
         choices: ["כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython", "כי יש טעות כתיב", "כי צריך חיבור לאינטרנט"], answer: "כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython",
         explanation: "קוד שמשתמש ברגליים, במסך או בזמזם של הכרטיס רץ רק כשהמפרש הוא MicroPython (ESP32)." }

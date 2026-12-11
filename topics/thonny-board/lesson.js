@@ -10,6 +10,7 @@ LESSONS["thonny-board"] = {
   steps: [
     { id: "driver-why", title: "למה צריך מנהל התקן?", blocks: [
       { type: "text", html: "על כרטיס ה-ESP32, ליד חיבור ה-USB, יש שבב קטן שמתרגם בין ה-USB של המחשב לבין הכרטיס. ברוב הכרטיסים זה שבב <b>CP2102</b> או <b>CH340</b>. השם כתוב על השבב." },
+      { type: "image", src: "images/usb-chip.svg", width: 500, alt: "איור של כרטיס ESP32, עם השבב שליד חיבור ה-USB מסומן" },
       { type: "text", html: "כדי ש-Windows יזהה את השבב, מתקינים <b>מנהל התקן</b> (driver): תוכנה קטנה שמלמדת את המחשב איך לדבר עם רכיב מסוים." },
       { type: "question", id: "driver-why-q1", kind: "choice", question: "מה מנהל ההתקן עושה?",
         choices: ["מלמד את המחשב לדבר עם השבב שעל הכרטיס", "מטעין את הסוללה של הכרטיס", "כותב את התוכנית שלנו"], answer: "מלמד את המחשב לדבר עם השבב שעל הכרטיס",
@@ -20,6 +21,7 @@ LESSONS["thonny-board"] = {
       { type: "tip", html: "את מנהל ההתקן תקבלו מהמורה, בקובץ ZIP. חלצו אותו לתיקייה." },
       { type: "text", html: "בתיקייה שחילצתם, לחצו למעלה על <b>תצוגה (View)</b> ← <b>הצג (Show)</b>, וסמנו ✓ ליד <b>סיומות שמות קבצים (File name extensions)</b>." },
       { type: "text", html: "עכשיו חפשו קובץ שמסתיים ב-<code>.inf</code>, למשל <code dir=\"ltr\">silabser.inf</code> או <code dir=\"ltr\">CH341SER.INF</code>. בדרך כלל הסמליל שלו הוא דף עם גלגל שיניים קטן." },
+      { type: "image", src: "images/explorer-ext.svg", width: 520, alt: "איור: תפריט תצוגה בסייר הקבצים, עם סיומות שמות קבצים מסומן, והקובץ silabser.inf" },
       { type: "question", id: "driver-file-q1", kind: "choice", question: "למה מפעילים את הצגת הסיומות?",
         choices: ["כדי לראות איזה קובץ מסתיים ב-inf", "כדי שהקובץ ירוץ מהר יותר", "כדי לחלץ את קובץ ה-ZIP"], answer: "כדי לראות איזה קובץ מסתיים ב-inf",
         explanation: "בלי הסיומות, כמה קבצים בתיקייה נראים עם אותו שם, וקשה לדעת מי מהם קובץ ה-inf." }
@@ -27,17 +29,25 @@ LESSONS["thonny-board"] = {
 
     { id: "driver-a", title: "התקנה, דרך א'", blocks: [
       { type: "text", html: "1. לחצו קליק ימני על קובץ ה-<code>.inf</code>.<br>2. בחרו <b>התקן (Install)</b>.<br>3. אשרו את החלון שקופץ." },
+      { type: "image", src: "images/inf-install.svg", width: 460, alt: "איור: התפריט של קליק ימני על silabser.inf, עם התקן מסומן" },
       { type: "tip", html: "ב-Windows 11, אם אין בתפריט <b>Install</b>, לחצו קודם על <b>הצג אפשרויות נוספות (Show more options)</b> בתחתית התפריט." },
       { type: "text", html: "אם ההתקנה הצליחה, דלגו לעמוד \"מה מספר היציאה?\". אם לא, עברו לדרך ב'." }
     ]},
 
     { id: "driver-b", title: "התקנה, דרך ב'", blocks: [
       { type: "text", html: "1. חברו את הכרטיס למחשב בכבל USB.<br>2. לחצו קליק ימני על כפתור <b>התחל</b> ובחרו <b>מנהל ההתקנים (Device Manager)</b>.<br>3. חפשו התקן עם סימן קריאה צהוב, בדרך כלל תחת <b>התקנים אחרים (Other devices)</b>, בשם כמו <span dir=\"ltr\">CP2102 USB to UART Bridge Controller</span> או <span dir=\"ltr\">USB Serial</span>." },
-      { type: "text", html: "4. קליק ימני עליו ← <b>עדכן מנהל התקן (Update driver)</b>.<br>5. בחרו <b>עיין במחשב שלי כדי לאתר מנהלי התקנים (Browse my computer for drivers)</b>.<br>6. לחצו <b>עיון (Browse)</b>, בחרו את התיקייה שחילצתם, ולחצו <b>הבא (Next)</b>." }
+      { type: "image", src: "images/devmgr-other.svg", width: 520, alt: "איור של מנהל ההתקנים: תחת התקנים אחרים, CP2102 עם סימן קריאה צהוב" }
+    ]},
+
+    { id: "driver-b2", title: "התקנה, דרך ב': עדכון", blocks: [
+      { type: "text", html: "4. קליק ימני על ההתקן עם סימן הקריאה ← <b>עדכן מנהל התקן (Update driver)</b>." },
+      { type: "image", src: "images/devmgr-update.svg", width: 520, alt: "איור: התפריט של קליק ימני על ההתקן, עם עדכן מנהל התקן מסומן" },
+      { type: "text", html: "5. בחרו <b>עיין במחשב שלי כדי לאתר מנהלי התקנים (Browse my computer for drivers)</b>.<br>6. לחצו <b>עיון (Browse)</b>, בחרו את התיקייה שחילצתם, ולחצו <b>הבא (Next)</b>." }
     ]},
 
     { id: "com", title: "מה מספר היציאה?", blocks: [
-      { type: "text", html: "חברו את הכרטיס ופתחו את <b>מנהל ההתקנים</b>. פתחו את <b>יציאות (COM ו-LPT)</b>. אמורה להופיע שם שורה כמו <span dir=\"ltr\">Silicon Labs CP210x USB to UART Bridge (COM4)</span>." },
+      { type: "text", html: "חברו את הכרטיס ופתחו את <b>מנהל ההתקנים</b>. פתחו את <b>יציאות (COM ו-LPT)</b>:" },
+      { type: "image", src: "images/devmgr-ports.svg", width: 520, alt: "איור של מנהל ההתקנים: תחת יציאות, Silicon Labs CP210x USB to UART Bridge (COM4)" },
       { type: "text", html: "המספר שאחרי <b>COM</b> הוא מספר היציאה של הכרטיס. הוא משתנה ממחשב למחשב, ולפעמים גם כשמחברים לשקע USB אחר. רשמו אותו." },
       { type: "question", id: "com-q1", kind: "choice", question: "חבר שלכם חיבר כרטיס ומצא COM5, ואצלכם כתוב COM4. מה זה אומר?",
         choices: ["אחד הכרטיסים שבור", "זה תקין: המספר משתנה בין מחשבים", "צריך להתקין שוב את מנהל ההתקן"], answer: "זה תקין: המספר משתנה בין מחשבים",
@@ -72,6 +82,7 @@ LESSONS["thonny-board"] = {
       { type: "text", html: "כתבו ב-Shell, אחרי <code>&gt;&gt;&gt;</code>, ולחצו Enter:" },
       { type: "code", code: `
 print("שלום מהכרטיס")` },
+      { type: "image", src: "images/shell-board.svg", width: 560, alt: "איור של חלון Shell: השורה print והתשובה שלום מהכרטיס" },
       { type: "question", id: "hello-board-q1", kind: "choice", question: "איפה רצה השורה הזו?",
         choices: ["במחשב", "בכרטיס ה-ESP32"], answer: "בכרטיס ה-ESP32",
         explanation: "בחרנו מפרש MicroPython (ESP32), ולכן Thonny שולחת את הקוד לכרטיס, והכרטיס שולח בחזרה את התוצאה." }

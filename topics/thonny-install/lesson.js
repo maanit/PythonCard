@@ -8,7 +8,8 @@ LESSONS["thonny-install"] = {
   steps: [
     { id: "what", title: "מה זה Thonny?", blocks: [
       { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק." },
-      { type: "text", html: "בהמשך נחבר אליה את כרטיס ה-ESP32: כותבים את הקוד במחשב, ו-Thonny שולחת אותו לכרטיס." },
+      { type: "image", src: "images/thonny-window.svg", width: 640, alt: "איור של חלון Thonny: קבצים משמאל, עורך באמצע, Shell למטה",
+        caption: "בהמשך נחבר אליה את כרטיס ה-ESP32: כותבים את הקוד במחשב, ו-Thonny שולחת אותו לכרטיס." },
       { type: "question", id: "what-q1", kind: "choice", question: "בשביל מה נשתמש ב-Thonny?",
         choices: ["כדי לחבר את הכרטיס לחשמל", "כדי לכתוב קוד ולהריץ אותו, במחשב ובכרטיס", "כדי לגלוש באינטרנט"], answer: "כדי לכתוב קוד ולהריץ אותו, במחשב ובכרטיס",
         explanation: "Thonny היא סביבת עבודה לפייתון: כותבים בה קוד ומריצים אותו." }
@@ -31,15 +32,17 @@ LESSONS["thonny-install"] = {
 
     { id: "install", title: "התקנה", blocks: [
       { type: "text", html: "פתחו את הקובץ שהורדתם. בכל חלון לחצו <b>Next</b>, ובסוף <b>Install</b>." },
+      { type: "image", src: "images/setup.svg", width: 460, alt: "איור של חלון ההתקנה של Thonny, עם הכפתור Next מסומן" },
       { type: "tip", html: "אם כבר מותקנת אצלכם גרסה ישנה של Thonny (גרסה 4), הסירו אותה קודם, ורק אחר כך התקינו את החדשה." },
       { type: "text", html: "בסוף ההתקנה יופיע סמליל של Thonny בתפריט התחל. פתחו את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
     ]},
 
     { id: "hello", title: "שורה ראשונה", blocks: [
-      { type: "text", html: "בחלון הגדול של Thonny (העורך) כתבו את השורה הזו, או העתיקו אותה:" },
+      { type: "text", html: "בעורך של Thonny כתבו את השורה הזו, או העתיקו אותה:" },
       { type: "code", code: `
 print("שלום")` },
-      { type: "text", html: "לחצו על הכפתור הירוק ▶ (או על F5). Thonny תבקש לשמור את הקובץ: תנו לו שם, למשל <code>hello.py</code>. התוצאה תופיע בחלון התחתון, <b>Shell</b>." },
+      { type: "image", src: "images/hello.svg", width: 600, alt: "איור: הכפתור הירוק ▶ מסומן, והתוצאה בחלון Shell",
+        caption: "לחצו על הכפתור הירוק ▶ (או על F5). Thonny תבקש לשמור את הקובץ: תנו לו שם, למשל <code>hello.py</code>." },
       { type: "question", id: "hello-q1", kind: "choice", question: "מה הופיע בחלון Shell?",
         choices: ["print(\"שלום\")", "שלום", "שום דבר"], answer: "שלום",
         hint: "<code>print</code> מדפיסה את מה שכתוב בתוך הסוגריים.", explanation: "<code>print</code> מדפיסה את הטקסט שבתוך המירכאות, בלי המירכאות." }

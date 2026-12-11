@@ -22,7 +22,7 @@ const TOPICS = [
     description: "מורידים ומתקינים את Thonny, התוכנה שבה כותבים ומריצים פייתון, ומריצים שורה ראשונה.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v22M15 21l9 9 9-9M10 34v5h28v-5"/></svg>`,
     prev: [], next: "thonny-board", keywords: ["Thonny", "התקנה", "הורדה", "סביבת עבודה", "Shell", "Files", "print"] },
-  { id: "thonny-board", title: "חיבור הכרטיס והתקנת חבילות", color: "#ec4899", steps: 14, ready: true,
+  { id: "thonny-board", title: "חיבור הכרטיס והתקנת חבילות", color: "#ec4899", steps: 15, ready: true,
     description: "מנהל התקן, בחירת הכרטיס ב-Thonny, התקנת MicroPython וחבילות על הכרטיס, והעלאת קבצים.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="20" height="28" rx="2"/><path d="M28 24h8M36 18v12h4V18z"/></svg>`,
     prev: ["thonny-install"], next: "thonny-modes", keywords: ["driver", "מנהל התקן", "COM", "CP2102", "CH340", "interpreter", "מפרש", "esptool", "חבילה", "ssd1306", "Manage packages", "lib", "Upload"] },
