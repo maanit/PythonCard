@@ -222,7 +222,8 @@
 
   function tag(id) {
     const [x, y] = holeXY(id);
-    const below = id[0] === "T" ? false : "abcde".includes(id[0]) || id[0] === "f";
+    // התווית לא מכסה כתובים: בשורה f היא מעל (מתחת יש שמות רגלי המסך), ובשורה j מתחת (מעל יש את ה-+ של הזמזם)
+    const below = id[0] === "T" ? false : "abcdej".includes(id[0]);
     const ty = below ? y + 1.05 : y - 1.05;
     const label = id[0] === "T" ? TOP[+id.slice(1) - 1] : id;
     const w = 0.42 * label.length + 0.5;
