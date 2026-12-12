@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:35f3cc69b656
+// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:7a6e13678171
 // ===== שאלות בקיאות ועזרי תצוגה =====
 // createQuestion(q, onPass) בונה כרטיס שאלה: הקלדת מספר או בחירה מתוך אפשרויות,
 // עם רמז, משוב מיידי, והצגת פתרון אחרי שני ניסיונות שגויים.
@@ -277,6 +277,8 @@ function createQuestion(q, onPass, alreadyPassed = false) {
   function pointOk(p) {
     const a = q.accept;
     if (q.equiv && q.answer) return isEquivRatio(p, q.answer);
+    // unordered: שני מספרים בלי סדר (למשל שני הפתרונות של משוואה)
+    if (q.unordered && q.answer) return (p[0] === q.answer[0] && p[1] === q.answer[1]) || (p[0] === q.answer[1] && p[1] === q.answer[0]);
     if (!a) return p[0] === q.answer[0] && p[1] === q.answer[1];
     if (a.quadrant) return quadrantOf(p) === a.quadrant;
     if (a.x !== undefined) return p[0] === a.x;
