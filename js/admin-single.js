@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9a351dd2c939
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ee40403db562
 // ===== דף ניהול: קובץ לגוגל סייט =====
 // מוסיף לדף הניהול חלק שבו בוחרים "כל האתר" או יישום אחד, ומקבלים קובץ HTML אחד (js/single-file.js):
 // להורדה, או ישר ללוח (העתקה) כדי להדביק בגוגל סייט בלי לפתוח את הקובץ.
@@ -22,8 +22,12 @@
       <button type="button" class="btn ghost" id="single-download">⬇ הורדת הקובץ</button>
     </div>
     <p id="single-status" class="muted small-text" aria-live="polite"></p>`;
-  const anchor = document.querySelector(".admin-save");
+  // בראש הדף, לפני החלקים של עריכת האתר (שם קל למצוא אותו)
+  const anchor = document.querySelector("main .admin-box") || document.querySelector(".admin-save");
   anchor.parentNode.insertBefore(box, anchor);
+  // קישור בראש הדף, ליד "מה אישרתי"
+  const top = document.querySelector('main a[href="#approvals"]');
+  if (top) top.insertAdjacentHTML("afterend", ' · <a href="#google-sites">קובץ לגוגל סייט</a>');
 
   const what = box.querySelector("#single-what"), status = box.querySelector("#single-status");
   const buttons = box.querySelectorAll("button");
@@ -59,6 +63,10 @@
     }
     buttons.forEach(b => b.disabled = false);
   }
+  // הגיעו מהסרגל של מצב ניהול ביישום (admin.html?single=<id>#google-sites): היישום כבר בחור
+  const pre = new URLSearchParams(location.search).get("single");
+  if (pre && TOPICS.some(t => t.id === pre && t.ready !== false)) what.value = pre;
+  if (location.hash === "#google-sites") box.scrollIntoView();
   box.querySelector("#single-copy").addEventListener("click", () => make("copy"));
   box.querySelector("#single-download").addEventListener("click", () => make("download"));
 })();

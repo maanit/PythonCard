@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:04ad8599303b
+// ⚠ נוצר אוטומטית מ-dev/engine/js/approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:070987b0b8ac
 // ===== סימוני "אישרתי" (רק במצב ניהול) =====
 // נטען רק במצב ניהול, דרך Site.approve ב-js/site.js. תלמידים לא טוענים את הקובץ הזה.
 // מצב ניהול נדלק כשנכנסים לדף הניהול (admin.html) או עם ?admin=1, ונכבה עם ?admin=0 או בכפתור "יציאה".
@@ -97,6 +97,7 @@ const Approvals = (() => {
     el.innerHTML = `<b>🛡 מצב ניהול</b><span class="ab-count"></span>
       <button type="button" data-a="save" title="שמירת האישורים בקובץ approvals.js">💾 שמירה</button>
       <a href="${root}admin.html#approvals">כל האישורים</a>
+      <a href="${root}admin.html${window.TOPIC_ID ? "?single=" + encodeURIComponent(window.TOPIC_ID) : ""}#google-sites" title="קובץ להטמעה בגוגל סייט">📋 לגוגל סייט</a>
       <button type="button" data-a="exit" title="יציאה ממצב ניהול">יציאה</button>`;
     document.body.prepend(el);
     el.addEventListener("click", async e => {
