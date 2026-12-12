@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/site.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3419ee96afdb
+// ⚠ נוצר אוטומטית מ-dev/engine/js/site.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ceed2bee8063
 // ===== עזרים לדפי האתר =====
 // משתמש ב-SITE (site.js) וב-TOPICS (topics/topics.js).
 // Site.root — הנתיב לתיקייה הראשית של האתר מהדף הנוכחי (למשל "../../" מתוך יישום)
@@ -34,6 +34,12 @@ const Site = (() => {
   let approvals = null;
   const loadApprovals = () => approvals || (approvals = load("js/approvals.js").then(() => Approvals.ready).then(() => Approvals));
   if (admin) loadApprovals();
+  // דפי העבודה (worksheetScripts ב-engine.json): נטענים פעם אחת, רק כשצריך. מחזיר את SHEETS (או [] אם אין)
+  let sheets = null;
+  const loadSheets = () => sheets || (sheets = (async () => {
+    if (typeof SHEETS === "undefined") { try { for (const f of PROJECT.worksheetScripts || []) await load(f); } catch {} }
+    return typeof SHEETS !== "undefined" ? SHEETS : [];
+  })());
 
   let ready = null;
   const openSearch = async () => {
@@ -99,14 +105,13 @@ const Site = (() => {
     // כפתור "אישרתי" ליד אלמנט (רק במצב ניהול). meta: ראו attach ב-js/approvals.js
     approve(el, meta) { if (admin && el) loadApprovals().then(A => A.attach(el, meta)); },
     loadApprovals,
+    loadSheets,
     // מדריך למורה (topics/guide.js) בראש היישום, רק במצב הערות או ניהול. before: האלמנט שלפניו התיבה נכנסת
     async teacherGuide(id, before) {
       if (!teacher || !before) return;
       if (PROJECT.teacherGuide && typeof GUIDE === "undefined") { try { await load("topics/guide.js"); } catch {} }   // teacherGuide ב-engine.json: יש topics/guide.js
       // דפי העבודה של היישום (גם דפים של יישומים אחרים שמתאימים לו)
-      if (typeof SHEETS === "undefined") {
-        try { for (const f of PROJECT.worksheetScripts || []) await load(f); } catch {}
-      }
+      await loadSheets();
       const sheets = typeof Worksheet !== "undefined" ? Worksheet.forTopic(id) : [];
       const g = (typeof GUIDE !== "undefined" && GUIDE[id]) || null, t = TOPICS.find(x => x.id === id);
       if ((!g && !sheets.length) || !t) return;

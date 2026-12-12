@@ -1,8 +1,11 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:426e7ef64439
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:2d4586ae45f2
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
 // SingleFile.build(io, only) → { html, name, pages, scripts }
+//   only: null — כל האתר; "<id>" — יישום אחד;
+//         { title, notes, items: [{ topic: id } | { sheet: { id, title, kind, topic } }…] } — חבילה: דף פתיחה עם כותרת
+//         והערות, ואחריו כרטיסים ליישומים ולדפי העבודה שנבחרו (בסדר של items). כפתור "☰ לרשימה" חוזר לדף הפתיחה.
 //   io.text(path) / io.base64(path) — קוראים קובץ של האתר (נתיב מהתיקייה הראשית), או null אם אין כזה.
 //   בדפדפן הקבצים נקראים מהשרת המקומי (Live Server), ובטרמינל מהדיסק.
 //
@@ -44,7 +47,77 @@ const SingleFile = (() => {
     .replace(/location\.pathname/g, "__PC.pathname")
     .replace(/location\.reload\(\)/g, "__PC.reload()");
 
+  // ----- חבילה: דף הפתיחה (מחליף את דף הבית) -----
+  const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function bundlePage(b) {
+    const notes = String(b.notes || "").trim().split(/\n\s*\n/).filter(Boolean)
+      .map(p => `<p>${escHtml(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+    const items = b.items.map(it => it.sheet ? { sheet: it.sheet.id, title: it.sheet.title, kind: it.sheet.kind || "", topic: it.sheet.topic || "" } : { topic: it.topic });
+    return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escHtml(b.title)}</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .bundle-notes { font-size: 1.1rem; max-width: 60em; margin: -4px 0 18px; }
+    .bundle-notes p { margin: 0 0 8px; }
+    .topic-card .kind { font-size: .9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="page-title">${escHtml(b.title)}</h1>
+    ${notes ? `<div class="bundle-notes">${notes}</div>` : ""}
+    <section class="topics" id="topic-grid"></section>
+  </main>
+  <script src="topics/topics.js"></script>
+  <script src="site.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    (async () => {
+      const ITEMS = ${JSON.stringify(items).replace(/</g, "\\u003c")};
+      const grid = document.getElementById("topic-grid");
+      for (const it of ITEMS) {
+        const card = document.createElement("a");
+        card.className = "topic-card";
+        if (it.sheet) {
+          const t = TOPICS.find(x => x.id === it.topic) || {};
+          card.style.setProperty("--c", t.color || "#0284c7");
+          card.href = "worksheets/sheet.html?id=" + encodeURIComponent(it.sheet);
+          card.innerHTML = \`<div class="topic-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9M18 23h14M18 30h14M18 37h9"/></svg></div>
+            <h3></h3><p class="kind"></p>\`;
+          card.querySelector("h3").textContent = it.title;
+          card.querySelector(".kind").textContent = "דף עבודה להדפסה" + (it.kind ? " · " + it.kind : "") + (t.title ? " · " + t.title : "");
+        } else {
+          const t = TOPICS.find(x => x.id === it.topic);
+          if (!t) continue;
+          card.style.setProperty("--c", t.color);
+          card.href = "topics/" + t.id + "/index.html";
+          const done = (await Progress.load(t.id)).steps.length, total = t.steps || 1;
+          const pct = Math.min(100, Math.round(done / total * 100));
+          const label = done === 0 ? "התחילו ←" : done >= total ? "הושלם" : "המשיכו ←";
+          card.innerHTML = \`<div class="topic-icon">\${t.icon}</div><h3>\${t.title}</h3><p>\${t.description || ""}</p>
+            <div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:\${pct}%"></div></div>
+            <div class="progress-label"><span>\${Math.min(done, total)}/\${total} שלבים</span><b>\${label}</b></div></div>\`;
+        }
+        grid.appendChild(card);
+      }
+    })();
+  </script>
+</body>
+</html>
+`;
+  }
+
   async function build(io, only) {
+    // חבילה: { title, notes, items: [{ topic: id } | { sheet: { id, title, kind, topic } }] }
+    const bundle = only && typeof only === "object" ? only : null;
+    if (bundle) only = null;
+    const embed = !!(only || bundle);   // להטמעה: בלי הכותרת של האתר, ומעבר חופשי בין העמודים
     const cache = {};
     const text = p => p in cache ? cache[p] : (cache[p] = io.text(p).catch(() => null));
     const datas = {};
@@ -75,7 +148,15 @@ const SingleFile = (() => {
     if (!topicsJs) throw new Error("לא נמצא הקובץ topics/topics.js");
     const TOPICS = new Function(topicsJs + "\n;return TOPICS;")();
     if (only && !TOPICS.some(t => t.id === only)) throw new Error(`אין יישום בשם ${only}`);
-    const topicIds = TOPICS.map(t => t.id).filter(id => !only || id === only);
+    let topicIds = TOPICS.map(t => t.id).filter(id => !only || id === only);
+    if (bundle) {
+      if (!bundle.items || !bundle.items.length) throw new Error("לא נבחרו יישומים או דפי עבודה.");
+      const missing = bundle.items.filter(it => it.topic && !TOPICS.some(t => t.id === it.topic)).map(it => it.topic);
+      if (missing.length) throw new Error(`אין יישום בשם ${missing.join(", ")}`);
+      bundle.title = String(bundle.title || "").trim() || PROJECT.name;
+      topicIds = bundle.items.filter(it => it.topic).map(it => it.topic);
+      cache["index.html"] = Promise.resolve(bundlePage(bundle));
+    }
 
     // ----- קבצי JS -----
     const files = {};
@@ -94,15 +175,17 @@ const SingleFile = (() => {
     // קישורים לחומר באתר אחר (ext ב-topics.js) לא יעבדו מתוך הקובץ, ולכן לא מוצגים
     files["site.js"] += "\nSITE.external = {};\n";
     // יישום אחד: שאר היישומים מוסתרים (לא בדף הבית, לא בחיפוש ולא בקישור "להמשך")
-    if (only) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => id !== ${JSON.stringify(only)}));\n`;
+    if (embed) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => !${JSON.stringify(topicIds)}.includes(id)));\n`;
 
     // ----- הדפים -----
     // כל האתר: דף הבית, היישומים והדפים שבתפריט ובתחתית (בלי דפים למורה).
     // יישום אחד: היישום, ודף הבית (שבו מוצג רק היישום הזה).
-    const want = only ? ["index.html"] : ["index.html",
+    // חבילה: דף הפתיחה, היישומים, ודף העבודה (אם נבחרו דפי עבודה).
+    const want = embed ? ["index.html"] : ["index.html",
       ...(PROJECT.nav || []).filter(n => !n.teacher).map(n => n.href),
       ...(PROJECT.footerLinks || []).map(l => l[0])].map(h => h.split(/[?#]/)[0]);
     topicIds.forEach(id => want.push(`topics/${id}/index.html`));
+    if (bundle && bundle.items.some(it => it.sheet)) want.push("worksheets/sheet.html");
     const start = only ? `topics/${only}/index.html` : "index.html";
 
     const esc = s => s.replace(/<\/script/gi, "<\\/script");
@@ -141,7 +224,7 @@ const SingleFile = (() => {
   }
 </style>\n</head>`);
       // יישום אחד (להטמעה): בלי הכותרת של האתר, פחות רווח למעלה, ובסוף השיעור רק "לתחילת השיעור"
-      if (only) html = html.replace(/<\/head>/, `<style>
+      if (embed) html = html.replace(/<\/head>/, `<style>
   .site-header { display: none; }
   .lesson-bar { top: 0; }
   .lesson-head { padding-top: 6px; }
@@ -150,6 +233,8 @@ const SingleFile = (() => {
   .finish-actions > a { display: none; }
   .finish-actions .again { background: linear-gradient(135deg, var(--topic), var(--pink)); color: #fff; border: 0; }
 </style>\n</head>`);
+      // חבילה, דף עבודה: חוזרים לרשימה בכפתור של הקובץ (אין בו את "כל דפי העבודה")
+      if (bundle) html = html.replace(/<\/head>/, `<style>#back { display: none; }</style>\n</head>`);
       // בתחילת ה-head: כתובת הבסיס, וקוד ההכנה של הדף
       html = html.replace(/<head>/, `<head>\n<base href="${FAKE}${p}">\n<script>parent.__PC_PREP(window);</script>`);
       pages[p] = html;
@@ -159,7 +244,7 @@ const SingleFile = (() => {
     if (!pages[start]) throw new Error(`לא נמצא הדף ${start}`);
 
     // יישום אחד (להטמעה): אפשר לעבור בין העמודים גם בלי להשלים את המשימות (בתוך העמוד החשיפה ההדרגתית נשארת)
-    if (only && files["js/lesson.js"]) {
+    if (embed && files["js/lesson.js"]) {
       for (const [from, to] of [["const unlocked = i => preview ||", "const unlocked = i => true ||"],
                                 [`<button type="button" class="btn next" disabled>`, `<button type="button" class="btn next">`]]) {
         if (!files["js/lesson.js"].includes(from)) throw new Error(`js/lesson.js השתנה: לא נמצא ${from}`);
@@ -169,7 +254,7 @@ const SingleFile = (() => {
 
     // ----- המעטפת: הקובץ שמדביקים בגוגל סייט -----
     const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
-    const name = PROJECT.name.replace(/[&<>"]/g, "");
+    const name = (bundle ? bundle.title : PROJECT.name).replace(/[&<>"]/g, "");
     const html = `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -183,14 +268,16 @@ const SingleFile = (() => {
   #pc-warn button { font: inherit; margin-inline-start: 8px; border: 0; background: none; text-decoration: underline; cursor: pointer; color: inherit; }
   #pc-full { display: none; position: fixed; bottom: 10px; left: 10px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
              background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
-  #pc-full:hover, #pc-full:focus-visible { background: rgba(15, 23, 42, .85); }
+  #pc-full:hover, #pc-full:focus-visible, #pc-home:hover, #pc-home:focus-visible { background: rgba(15, 23, 42, .85); }
+  #pc-home { display: none; position: fixed; bottom: 10px; left: 62px; z-index: 10; height: 44px; border-radius: 22px; border: 0; padding: 0 16px;
+             background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; font: 600 16px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
 </style>
 </head>
 <body>
 <div id="pc-warn">בדפדפן הזה ההתקדמות נשמרת רק עד שסוגרים את הדף.<button type="button" onclick="this.parentNode.style.display='none';window.__PC_FIT()">הבנתי</button></div>
 <iframe id="pc-frame" title="${name}" allow="clipboard-write"></iframe>
 <button id="pc-full" type="button" title="מסך מלא" aria-label="מסך מלא"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-<script>
+${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""}<script>
 (function () {
   var FAKE = ${json(FAKE)}, FILES = ${json(files)}, STYLES = ${json(styles)}, PAGES = ${json(pages)};
   var frame = document.getElementById("pc-frame"), warn = document.getElementById("pc-warn");
@@ -253,17 +340,21 @@ const SingleFile = (() => {
     if (p.slice(-1) === "/") p += "index.html";
     return { path: p, search: u.search, hash: u.hash };
   }
+  var home = document.getElementById("pc-home"), START = ${json(start)};
   function show(loc) {
     if (!PAGES[loc.path]) return false;
     cur = loc;
     frame.srcdoc = PAGES[loc.path];
+    if (home) home.style.display = loc.path === START ? "none" : "block";
     return true;
   }
+  if (home) home.addEventListener("click", function () { show({ path: START, search: "", hash: "" }); });
   // מעבר דף בחלון הראשי. כתובת חיצונית נפתחת בלשונית חדשה
   function go(url, base) {
     var loc = parse(url, base || FAKE + cur.path);
     if (!loc) { window.open(new URL(url, base || FAKE + cur.path).href, "_blank", "noopener"); return; }
-    show(loc);
+    // דף שלא נכנס לקובץ (למשל יישום שלא נבחר לחבילה): חוזרים לדף הפתיחה
+    if (!show(loc)) show({ path: START, search: "", hash: "" });
   }
 
   // רץ בתחילת כל דף שבתוך הקובץ. loc: איזה דף זה. reload: טעינה מחדש של הדף
@@ -338,7 +429,8 @@ const SingleFile = (() => {
 </body>
 </html>
 `;
-    return { html, name: `${SLUG}${only ? "-" + only : ""}.html`, pages: Object.keys(pages).length, scripts: Object.keys(files).length };
+    const fileName = bundle ? bundle.title.replace(/[\\/:*?"<>|]+/g, " ").trim() + ".html" : `${SLUG}${only ? "-" + only : ""}.html`;
+    return { html, name: fileName, pages: Object.keys(pages).length, scripts: Object.keys(files).length };
   }
 
   // ----- בדפדפן: קריאת הקבצים מהשרת המקומי -----

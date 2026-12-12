@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:157ab184e8c7 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:80e0683967ad */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -632,6 +632,17 @@ body.notes-on { padding-bottom: 90px; }
 .admin-add { margin-top: 8px; } .admin-add select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 2px dashed var(--border); background: #fff; color: var(--indigo); }
 .single-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .single-label { min-width: 90px; }
+.single-warn { color: #92400e; }
+.bundle-box { margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--border); }
+.bundle-box input, .bundle-box textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--border); background: #fff; }
+.bundle-box textarea { min-height: 70px; resize: vertical; margin-top: 8px; }
+.bundle-list { margin: 10px 0 0; padding-inline-start: 26px; }
+.bundle-list li { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.bundle-list .bl-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bundle-list .bl-name { flex: 1; min-width: 160px; }
+.bundle-list .bl-warn { color: #92400e; background: #fef3c7; border-radius: 8px; padding: 1px 8px; font-size: .9rem; }
+.bundle-list .bl-ok { color: var(--muted); font-size: .9rem; }
+.bundle-list button { font: inherit; min-width: 36px; min-height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; }
 .single-row select { font: inherit; flex: 1; min-width: 200px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--border); background: #fff; }
 
 /* ===== זוג סדור: סוגריים ופסיק מוכנים ===== */

@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:993ca2205a82
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9bb9b45848ca
 // ===== דף הניהול: כל סימוני "אישרתי" במקום אחד =====
 // מציג את כל הדפים, היישומים, העמודים ודפי העבודה, עם כפתור אישור לכל אחד.
 // הכפתורים והשמירה עצמם ב-js/approvals.js. השמירה לקובץ: בסרגל הירוק למעלה.
@@ -8,13 +8,11 @@
   if (!box) return;
   const A = await Site.loadApprovals();
   const esc = s => String(s).replace(/<[^>]+>/g, "").replace(/\\\(|\\\)/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const load = file => new Promise(r => { const s = document.createElement("script"); s.src = file; s.onload = s.onerror = r; document.head.appendChild(s); });
   box.innerHTML = `<p class="muted">טוען…</p>`;
 
   const PROJECT = {"folder":"PythonCard","name":"PythonCard","prefix":"pycard","footerCopy":"© PythonCard. מותר להשתמש באתר בכיתה. אין להעתיק את התוכן לאתר אחר בלי רשות."};   // הגדרות הפרויקט (engine.json), משולבות כאן בסנכרון
   // דפי העבודה: הנתונים שלהם נטענים רק כאן
-  for (const f of PROJECT.worksheetScripts || []) await load(f);
-  const sheets = typeof SHEETS !== "undefined" ? SHEETS : [];
+  const sheets = await Site.loadSheets();
   const topics = TOPICS.filter(t => t.ready);
   const lessons = {};
   await Promise.all(topics.map(async t => { lessons[t.id] = await A.lessonOf(t.id); }));
