@@ -11,7 +11,7 @@
 - `js/` — המנוע: `lesson.js` (כולל בלוק `code`), `practice.js`, `widgets.js`, `site.js`, `search.js`, `notes.js`, `progress.js`, `data-source.js`, `approvals.js`, `admin-approvals.js`, `file-save.js`.
 - מפתחות השמירה בדפדפן מתחילים ב-`pycard-`.
 - `tools/thonny-illustrations.js` — האיורים של מסכי Thonny.
-- **חסר:** דף ניהול (`admin.html`) כמו ב-MyMath וב-SWonHW, וכפתור בו ליצירת הקובץ לגוגל סייט.
+- `admin.html` — דף הניהול (כמו ב-SWonHW). **חסר:** כפתור בו ליצירת הקובץ לגוגל סייט.
 
 ## בלוקים בשיעור
 `text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`), `widget`, ו-`code`:

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ניהול האתר | PythonCard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-mark">⚡</span><span class="logo-text" dir="ltr">Python<b>Card</b></span></a>
+      <nav class="nav"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">ניהול האתר</h1>
+    <p class="muted">כאן קובעים אילו דפים יש באתר, איזה יישום מופיע באיזה דף, ואילו יישומים מוסתרים, ומאשרים יישומים ועמודים. הדף הזה לא מופיע בתפריט.
+      <a href="#approvals">מה אישרתי</a> · <a href="index.html?notes=1">מצב הערות</a></p>
+
+    <section class="admin-box">
+      <div class="admin-head"><h2>דפי האתר</h2><button type="button" class="btn small" id="add-page">+ דף חדש</button></div>
+      <div id="pages"></div>
+    </section>
+
+    <section class="admin-box">
+      <div class="admin-head"><h2>מה מופיע בכל דף</h2></div>
+      <p class="muted small-text">יישום יכול להופיע בכמה דפים. החצים משנים את הסדר בתוך הדף, ✕ מוציא את היישום מהדף.</p>
+      <div id="topics"></div>
+    </section>
+
+    <section class="admin-box">
+      <div class="admin-head"><h2>כל היישומים</h2></div>
+      <p class="muted small-text">👁 מוצג &nbsp;·&nbsp; 🚫 מוסתר בכל הדפים</p>
+      <div id="all-topics"></div>
+    </section>
+
+    <section class="admin-box" id="approvals">
+      <div class="admin-head"><h2>מה אישרתי</h2></div>
+      <p class="muted small-text">במצב ניהול מופיע ליד כל דף, יישום ועמוד כפתור <b>○ לאישור</b>. לחיצה מסמנת <b>✓ אישרתי</b>.
+        אם התוכן משתנה אחרי האישור, מופיע <b>⚠ השתנה מאז האישור</b>. האישורים נשמרים בקובץ approvals.js בכפתור שבסרגל הירוק למעלה.</p>
+      <div id="ap-sum"></div>
+    </section>
+
+    <div class="admin-save">
+      <span id="status" class="muted"></span>
+      <button type="button" class="btn ghost" id="revert">ביטול השינויים</button>
+      <button type="button" class="btn" id="save">שמירה</button>
+    </div>
+  </main>
+
+  <script src="topics/topics.js"></script>
+  <script src="site.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/data-source.js"></script>
+  <script src="js/file-save.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-approvals.js"></script>
+</body>
+</html>
