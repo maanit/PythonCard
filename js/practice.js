@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:35f3cc69b656
 // ===== שאלות בקיאות ועזרי תצוגה =====
 // createQuestion(q, onPass) בונה כרטיס שאלה: הקלדת מספר או בחירה מתוך אפשרויות,
 // עם רמז, משוב מיידי, והצגת פתרון אחרי שני ניסיונות שגויים.
@@ -22,13 +23,107 @@ function parseNumber(text) {
   return s === "" ? NaN : Number(s);
 }
 
+// שאלה פתוחה שבה כותבים רשימת מספרים (q.numbers): תגובה שמחשבת את מה שנכתב.
+// spec: { count, mean, range, distinct: true, not: [0, 10] } — כל תנאי אופציונלי
+function numbersResponse(spec, text) {
+  const xs = (String(text).replace(/[−–]/g, "-").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  if (!xs.length) return "";
+  const f = v => v < 0 ? `(${v})` : String(v), list = xs.map(f).join(" + ");
+  const out = [], bad = [];
+  if (spec.count && xs.length !== spec.count) bad.push(`כתבתם ${xs.length} מספרים, וצריך ${spec.count}.`);
+  if (spec.mean !== undefined) {
+    const sum = xs.reduce((a, b) => a + b, 0), m = sum / xs.length;
+    out.push(`הסכום: \\(${list} = ${sum}\\).<br>הממוצע: \\(\\frac{${sum}}{${xs.length}} = ${Math.round(m * 100) / 100}\\).`);
+    if (Math.abs(m - spec.mean) > 1e-9) bad.push(`הממוצע צריך להיות ${spec.mean}` + (spec.count ? `, כלומר הסכום צריך להיות \\(${spec.count} \\cdot ${spec.mean} = ${spec.count * spec.mean}\\).` : "."));
+  }
+  if (spec.range !== undefined) {
+    const hi = Math.max(...xs), lo = Math.min(...xs), r = hi - lo;
+    out.push(`הגדול ביותר \\(${hi}\\), הקטן ביותר \\(${lo}\\).<br>הטווח: \\(${hi} - ${f(lo)} = ${r}\\).`);
+    if (r !== spec.range) bad.push(`הטווח צריך להיות ${spec.range}.`);
+  }
+  if (spec.distinct && new Set(xs).size !== xs.length) bad.push("יש מספרים שחוזרים. כל המספרים צריכים להיות שונים.");
+  const used = (spec.not || []).filter(v => xs.includes(v));
+  if (used.length) bad.push(`כתבתם ${used.join(" ו-")}, ואף מספר לא צריך להיות ${spec.not.join(" או ")}.`);
+  return out.join("<br>") + "<br>" + (bad.length ? bad.join(" ") + " תקנו ושלחו שוב." : "✓ המספרים שכתבתם מתאימים לכל התנאים.");
+}
+
+// ביטוי אלגברי שהתלמידים מקלידים (שאלה מסוג "expr"). מקבל: 3x+2, 2(x-1), 3·a, x^2, x², 6:2
+// מחזיר { f(env), terms, paren } או null אם אי אפשר לקרוא. terms: מספר האיברים ברמה העליונה
+function parseExpr(text, vars = ["x"]) {
+  const s = String(text).replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/:/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").replace(/,/g, ".").replace(/\s+/g, "");
+  const toks = s.match(/\d+(?:\.\d+)?|[a-zA-Z]|[-+*/^()]/g);
+  if (!s || !toks || toks.join("") !== s) return null;
+  if (toks.some(t => /^[a-zA-Z]$/.test(t) && !vars.includes(t))) return null;
+  let i = 0, terms = 1;
+  const peek = () => toks[i], eat = () => toks[i++];
+  const isAtomStart = t => t !== undefined && (/^[\d.]/.test(t) || /^[a-zA-Z]$/.test(t) || t === "(");
+  function expr(top) {
+    let f = term();
+    while (peek() === "+" || peek() === "-") { const op = eat(), g = term(), a = f; if (top) terms++; f = op === "+" ? e => a(e) + g(e) : e => a(e) - g(e); }
+    return f;
+  }
+  function term() {
+    let f = factor();
+    for (;;) {
+      const t = peek();
+      if (t === "*" || t === "/") { eat(); const g = factor(), a = f; f = t === "*" ? e => a(e) * g(e) : e => a(e) / g(e); }
+      else if (isAtomStart(t)) { const g = power(), a = f; f = e => a(e) * g(e); }   // כפל בלי סימן: 3x, 2(x+1)
+      else return f;
+    }
+  }
+  function factor() {
+    if (peek() === "-") { eat(); const g = factor(); return e => -g(e); }
+    if (peek() === "+") { eat(); return factor(); }
+    return power();
+  }
+  function power() {
+    const b = atom();
+    if (peek() === "^") { eat(); const p = factor(); return e => Math.pow(b(e), p(e)); }
+    return b;
+  }
+  function atom() {
+    const t = eat();
+    if (t === undefined) throw 0;
+    if (t === "(") { const f = expr(false); if (eat() !== ")") throw 0; return f; }
+    if (/^[\d.]/.test(t)) { const v = Number(t); return () => v; }
+    if (/^[a-zA-Z]$/.test(t)) return e => e[t];
+    throw 0;
+  }
+  try {
+    const f = expr(true);
+    if (i !== toks.length) return null;
+    return { f, terms, paren: s.includes("(") };
+  } catch { return null; }
+}
+// האם שני ביטויים שווים לכל ערך של המשתנים (בודקים בכמה ערכים)
+function sameExpr(a, b, vars = ["x"]) {
+  const pts = [1.37, -2.71, 0.53, 3.19, -0.83];
+  return pts.every((v, k) => {
+    const env = {}; vars.forEach((n, j) => { env[n] = pts[(k + 2 * j) % pts.length] + j * 0.29; });
+    const x = a.f(env), y = b.f(env);
+    return isFinite(x) && isFinite(y) && Math.abs(x - y) <= 1e-7 * Math.max(1, Math.abs(y));
+  });
+}
+
 // באיזה רביע הנקודה: 1 עד 4, או 0 אם היא על אחד הצירים
 function quadrantOf([x, y]) {
   return x > 0 && y > 0 ? 1 : x < 0 && y > 0 ? 2 : x < 0 && y < 0 ? 3 : x > 0 && y < 0 ? 4 : 0;
 }
 const QUADRANT_NAMES = ["", "הראשון", "השני", "השלישי", "הרביעי"];
 const isSwapped = (p, target) => p[0] === target[1] && p[1] === target[0] && p[0] !== p[1];
-const ORDER_RULE = "הפכתם את הסדר. בזוג סדור המספר הראשון הוא התנועה האופקית, והמספר השני הוא התנועה האנכית.";
+// יחס שווה: אותו יחס אחרי כפל או חילוק של שני הצדדים באותו מספר
+const isEquivRatio = (p, t) => p[0] > 0 && p[1] > 0 && p[0] * t[1] === p[1] * t[0];
+const ratioGcd = (a, b) => b ? ratioGcd(b, a % b) : a;
+// תגובה לתשובה נכונה ב-equiv, כשכתבו יחס שווה ולא בדיוק את answer: מה עשו כדי להגיע אליו
+function equivResponse(p, t) {
+  if (p[0] === t[0]) return "";
+  const r = `\\(${t[0]}:${t[1]} = ${p[0]}:${p[1]}\\)`;
+  const reduced = Number.isInteger(p[0]) && Number.isInteger(p[1]) && ratioGcd(p[0], p[1]) === 1;
+  if (t[0] % p[0] === 0) return `חילקתם את שני הצדדים ב-${t[0] / p[0]}${reduced ? " והגעתם ליחס המצומצם" : ""}: ${r}.`;
+  if (p[0] % t[0] === 0) return `כפלתם את שני הצדדים ב-${p[0] / t[0]}: ${r}.`;
+  return `כתבתם יחס שווה${reduced ? ", ואפילו מצומצם" : ""}: ${r}.`;
+}
+const ORDER_RULE ="הפכתם את הסדר. בזוג סדור המספר הראשון הוא התנועה האופקית, והמספר השני הוא התנועה האנכית.";
 
 // שאלה יכולה לכלול מערכת צירים להתנסות (q.plane):
 //   q.plane = { range, points: [{ xy: [x, y], label, color }], scratch: true }
@@ -60,6 +155,8 @@ function createQuestion(q, onPass, alreadyPassed = false) {
       : q.sep
       ? `<div class="pair-input ratio-input"><input type="text" class="answer-input" autocomplete="off" aria-label="המספר הראשון ביחס"><span>${q.sep}</span><input type="text" class="answer-input" autocomplete="off" aria-label="המספר השני ביחס"></div>`
       : `<div class="pair-input"><span>(</span><input type="text" class="answer-input" autocomplete="off" aria-label="המספר הראשון, x"><span>,</span><input type="text" class="answer-input" autocomplete="off" aria-label="המספר השני, y"><span>)</span></div>`)
+    : q.kind === "expr"
+    ? `<input type="text" class="answer-input expr-input" dir="rtl" placeholder="${(q.placeholder || "למשל 3x+2").replace(/למשל (.+)$/, "למשל ⁦$1⁩")}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="הביטוי">${/\^/.test(q.answer) ? `<button type="button" class="btn ghost sq-key" aria-label="חזקה שנייה">²</button>` : ""}`
     : `<input type="text" class="answer-input" placeholder="התשובה" autocomplete="off" enterkeyhint="done" aria-label="התשובה">`;
 
   const main = `
@@ -90,7 +187,7 @@ function createQuestion(q, onPass, alreadyPassed = false) {
 
   const feedback = box.querySelector(".feedback");
   const inputs = [...box.querySelectorAll(".answer-input")], input = inputs[0];
-  let selected = null, wrong = 0, done = false;
+  let selected = null, wrong = 0, done = false, sent = false;
 
   // ----- מערכת הצירים של השאלה -----
   let mine = null, scratch = [], drawPlane = () => {};
@@ -142,6 +239,16 @@ function createQuestion(q, onPass, alreadyPassed = false) {
     }, () => {}, false);
   }
 
+  // תיבת ביטוי: ההסבר (placeholder) מימין לשמאל, והביטוי עצמו משמאל לימין
+  if (q.kind === "expr") input.addEventListener("input", () => { input.dir = input.value ? "ltr" : "rtl"; });
+  // כפתור ² (כשהתשובה כוללת חזקה): קשה להקליד ^ בטלפון. מוסיף ² במקום של הסמן
+  const sqKey = box.querySelector(".sq-key");
+  if (sqKey) sqKey.addEventListener("click", () => {
+    const i = input.selectionStart ?? input.value.length, j = input.selectionEnd ?? i;
+    input.value = input.value.slice(0, i) + "²" + input.value.slice(j); input.dir = "ltr";
+    input.focus(); input.setSelectionRange(i + 1, i + 1);
+  });
+
   const multi = new Set();
   box.querySelectorAll(".choice").forEach(btn => btn.addEventListener("click", () => {
     if (done) return;
@@ -169,6 +276,7 @@ function createQuestion(q, onPass, alreadyPassed = false) {
   // תשובה שהיא נקודה (סימון או זוג סדור)
   function pointOk(p) {
     const a = q.accept;
+    if (q.equiv && q.answer) return isEquivRatio(p, q.answer);
     if (!a) return p[0] === q.answer[0] && p[1] === q.answer[1];
     if (a.quadrant) return quadrantOf(p) === a.quadrant;
     if (a.x !== undefined) return p[0] === a.x;
@@ -179,7 +287,7 @@ function createQuestion(q, onPass, alreadyPassed = false) {
   function pointResponse(p) {
     if (P && P.background) return `כדי להגיע לשם הולכים ${p[0]} ימינה ו-${p[1]} למעלה. נסו שוב.`;   // עוד לא למדו על זוג סדור
     if (q.answer && isSwapped(p, q.answer)) return q.sep ? "החלפתם בין שני המספרים. בדקו מה כתוב ראשון בשאלה." : q.labels ? "החלפתם בין שני הצירים. בדקו איזה ציר אופקי ואיזה ציר אנכי." : ORDER_RULE;
-    if (q.sep && !q.labels && q.answer && p[0] > 0 && p[0] * q.answer[1] === p[1] * q.answer[0]) return "היחס הזה שווה ליחס הנכון, אבל אפשר לכתוב אותו במספרים קטנים יותר. נסו למצוא אותם.";
+    if (q.sep && !q.labels && q.answer && p[0] > q.answer[0] && isEquivRatio(p, q.answer)) return "היחס הזה שווה ליחס הנכון, אבל אפשר לכתוב אותו במספרים קטנים יותר. נסו למצוא אותם.";
     if (q.accept && q.accept.quadrant) {
       const n = quadrantOf(p), name = `הנקודה \\((${p[0]}, ${p[1]})\\) נמצאת `;
       return name + (n ? `ברביע ${QUADRANT_NAMES[n]}.` : "על ציר, ולא בתוך רביע.") + " נסו שוב.";
@@ -205,23 +313,25 @@ function createQuestion(q, onPass, alreadyPassed = false) {
     if (done) return;
     let correct, response;
     // שאלה פתוחה: אין תשובה נכונה או שגויה. אחרי שכותבים משהו מוצגת תגובה (q.response)
+    // אפשר לתקן את התשובה ולשלוח שוב; ההתקדמות נרשמת בשליחה הראשונה
     if (q.kind === "open") {
       if (!input.value.trim()) { feedback.className = "feedback show bad"; feedback.textContent = "כתבו מה אתם חושבים."; return; }
-      done = true;
-      input.disabled = true;
+      const first = !sent; sent = true;
+      const passOnce = () => { if (first) onPass && onPass(q.id); };
       box.classList.add("answered-open");
+      box.querySelector(".check").textContent = "שליחה מחדש";
       feedback.className = "feedback show info";
       // תגובה שמתייחסת למה שנכתב (js/ai.js). אם אין, מציגים את q.response
       if (typeof AI !== "undefined" && q.ai) {
         feedback.innerHTML = "<span class=\"thinking\">קוראים את התשובה…</span>";
         AI.respond(q, input.value.trim()).then(reply => {
-          feedback.innerHTML = reply; renderMath(feedback); onPass && onPass(q.id);
+          feedback.innerHTML = reply; renderMath(feedback); passOnce();
         });
         return;
       }
-      feedback.innerHTML = q.response || "";
+      feedback.innerHTML = (q.numbers && numbersResponse(q.numbers, input.value)) || q.response || "";
       renderMath(feedback);
-      onPass && onPass(q.id);
+      passOnce();
       return;
     }
     if (q.kind === "multi") {
@@ -260,8 +370,43 @@ function createQuestion(q, onPass, alreadyPassed = false) {
       }
       correct = pointOk(pr);
       if (!correct) response = pointResponse(pr);
+      else if (q.equiv) response = equivResponse(pr, q.answer);
       // הנקודה שכתבו מסומנת על מערכת הצירים, כדי לראות איפה היא נמצאת
       if (P) { mine = pr; drawPlane(); }
+    } else if (q.kind === "expr") {
+      // שאלה מסוג "expr": answer — ביטוי, למשל "3x+6". vars — המשתנים (ברירת מחדל ["x"])
+      // form: "expanded" — בלי סוגריים · "collected" — בלי סוגריים, ולא יותר איברים מבתשובה
+      // form: "factored" — מכפלה (פירוק לגורמים). אם בתשובה יותר סוגריים, מבקשים לפרק עוד
+      // form: "reduced" — שבר אחד מצומצם (סוגריים מותרים)
+      const vars = q.vars || ["x"], mine = parseExpr(input.value, vars), ans = parseExpr(q.answer, vars);
+      if (!mine) {
+        feedback.className = "feedback show bad";
+        feedback.innerHTML = `כתבו ביטוי עם ${vars.map(v => `<bdi>${v}</bdi>`).join(" או ")} ומספרים, למשל <bdi dir="ltr">3${vars[0]}+2</bdi> או <bdi dir="ltr">2(${vars[0]}-1)</bdi>. כפל: <bdi>*</bdi> או בלי סימן.`;
+        return;
+      }
+      correct = sameExpr(mine, ans, vars);
+      const groups = t => (String(t).match(/\(/g) || []).length;
+      if (correct && q.form === "factored") {
+        // סוגריים אחד סביב הכול, כמו (6x+9), הוא לא פירוק
+        const wrapped = (t => { if (!/^\(.*\)$/.test(t)) return false; let d = 0; for (let i = 0; i < t.length; i++) { if (t[i] === "(") d++; else if (t[i] === ")" && --d === 0 && i < t.length - 1) return false; } return true; })(input.value.replace(/\s/g, ""));
+        if (mine.terms > 1 || !mine.paren || wrapped) { correct = false; response = "הביטוי שכתבתם שווה, אבל הוא לא מפורק לגורמים. כתבו אותו כמכפלה, עם סוגריים."; }
+        else if (groups(input.value) < groups(q.answer)) { correct = false; response = "נכון, אבל אפשר לפרק עוד: יש סוגריים שאפשר לפרק לגורמים."; }
+        else {
+          // פירוק חלקי שהמורה רשמה ב-wrong, למשל 2(2x+4) כשהתשובה 4(x+2)
+          const flat = t => String(t).replace(/\s/g, "").replace(/[−–]/g, "-").replace(/²/g, "^2").toLowerCase();
+          const part = (q.wrong || []).find(w => flat(w[0]) === flat(input.value));
+          if (part) { correct = false; response = part[1]; }
+        }
+      }
+      else if (correct && q.form === "reduced") {
+        // שבר מצומצם: לא יותר איברים מבתשובה (שבר אחד), ולא יותר הופעות של המשתנה (אין מה לצמצם)
+        const vc = t => (String(t).match(new RegExp(`[${vars.join("")}]`, "g")) || []).length;
+        if (mine.terms > ans.terms) { correct = false; response = "הביטוי שכתבתם שווה, אבל כתבו אותו כשבר אחד."; }
+        else if (vc(input.value) > vc(q.answer)) { correct = false; response = "הביטוי שכתבתם שווה, אבל אפשר לצמצם עוד."; }
+      }
+      else if (correct && q.form && mine.paren) { correct = false; response = "הביטוי שכתבתם שווה, אבל יש בו סוגריים. פתחו את הסוגריים."; }
+      else if (correct && q.form === "collected" && mine.terms > ans.terms) { correct = false; response = "הביטוי שכתבתם שווה, אבל אפשר לכנס בו עוד איברים דומים."; }
+      else if (!correct && q.wrong) response = q.wrong.find(w => { const p = parseExpr(w[0], vars); return p && sameExpr(mine, p, vars); })?.[1];
     } else {
       const val = parseNumber(input.value);
       if (isNaN(val)) {
@@ -298,14 +443,14 @@ function createQuestion(q, onPass, alreadyPassed = false) {
   });
 
   if (alreadyPassed) {
-    done = true;
+    done = q.kind !== "open"; sent = true;
     box.classList.add("passed");
     feedback.className = "feedback show ok";
     feedback.innerHTML = "✔ כבר עניתם על השאלה הזו. " + q.explanation;
     if (q.kind === "open") { feedback.className = "feedback show info"; feedback.innerHTML = q.response || ""; }
     if (lineApi && lineTarget !== undefined) lineApi.setPos(lineTarget);
     if (q.kind === "pair") { if (q.answer) inputs.forEach((el, i) => { el.value = q.answer[i]; }); }
-    else if (input && q.kind !== "open") input.value = q.answer;
+    else if (input && q.kind !== "open") { input.value = q.answer; if (q.kind === "expr") input.dir = "ltr"; }
     if (isPlot && q.answer) mine = [...q.answer];
     if (q.kind === "choice" && !q.open) selected = q.choices.indexOf(q.answer);
     drawPlane();

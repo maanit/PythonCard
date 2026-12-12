@@ -1,8 +1,11 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/site.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3419ee96afdb
 // ===== עזרים לדפי האתר =====
 // משתמש ב-SITE (site.js) וב-TOPICS (topics/topics.js).
 // Site.root — הנתיב לתיקייה הראשית של האתר מהדף הנוכחי (למשל "../../" מתוך יישום)
 
 const Site = (() => {
+  // הגדרות הפרויקט (engine.json), משולבות כאן בסנכרון
+  const PROJECT = {"folder":"PythonCard","name":"PythonCard","prefix":"pycard","footerCopy":"© PythonCard. מותר להשתמש באתר בכיתה. אין להעתיק את התוכן לאתר אחר בלי רשות."};
   const root = document.currentScript.src.replace(/js\/site\.js.*$/, "");
   const hidden = id => (SITE.hidden || []).includes(id);
   const q = new URLSearchParams(location.search);
@@ -79,12 +82,14 @@ const Site = (() => {
       document.body.prepend(a);
     }
     const foot = document.querySelector(".site-footer");
-    if (foot && !foot.querySelector(".footer-links")) foot.insertAdjacentHTML("beforeend", `
-            <div class="footer-copy">© PythonCard. מותר להשתמש באתר בכיתה. אין להעתיק את התוכן לאתר אחר בלי רשות.</div>`);
+    const links = (PROJECT.footerLinks || []).map(([href, title]) => `<a href="${root}${href}">${title}</a>`).join(" · ");
+    if (foot && !foot.querySelector(".footer-copy")) foot.insertAdjacentHTML("beforeend",
+      (links ? `<div class="footer-links">${links}</div>` : "") + `<div class="footer-copy">${PROJECT.footerCopy || ""}</div>`);
   }
 
   // עבודה בלי אינטרנט: רק כשהאתר נטען מכתובת אינטרנט (ב-file:// אין Service Worker)
-  // (אין עדיין sw.js באתר הזה)
+  if (PROJECT.serviceWorker && "serviceWorker" in navigator && /^https?:$/.test(location.protocol))
+    window.addEventListener("load", () => navigator.serviceWorker.register(root + "sw.js").catch(() => {}));
 
   return {
     root,
@@ -97,10 +102,10 @@ const Site = (() => {
     // מדריך למורה (topics/guide.js) בראש היישום, רק במצב הערות או ניהול. before: האלמנט שלפניו התיבה נכנסת
     async teacherGuide(id, before) {
       if (!teacher || !before) return;
-      if (typeof GUIDE === "undefined") { try { await load("topics/guide.js"); } catch {} }
+      if (PROJECT.teacherGuide && typeof GUIDE === "undefined") { try { await load("topics/guide.js"); } catch {} }   // teacherGuide ב-engine.json: יש topics/guide.js
       // דפי העבודה של היישום (גם דפים של יישומים אחרים שמתאימים לו)
       if (typeof SHEETS === "undefined") {
-        try { for (const f of []) await load(f); } catch {}   // דפי עבודה: עוד אין
+        try { for (const f of PROJECT.worksheetScripts || []) await load(f); } catch {}
       }
       const sheets = typeof Worksheet !== "undefined" ? Worksheet.forTopic(id) : [];
       const g = (typeof GUIDE !== "undefined" && GUIDE[id]) || null, t = TOPICS.find(x => x.id === id);
@@ -136,13 +141,14 @@ const Site = (() => {
       .filter(id => !hidden(id))
       .map(id => TOPICS.find(t => t.id === id))
       .filter(Boolean),
-    // התפריט העליון: דף לכל קבוצת יישומים, ואחר כך "דפי עבודה" (רק למורה) ו"אודות"
+    // התפריט העליון: דף לכל קבוצת יישומים, ואחריהם הקישורים מ-nav ב-engine.json (teacher: true — רק למורה)
     renderNav(activePage) {
       const nav = document.querySelector(".nav");
       if (!nav) return;
       nav.innerHTML = SITE.pages.map(p =>
         `<a href="${root}index.html?page=${p.id}" class="${p.id === activePage ? "active" : ""}">${p.title}</a>`).join("") +
-        "";
+        (PROJECT.nav || []).filter(n => !n.teacher || teacher)
+          .map(n => `<a href="${root}${n.href}" class="${activePage === n.page ? "active" : ""}">${n.title}</a>`).join("");
       nav.setAttribute("aria-label", "תפריט ראשי");
       const cur = nav.querySelector(".active"); if (cur) cur.setAttribute("aria-current", "page");
       if (!document.querySelector(".search-btn")) addSearch(nav);

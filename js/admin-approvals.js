@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:993ca2205a82
 // ===== דף הניהול: כל סימוני "אישרתי" במקום אחד =====
 // מציג את כל הדפים, היישומים, העמודים ודפי העבודה, עם כפתור אישור לכל אחד.
 // הכפתורים והשמירה עצמם ב-js/approvals.js. השמירה לקובץ: בסרגל הירוק למעלה.
@@ -10,8 +11,9 @@
   const load = file => new Promise(r => { const s = document.createElement("script"); s.src = file; s.onload = s.onerror = r; document.head.appendChild(s); });
   box.innerHTML = `<p class="muted">טוען…</p>`;
 
+  const PROJECT = {"folder":"PythonCard","name":"PythonCard","prefix":"pycard","footerCopy":"© PythonCard. מותר להשתמש באתר בכיתה. אין להעתיק את התוכן לאתר אחר בלי רשות."};   // הגדרות הפרויקט (engine.json), משולבות כאן בסנכרון
   // דפי העבודה: הנתונים שלהם נטענים רק כאן
-  for (const f of ["js/worksheet-draw.js", "js/worksheet.js", "worksheets/data-numbers.js", "worksheets/data-algebra.js", "worksheets/data-geometry.js", "worksheets/data-statistics.js", "worksheets/data-basics.js", "worksheets/data-grade8.js"]) await load(f);
+  for (const f of PROJECT.worksheetScripts || []) await load(f);
   const sheets = typeof SHEETS !== "undefined" ? SHEETS : [];
   const topics = TOPICS.filter(t => t.ready);
   const lessons = {};
@@ -24,7 +26,7 @@
   const add = (group, key, name, hash, href, parent) => items.push({ group, key, name, hash, href, parent });
   SITE.pages.forEach(p => add("site", "page:" + p.id, "דף: " + p.title, A.hash(p), "index.html?page=" + p.id));
   // דפים בלי טביעה מכאן (התוכן שלהם ב-HTML): השינוי מזוהה רק בדף עצמו
-  [["about", "דף אודות", "about.html"], ["accessibility", "הצהרת נגישות", "accessibility.html"], ["map", "מפת הלימוד", "map.html"], ["review", "חזרה מעורבת", "review.html"], ["path:grade8", "מסלול כיתה ח׳", "path.html?id=grade8"]].forEach(([key, name, href]) => add("site", key, name, null, href));
+  (PROJECT.extraApprovals || []).forEach(([key, name, href]) => add("site", key, name, null, href));
   topics.forEach(t => {
     add("topics", "topic:" + t.id, t.title, topicHash[t.id], `topics/${t.id}/index.html`);
     ((lessons[t.id] || {}).steps || []).forEach((s, i) =>

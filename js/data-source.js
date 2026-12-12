@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/data-source.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ff71a2104147
 // ===== מקור הנתונים של האתר =====
 // כל הדפים מקבלים נושאים ושיעורים רק דרך DataSource.
 // כרגע הנתונים נטענים מהקבצים topics/topics.js ו-topics/<id>/lesson.js.

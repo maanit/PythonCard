@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/widgets.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9b58b1eaa642
 // ===== רכיבים אינטראקטיביים =====
 // כל רכיב הוא פונקציה: (container, config, done, alreadyDone)
 //   container   — האלמנט שבתוכו בונים את הרכיב

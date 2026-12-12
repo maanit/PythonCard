@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/notes.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:e4f5fa482681
 // ===== מצב הערות (למורה) =====
 // הפעלה:  מוסיפים לכתובת ?notes=1   (למשל topics/coordinates/index.html?notes=1)
 //          או לוחצים Ctrl+Alt+N

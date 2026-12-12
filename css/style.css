@@ -1,3 +1,4 @@
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:f71e1f4f8760 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -453,6 +454,8 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--topic); }
 .step-foot .gate-msg { color: var(--muted); }
 .block-row { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
 .block-row > .block { margin: 0; }
+/* שני רכיבים זה לצד זה (למשל שתי דיאגרמות להשוואה): אותו רוחב, מיושרים למעלה */
+@media (min-width: 721px) { .block-row:has(> .block-widget + .block-widget) { grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; } }
 
 /* שאלה עם מערכת צירים */
 .q-split { display: grid; grid-template-columns: 1fr minmax(240px, 340px); gap: 20px; align-items: start; }
@@ -587,7 +590,7 @@ body.notes-on { padding-bottom: 90px; }
 .nl-blocked { color: #9a3412; font-weight: 500; margin: 6px 0; }
 .nl-blocked:empty { display: none; }
 [hidden] { display: none !important; }
-.answered-open .answer-input:disabled { background: var(--info-soft); border-color: #7dd3fc; }
+.answered-open .answer-input { background: var(--info-soft); border-color: #7dd3fc; }
 .thinking { opacity: .7; animation: fadein 1s infinite alternate; }
 /* משפט מודגש באותיות גדולות */
 .block-big.small { font-size: clamp(1.1rem, 3.4vw, 1.5rem); }
@@ -700,7 +703,7 @@ body.notes-on { padding-bottom: 90px; }
 .values.rt-table { max-width: 340px; }
 .values th:nth-child(2):not(:last-child) { border-radius: 0; }
 .values .rt-x { font-size: .85rem; }
-.rt-times { color: #b45309; min-width: 60px; }
+.rt-times { color: #0f766e; min-width: 60px; }
 .values tr.now td { background: #fff7e6; }
 .so-pile { text-align: center; min-height: 74px; }
 .so-pile div, .so-m { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
@@ -1027,11 +1030,12 @@ svg [role="button"]:focus-visible { outline: 3px solid #2563eb; outline-offset: 
 /* כרטיסי סיכום עם ציור קטן */
 .sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .sum-card { background: #fff; border: 2px solid var(--border); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
-.sum-art { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
+.sum-art { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
+.sum-art:has(.sum-eq) .sum-cups i { width: 10px; height: 18px; }   /* שתי קבוצות כוסות זו לצד זו: קטנות יותר, כדי שייכנסו לכרטיס */
 .sum-cups, .sum-share span { display: inline-flex; gap: 3px; }
 .sum-cups i { width: 14px; height: 22px; border-radius: 3px 3px 6px 6px; }
-.sum-cards i.c { background: #be123c; } .sum-cards i.w { background: #7dd3fc; }
-.sum-cards i.p { background: #8b5cf6; } .sum-cards i.o { background: #f59e0b; }
+.sum-cards i.c { background: #dc2626; } .sum-cards i.w { background: #2563eb; }
+.sum-cards i.p { background: #2563eb; } .sum-cards i.o { background: #dc2626; }
 .sum-eq { font-size: 1.4rem; color: var(--muted); }
 .sum-bar { display: flex; width: 150px; height: 30px; border: 2px solid #475569; border-radius: 8px; overflow: hidden; }
 .sum-bar i { flex: 1; border-inline-start: 2px solid #fff; }

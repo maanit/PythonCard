@@ -7,6 +7,7 @@
 אתר הדרכה לתכנות כרטיס **ESP32** ב-**MicroPython**. המנוע הועתק מ-MyMath.
 
 ## מבנה
+- `engine.json` — ההגדרות של הפרויקט למנוע המשותף. קובצי המנוע ב-`js/` וב-`css/style.css` נוצרים מ-`dev/engine` ולא עורכים אותם כאן (ראו `../CLAUDE.md`). עיצוב ייחודי לפרויקט: `css/project.css`.
 - `js/` — המנוע: `lesson.js` (כולל בלוק `code`), `practice.js`, `widgets.js`, `site.js`, `search.js`, `notes.js`, `progress.js`, `data-source.js`, `approvals.js`, `admin-approvals.js`, `file-save.js`.
 - מפתחות השמירה בדפדפן מתחילים ב-`pycard-`.
 - `tools/thonny-illustrations.js` — האיורים של מסכי Thonny.

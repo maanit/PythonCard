@@ -1,3 +1,4 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:0d37475971e2
 // ===== מנוע השיעור =====
 // כל שלב הוא עמוד נפרד וקצר. עוברים בין עמודים בכפתורים "הקודם" / "הבא",
 // וכל עמוד נפתח מלמעלה.
@@ -170,6 +171,13 @@
         .map(t => `<a href="../${t.id}/index.html">${t.title}</a>`).join(" · ");
       if (links) blocksEl.insertAdjacentHTML("beforebegin", `<div class="prereq">📚 חומר קודם, למי שרוצה לחזור: ${links}</div>`);
     }
+    // חומר קודם באתר אחר (ext ב-topics.js, והכתובת של האתר ב-SITE.external)
+    if (i === 0 && topic && topic.ext && topic.ext.length && typeof SITE !== "undefined") {
+      const base = typeof Site !== "undefined" ? Site.root : "../../";
+      const links = topic.ext.filter(x => (SITE.external || {})[x.site] !== undefined)
+        .map(x => `<a href="${base}${SITE.external[x.site]}${x.path}" target="_blank" rel="noopener">${x.title} ↗</a>`).join(" · ");
+      if (links) blocksEl.insertAdjacentHTML("beforebegin", `<div class="prereq">🔌 לפני שמתחילים, כדאי להכיר את היישום: ${links}</div>`);
+    }
     const next = card.querySelector(".next");
     const gateMsg = card.querySelector(".gate-msg");
     const last = i === steps.length - 1;
@@ -218,6 +226,13 @@
     showStep(i);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+
+  // קישור בתוך התוכן לעמוד אחר באותו שיעור: <a href="?step=r2" data-step="r2">
+  stage.addEventListener("click", e => {
+    const a = e.target.closest("a[data-step]");
+    const i = a ? steps.findIndex(s => s.id === a.dataset.step) : -1;
+    if (i >= 0 && unlocked(i)) { e.preventDefault(); go(i); }
+  });
 
   const nextTopic = topic && topic.next && (typeof Site === "undefined" || Site.isVisible(topic.next))
     ? TOPICS.find(t => t.id === topic.next && t.ready) : null;
