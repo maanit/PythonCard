@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:690a3efd7793
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:426e7ef64439
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -181,11 +181,15 @@ const SingleFile = (() => {
   #pc-frame { display: block; width: 100%; height: 100vh; border: 0; }
   #pc-warn { display: none; font: 14px/1.5 system-ui, sans-serif; background: #fff7e6; color: #7c4a03; padding: 6px 12px; text-align: center; }
   #pc-warn button { font: inherit; margin-inline-start: 8px; border: 0; background: none; text-decoration: underline; cursor: pointer; color: inherit; }
+  #pc-full { display: none; position: fixed; bottom: 10px; left: 10px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
+             background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+  #pc-full:hover, #pc-full:focus-visible { background: rgba(15, 23, 42, .85); }
 </style>
 </head>
 <body>
 <div id="pc-warn">בדפדפן הזה ההתקדמות נשמרת רק עד שסוגרים את הדף.<button type="button" onclick="this.parentNode.style.display='none';window.__PC_FIT()">הבנתי</button></div>
 <iframe id="pc-frame" title="${name}" allow="clipboard-write"></iframe>
+<button id="pc-full" type="button" title="מסך מלא" aria-label="מסך מלא"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <script>
 (function () {
   var FAKE = ${json(FAKE)}, FILES = ${json(files)}, STYLES = ${json(styles)}, PAGES = ${json(pages)};
@@ -206,6 +210,40 @@ const SingleFile = (() => {
   window.__PC_FIT = function () { frame.style.height = (window.innerHeight - (warn.style.display === "none" ? 0 : warn.offsetHeight)) + "px"; };
   window.addEventListener("resize", window.__PC_FIT);
   window.__PC_FIT();
+
+  // ----- כפתור "מסך מלא" (רק בתוך הטמעה, למשל בגוגל סייט, שם החלון קטן — בעיקר בטלפון) -----
+  // אם ההטמעה מרשה מסך מלא: כל הקובץ על כל המסך (ולחיצה נוספת יוצאת).
+  // אחרת (למשל באייפון): אותו קובץ נפתח בלשונית חדשה, באותו עמוד. ההתקדמות נשמרת, כי זו אותה כתובת אתר.
+  var full = document.getElementById("pc-full");
+  var framed = true;
+  try { framed = window.top !== window; } catch (e) {}
+  if (framed && !window.__PC_START) full.style.display = "grid";
+  function openTab() {
+    var root = document.documentElement.cloneNode(true);
+    var f = root.querySelector("#pc-frame");
+    f.removeAttribute("srcdoc"); f.removeAttribute("style");
+    root.querySelector("#pc-warn").removeAttribute("style");
+    root.querySelector("#pc-full").removeAttribute("style");
+    var s = document.createElement("script");
+    s.textContent = "window.__PC_START = JSON.parse(decodeURIComponent(" + JSON.stringify(encodeURIComponent(JSON.stringify(cur))) + "));";
+    root.querySelector("head").appendChild(s);
+    var url = URL.createObjectURL(new Blob(["<!DOCTYPE html>" + root.outerHTML], { type: "text/html" }));
+    if (!window.open(url, "_blank")) {
+      warn.firstChild.textContent = "הדפדפן לא הרשה לפתוח לשונית חדשה.";
+      warn.style.display = "block"; window.__PC_FIT();
+    }
+  }
+  full.addEventListener("click", function () {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(openTab);
+      return;
+    }
+    openTab();
+  });
+  document.addEventListener("fullscreenchange", function () {
+    full.title = full.ariaLabel = document.fullscreenElement ? "יציאה ממסך מלא" : "מסך מלא";
+  });
 
   // כתובת → { path, search, hash } של דף בתוך הקובץ (או null: כתובת חיצונית)
   function parse(url, base) {
@@ -294,7 +332,7 @@ const SingleFile = (() => {
   window.__PC_PREP = function (w) { prep(w, cur, function () { show(cur); }); };
 
   // פרמטרים בכתובת של הקובץ (למשל ?notes=1 למצב הערות) עוברים לדף הראשון
-  show({ path: ${json(start)}, search: location.search, hash: "" });
+  show(window.__PC_START || { path: ${json(start)}, search: location.search, hash: "" });
 })();
 </script>
 </body>
