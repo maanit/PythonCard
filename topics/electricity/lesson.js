@@ -9,8 +9,10 @@ LESSONS["electricity"] = {
   title: "חשמל: מה צריך לדעת",
   summary: "אתם יודעים מה זה מעגל סגור, מתח, זרם, התנגדות והספק, ואיך הם קשורים. אתם יודעים מה זה קצר ואיזה נזק הוא עושה, ושהמעגל בבית בנוי כמו מעגל עם סוללה.",
   steps: [
-    { id: "circuit", title: "מעגל חשמלי", blocks: [
-      { type: "text", html: "במעגל יש <b>סוללה</b>, <b>נורה</b>, <b>מתג</b> וחוטים." },
+    { id: "circuit", title: "מעגל חשמלי", footnotes: [
+      { term: "מתג (Switch)", html: "רכיב שסוגר ופותח את המעגל, כמו מתג האור שבקיר." }
+    ], blocks: [
+      { type: "text", html: "במעגל יש <b>סוללה</b>, <b>נורה</b>, <b>מתג</b><sup class=\"fn\">1</sup> וחוטים." },
       { type: "widget", name: "ex-switch" }
     ]},
 
@@ -25,8 +27,10 @@ LESSONS["electricity"] = {
       { type: "tip", warn: true, html: "בשקע שבקיר יש 230 וולט. לא מחברים אליו שום דבר מהערכה." }
     ]},
 
-    { id: "current", title: "זרם (A)", blocks: [
-      { type: "text", html: "המונים סופרים כמה אלקטרונים עוברים בכל שנייה." },
+    { id: "current", title: "זרם (A)", footnotes: [
+      { term: "אלקטרונים", html: "חלקיקים זעירים שנמצאים בכל חומר. כשהם זזים לאורך חוט, עובר בו זרם חשמלי." }
+    ], blocks: [
+      { type: "text", html: "המונים סופרים כמה אלקטרונים<sup class=\"fn\">1</sup> עוברים בכל שנייה." },
       { type: "widget", name: "ex-current" }
     ]},
 
@@ -51,13 +55,19 @@ LESSONS["electricity"] = {
       { type: "tip", warn: true, html: "לא מחברים חוט ישירות בין שני הצדדים של סוללה." }
     ]},
 
-    { id: "board", title: "החשמל בכרטיס", blocks: [
-      { type: "text", html: "על הכרטיס מחוברים <b>לחצן</b> (בין G4 ל-GND) ו<b>זמזם</b> (בין G23 ל-GND)." },
+    { id: "board", title: "החשמל בכרטיס", footnotes: [
+      { term: "G4, G23 ו-GND", html: "שמות של רגליים בכרטיס ה-ESP32. GND (אדמה, Ground) היא הרגל שאליה החשמל חוזר, כמו המינוס של סוללה." },
+      { term: "זמזם (Buzzer)", html: "רכיב שמשמיע צפצוף כשעובר בו חשמל." }
+    ], blocks: [
+      { type: "text", html: "על הכרטיס מחוברים <b>לחצן</b> (בין G4 ל-GND<sup class=\"fn\">1</sup>) ו<b>זמזם</b><sup class=\"fn\">2</sup> (בין G23 ל-GND)." },
       { type: "widget", name: "ex-board" }
     ]},
 
-    { id: "board-short", title: "קצר בכרטיס", blocks: [
-      { type: "text", html: "על לוח החיבורים קל לטעות בחור אחד. מה קורה אם חוט מחבר בטעות את 3V3 ל-GND?" },
+    { id: "board-short", title: "קצר בכרטיס", footnotes: [
+      { term: "לוח חיבורים (Breadboard)", html: "לוח עם חורים, שמחברים בו רכיבים וחוטים בלי הלחמה. נכיר אותו בשיעור \"הרכבת הכרטיס\"." },
+      { term: "3V3", html: "רגל בכרטיס שנותנת 3.3 וולט, כמו הפלוס של סוללה." }
+    ], blocks: [
+      { type: "text", html: "על לוח החיבורים<sup class=\"fn\">1</sup> קל לטעות בחור אחד. מה קורה אם חוט מחבר בטעות את 3V3<sup class=\"fn\">2</sup> ל-GND?" },
       { type: "widget", name: "ex-bshort" },
       { type: "tip", warn: true, html: "לפני שמחברים את הכרטיס: בודקים שאין חוט בין 3V3 ל-GND." }
     ]},
@@ -68,8 +78,11 @@ LESSONS["electricity"] = {
       { type: "tip", warn: true, html: "בקיר יש 230 וולט. לא פותחים שקע, מתג או מכשיר מחובר." }
     ]},
 
-    { id: "breaker", title: "מפסק וקצר בבית", blocks: [
-      { type: "text", html: "בלוח החשמל יש <b>מפסק</b>, שמגן על החוטים בקיר." },
+    { id: "breaker", title: "מפסק וקצר בבית", footnotes: [
+      { term: "לוח החשמל", html: "הארון בבית שאליו מגיע החשמל מבחוץ. משם הוא מתחלק לחדרים." },
+      { term: "מפסק (Circuit breaker)", html: "מתג אוטומטי: כשעובר בחוט זרם גדול מדי, הוא קופץ ומנתק את החשמל." }
+    ], blocks: [
+      { type: "text", html: "בלוח החשמל<sup class=\"fn\">1</sup> יש <b>מפסק</b><sup class=\"fn\">2</sup>, שמגן על החוטים בקיר." },
       { type: "widget", name: "ex-breaker" },
       { type: "tip", warn: true, html: "מפסק שקופץ, או כבל פגום: קוראים למבוגר." }
     ]},

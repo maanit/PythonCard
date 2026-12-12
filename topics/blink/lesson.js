@@ -20,8 +20,11 @@ led.on()` },
       { type: "question", id: "b2q1", kind: "choice", question: "איזו שורה מדליקה את הנורה?", choices: ["led.on()", "from machine import Pin", "led = Pin(2, Pin.OUT)"], answer: "led.on()",
         hint: "on באנגלית: דלוק.", explanation: "השורה <code>led = Pin(2, Pin.OUT)</code> רק מגדירה את הרגל. <code>led.on()</code> מדליקה." }
     ]},
-    { id: "b3", title: "נורה מהבהבת", blocks: [
-      { type: "text", html: "כדי שהנורה תהבהב, מדליקים, מחכים, מכבים, מחכים, וחוזרים שוב ושוב:" },
+    { id: "b3", title: "נורה מהבהבת", footnotes: [
+      { term: "<code>time.sleep</code>", html: "עוצרת את התוכנית לזמן שכתוב בסוגריים, בשניות. <code>time.sleep(0.5)</code> מחכה חצי שנייה." },
+      { term: "לולאה (Loop)", html: "חלק בתוכנית שחוזר על עצמו. <code>while True:</code> חוזרת בלי סוף על השורות שמתחתיה (אלה שמוזזות פנימה), עד שעוצרים את התוכנית." }
+    ], blocks: [
+      { type: "text", html: "כדי שהנורה תהבהב, מדליקים, מחכים<sup class=\"fn\">1</sup>, מכבים, מחכים, וחוזרים שוב ושוב בעזרת לולאה<sup class=\"fn\">2</sup>:" },
       { type: "code", code: `
 from machine import Pin
 import time
