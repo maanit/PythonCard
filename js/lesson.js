@@ -3,6 +3,7 @@
 // וכל עמוד נפתח מלמעלה.
 // בתוך עמוד, התוכן נחשף בהדרגה: מה שבא אחרי שאלה או משימה מופיע רק אחרי שפותרים אותן.
 // כך התלמידים מתנסים וחושבים לפני שהם רואים הסבר או תשובה.
+// ליד כותרת השלב (רק בעמוד, לא בפס השלבים): icon — תמונה קטנה, titleNote — הערה קצרה באותיות קטנות.
 // הערות שוליים: בשלב footnotes: [{ term, html }], ובטקסט מסמנים את המושג ב-<sup class="fn">1</sup>. מוצגות מתחת לכפתורים, מההתחלה.
 // כל יישום נמצא בתיקייה משלו: topics/<id>/index.html, ושם מוגדר window.TOPIC_ID.
 
@@ -143,7 +144,7 @@
     card.className = "step-card";
     card.innerHTML = `
       <div class="step-kicker">${step.chapter ? step.chapter + " · " : ""}שלב ${i + 1} מתוך ${steps.length}</div>
-      <h2 class="step-title">${step.title}</h2>
+      <h2 class="step-title">${step.title}${step.icon ? ` <img class="title-icon" src="${step.icon}" alt="">` : ""}${step.titleNote ? ` <span class="title-note">${step.titleNote}</span>` : ""}</h2>
       <div class="blocks"></div>
       <div class="step-nav">
         <button type="button" class="btn ghost prev" ${i === 0 ? "hidden" : ""}>→ הקודם</button>

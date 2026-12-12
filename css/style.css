@@ -204,6 +204,9 @@ sup.fn { color: var(--topic); font-weight: 700; font-size: .7em; margin-inline-s
 .footnotes ol { margin: 0; padding-inline-start: 1.4em; }
 .footnotes li::marker { color: var(--topic); font-weight: 700; }
 .footnotes b { color: #334155; }
+/* ליד כותרת השלב: סמליל (step.icon) והערה קצרה (step.titleNote) */
+.step-title .title-icon { height: 1.3em; width: auto; vertical-align: middle; margin-inline-start: 6px; }
+.step-title .title-note { font-size: .55em; font-weight: 700; color: var(--topic); margin-inline-start: 8px; white-space: nowrap; }
 /* סמליל קטן בתוך שורת טקסט (למשל הסמליל של Thonny) */
 img.inline-icon { height: 1.8em; width: auto; vertical-align: middle; margin-inline: 4px; border-radius: 6px; }
 .btn.glow { animation: glow 1.4s ease 2; }
