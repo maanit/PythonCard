@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:33fdcecc38bd
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:690a3efd7793
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -130,6 +130,16 @@ const SingleFile = (() => {
         return await addJs(f) ? `<script>__PC.inc(${JSON.stringify(f)})</script>` : m;
       });
       html = await inlineImages(html, p);
+      // חלון נמוך (גוגל סייט בטלפון מקטין את גובה ההטמעה): שום דבר לא נשאר קבוע למעלה,
+      // ובראש השיעור רק כפתורי העמודים (בלי שם השיעור, פס ההתקדמות ו"לתחילת השיעור"), כדי שיישאר מקום לתוכן
+      html = html.replace(/<\/head>/, `<style>
+  @media (max-height: 560px) {
+    .site-header, .lesson-bar, .stepper-wrap { position: static; }
+    .lesson-head { display: none; }
+    .stepper { padding: 6px 0; }
+    .step-card { margin-top: 8px; }
+  }
+</style>\n</head>`);
       // יישום אחד (להטמעה): בלי הכותרת של האתר, פחות רווח למעלה, ובסוף השיעור רק "לתחילת השיעור"
       if (only) html = html.replace(/<\/head>/, `<style>
   .site-header { display: none; }
