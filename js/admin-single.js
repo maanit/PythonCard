@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:519b5796e963
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9a351dd2c939
 // ===== דף ניהול: קובץ לגוגל סייט =====
 // מוסיף לדף הניהול חלק שבו בוחרים "כל האתר" או יישום אחד, ומקבלים קובץ HTML אחד (js/single-file.js):
 // להורדה, או ישר ללוח (העתקה) כדי להדביק בגוגל סייט בלי לפתוח את הקובץ.
@@ -11,11 +11,11 @@
   box.id = "google-sites";
   box.innerHTML = `
     <div class="admin-head"><h2>קובץ לגוגל סייט</h2></div>
-    <p class="muted small-text">קובץ HTML אחד, עם כל האתר או עם יישום אחד. בגוגל סייט: <b>הוספה (Insert)</b> ← <b>הטמעה (Embed)</b> ←
+    <p class="muted small-text">קובץ HTML אחד עם יישום אחד (בגוגל סייט — יישום בכל הטמעה). בגוגל סייט: <b>הוספה (Insert)</b> ← <b>הטמעה (Embed)</b> ←
       <b>הטמעת קוד (Embed code)</b>, ומדביקים את כל הקוד. הקובץ נבנה מהקבצים השמורים בתיקייה, ואחרי כל שינוי באתר יוצרים אותו מחדש ומדביקים שוב.</p>
     <div class="single-row">
       <select id="single-what" aria-label="מה ייכנס לקובץ">
-        <option value="">כל האתר</option>
+        <option value="">כל האתר (גדול מדי לגוגל סייט)</option>
         ${TOPICS.map(t => `<option value="${esc(t.id)}"${t.ready === false ? " disabled" : ""}>${esc(t.title)}${t.ready === false ? " (בקרוב)" : ""}</option>`).join("")}
       </select>
       <button type="button" class="btn" id="single-copy">📋 העתקת הקוד</button>
