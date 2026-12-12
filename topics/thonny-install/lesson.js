@@ -10,7 +10,7 @@ LESSONS["thonny-install"] = {
         { term: "עורך (Editor)", html: "החלון שבו כותבים את הקוד, כמו מעבד תמלילים לתוכניות." },
         { term: "Shell", html: "החלון שבו מופיעות התוצאות של התוכנית. אפשר גם להקליד בו פקודה ולהריץ אותה מיד." }
       ], blocks: [
-      { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק. בחלון שלה יש <b>עורך</b><sup class=\"fn\">1</sup> ו-<b>Shell</b><sup class=\"fn\">2</sup>." },
+      { type: "text", html: "<b>Thonny</b> <img class=\"inline-icon\" src=\"images/thonny-icon.png\" alt=\"הסמליל של Thonny\"> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק. בחלון שלה יש <b>עורך</b><sup class=\"fn\">1</sup> ו-<b>Shell</b><sup class=\"fn\">2</sup>." },
       { type: "image", src: "images/thonny-window.svg", width: 640, alt: "איור של חלון Thonny: קבצים משמאל, עורך באמצע, Shell למטה",
         caption: "בהמשך נחבר אליה את כרטיס ה-ESP32: כותבים את הקוד במחשב, ו-Thonny שולחת אותו לכרטיס." },
       { type: "question", id: "what-q1", kind: "choice", question: "בשביל מה נשתמש ב-Thonny?",
@@ -29,19 +29,32 @@ LESSONS["thonny-install"] = {
     { id: "file", title: "איזה קובץ להוריד?", footnotes: [
         { term: "ARM", html: "סוג של מעבד, נפוץ בטלפונים ובחלק מהמחשבים הניידים החדשים. ברוב המחשבים בבית הספר המעבד אחר (x64). אם אתם לא בטוחים, בחרו <code>x64.exe</code>." }
       ], blocks: [
-      { type: "image", src: "images/assets.png", width: 640, alt: "רשימת הקבצים להורדה תחת Assets",
+      { type: "image", src: "images/assets-framed.svg", width: 640, alt: "רשימת הקבצים להורדה תחת Assets, עם מסגרת סביב thonny-5.0.0-x64.exe",
         caption: "הקבצים תחת Assets. מספר הגרסה אצלכם יכול להיות אחר." },
       { type: "text", html: "למחשב Windows רגיל: הקובץ שמסתיים ב-<code>x64.exe</code>.<br>למחשב Windows עם מעבד ARM<sup class=\"fn\">1</sup> (נדיר): הקובץ שמסתיים ב-<code>arm64.exe</code>.<br>למק: קובץ שמסתיים ב-<code>.pkg</code>." },
-      { type: "question", id: "file-q1", kind: "choice", question: "איזה קובץ מורידים למחשב Windows רגיל?",
-        choices: ["thonny-...-x64.exe", "thonny-...-x64.pkg", "Source code (zip)"], answer: "thonny-...-x64.exe",
-        hint: "קבצים של Windows מסתיימים ב-exe.", explanation: "קובץ <code>.exe</code> הוא תוכנת התקנה של Windows. קובץ <code>.pkg</code> מיועד למק." }
+      { type: "question", id: "file-q1", kind: "choice", question: "ואם המחשב הוא Windows עם מעבד ARM, איזה קובץ תורידו?",
+        choices: ["thonny-...-x64.exe", "thonny-...-arm64.exe", "thonny-...-arm64.pkg"], answer: "thonny-...-arm64.exe",
+        hint: "קבצים של Windows מסתיימים ב-exe.", explanation: "למעבד ARM מתאים הקובץ עם <code>arm64</code>, ול-Windows הקובץ שמסתיים ב-<code>.exe</code>. קובץ <code>.pkg</code> מיועד למק." }
+    ]},
+
+    { id: "old", title: "יש אצלכם גרסה ישנה?", footnotes: [
+        { term: "הסרת התקנה (Uninstall)", html: "מחיקה של תוכנה מהמחשב, יחד עם כל הקבצים שהיא התקינה." }
+      ], blocks: [
+      { type: "text", html: "אם Thonny לא מותקן אצלכם, דלגו לעמוד הבא. אם הוא מותקן, פתחו אותו ולחצו <b>Help</b> ← <b>About Thonny</b>. אם מספר הגרסה מתחיל ב-4, הסירו<sup class=\"fn\">1</sup> אותה לפני שמתקינים את החדשה:" },
+      { type: "text", html: "1. קליק ימני על כפתור <b>התחל (Start)</b> ← <b>אפליקציות מותקנות (Installed apps)</b>. ב-Windows 10: <b>אפליקציות ותכונות (Apps and Features)</b>.<br>2. מצאו את Thonny ברשימה, לחצו על <b>⋯</b> שלידו ← <b>הסר התקנה (Uninstall)</b>, ואשרו. ב-Windows 10 לוחצים על Thonny עצמו, ואז על <b>הסר התקנה (Uninstall)</b>." },
+      { type: "image", src: "images/uninstall.svg", width: 460, alt: "איור: אפליקציות מותקנות ב-Windows, התפריט של Thonny והאפשרות הסר התקנה מסומנת" },
+      { type: "tip", html: "הקבצים שכתבתם ב-Thonny לא נמחקים כשמסירים את התוכנה." }
     ]},
 
     { id: "install", title: "התקנה", blocks: [
       { type: "text", html: "פתחו את הקובץ שהורדתם. בכל חלון לחצו <b>Next</b>, ובסוף <b>Install</b>." },
       { type: "image", src: "images/setup.svg", width: 460, alt: "איור של חלון ההתקנה של Thonny, עם הכפתור Next מסומן" },
-      { type: "tip", html: "אם כבר מותקנת אצלכם גרסה ישנה של Thonny (גרסה 4), הסירו אותה קודם, ורק אחר כך התקינו את החדשה." },
-      { type: "text", html: "בסוף ההתקנה יופיע סמליל של Thonny בתפריט <b>התחל (Start)</b>. פתחו את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
+      { type: "text", html: "בסוף ההתקנה יופיע בתפריט <b>התחל (Start)</b> הסמליל של Thonny. הוא נראה כך, או בגרסה עם מסגרת:" },
+      { type: "images", items: [
+        { src: "images/thonny-icon.png", width: 96, alt: "הסמליל של Thonny: האותיות Th" },
+        { src: "images/thonny-icon-rounded.png", width: 96, alt: "הסמליל של Thonny במסגרת מעוגלת" }
+      ]},
+      { type: "text", html: "לחצו עליו כדי לפתוח את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
     ]},
 
     { id: "hello", title: "שורה ראשונה", blocks: [

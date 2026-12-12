@@ -10,7 +10,7 @@ LESSONS["thonny-modes"] = {
         { term: "מפרש (Interpreter)", html: "התוכנה שקוראת את הקוד ומבצעת אותו. ב-Thonny בוחרים מפרש, וכך בוחרים איפה הקוד ירוץ." }
       ], blocks: [
       { type: "text", html: "ל-Thonny יש שני מצבים, ובכל אחד מהם מפרש<sup class=\"fn\">1</sup> אחר:" },
-      { type: "example", title: "שני מפרשים", html: "<b>Local Python 3</b>: הקוד רץ <b>על המחשב</b>. לא צריך כרטיס.<br><b>MicroPython (ESP32)</b>: הקוד נשלח <b>לכרטיס</b> ורץ עליו. הכרטיס חייב להיות מחובר." },
+      { type: "example", title: "שני מפרשים", html: "<b>Local Python 3</b>: הקוד רץ <b>על המחשב</b>. לא צריך כרטיס.<br><img class=\"inline-icon\" src=\"images/micropython-logo.png\" alt=\"הסמליל של MicroPython\"><b>MicroPython (ESP32)</b>: הקוד נשלח <b>לכרטיס</b> ורץ עליו. הכרטיס חייב להיות מחובר." },
       { type: "image", src: "images/corner.svg", width: 520, alt: "איור: הפינה הימנית התחתונה של Thonny, ורשימת המפרשים שנפתחת",
         caption: "המצב הנוכחי כתוב בפינה הימנית התחתונה של חלון Thonny. לחיצה עליו פותחת רשימה שבה אפשר להחליף." },
       { type: "question", id: "where-q1", kind: "choice", question: "אתם בבית, בלי כרטיס, ורוצים לתרגל פייתון. איזה מפרש תבחרו?",

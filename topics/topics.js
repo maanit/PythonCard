@@ -18,7 +18,7 @@ const TOPICS = [
     description: "בונים מחשב קטן: ESP32, מסך, זמזם ולחצן על לוח חיבורים, ומבינים מה התפקיד של כל רגל.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="24" height="32" rx="3"/><path d="M6 14h6M6 20h6M6 26h6M6 32h6M36 14h6M36 20h6M36 26h6M36 32h6"/><rect x="18" y="14" width="12" height="10" rx="1"/></svg>`,
     prev: [], next: "thonny-install", keywords: ["breadboard", "לוח חיבורים", "מטריצה", "חוטים", "מסך", "זמזם", "לחצן", "GND", "3V3", "רגליים"] },
-  { id: "thonny-install", title: "התקנת Thonny", color: "#6366f1", steps: 6, ready: true,
+  { id: "thonny-install", title: "התקנת Thonny", color: "#6366f1", steps: 7, ready: true,
     description: "מורידים ומתקינים את Thonny, התוכנה שבה כותבים ומריצים פייתון, ומריצים שורה ראשונה.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v22M15 21l9 9 9-9M10 34v5h28v-5"/></svg>`,
     prev: [], next: "thonny-board", keywords: ["Thonny", "התקנה", "הורדה", "סביבת עבודה", "Shell", "Files", "print"] },

@@ -204,6 +204,8 @@ sup.fn { color: var(--topic); font-weight: 700; font-size: .7em; margin-inline-s
 .footnotes ol { margin: 0; padding-inline-start: 1.4em; }
 .footnotes li::marker { color: var(--topic); font-weight: 700; }
 .footnotes b { color: #334155; }
+/* סמליל קטן בתוך שורת טקסט (למשל הסמליל של Thonny) */
+img.inline-icon { height: 1.8em; width: auto; vertical-align: middle; margin-inline: 4px; border-radius: 6px; }
 .btn.glow { animation: glow 1.4s ease 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--topic) 25%, transparent); } }
 

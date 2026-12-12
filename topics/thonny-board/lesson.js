@@ -84,7 +84,7 @@ LESSONS["thonny-board"] = {
     ]},
 
     { id: "firmware", title: "התקנת MicroPython על הכרטיס", footnotes: [
-        { term: "MicroPython", html: "גרסה של פייתון לכרטיסים קטנים. כשהיא מותקנת על הכרטיס, הוא יודע להריץ קוד בפייתון." }
+        { term: "MicroPython <img class=\"inline-icon\" src=\"images/micropython-logo.png\" alt=\"הסמליל של MicroPython\">", html: "גרסה של פייתון לכרטיסים קטנים. כשהיא מותקנת על הכרטיס, הוא יודע להריץ קוד בפייתון." }
       ], blocks: [
       { type: "text", html: "אם על הכרטיס עוד אין MicroPython<sup class=\"fn\">1</sup>, מתקינים אותו מאותו חלון: לחצו למטה על <b>Install or update MicroPython (esptool)</b>, בחרו כמו בתמונה, ולחצו <b>Install</b>." },
       { type: "image", src: "images/esptool.png", width: 400, alt: "חלון Install MicroPython (esptool)",

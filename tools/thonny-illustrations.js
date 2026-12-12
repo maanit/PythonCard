@@ -162,6 +162,33 @@ const files = {
     hi(16, 98, 420, 24))
 };
 
+// ----- צילום רשימת הקבצים עם מסגרת מהבהבת סביב הקובץ ל-Windows רגיל (x64.exe) -----
+{
+  const png = fs.readFileSync(path.join(ROOT, "topics/thonny-install/images/assets.png")).toString("base64");
+  files["thonny-install/images/assets-framed.svg"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1198 514" width="1198" height="514" font-family="${F}">
+<image href="data:image/png;base64,${png}" width="1198" height="514"/>
+<rect x="14" y="296" width="1176" height="42" rx="8" fill="none" stroke="${HI}" stroke-width="6">
+  <animate attributeName="stroke-opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
+  <animate attributeName="stroke-width" values="6;10;6" dur="1.6s" repeatCount="indefinite"/>
+</rect>
+<g><rect x="330" y="299" width="250" height="36" rx="18" fill="${HI}"/>
+<text x="566" y="324" font-size="20" font-weight="700" fill="#fff" direction="rtl" text-anchor="start">למחשב Windows רגיל</text></g>
+</svg>
+`;
+}
+
+// ----- הסרת גרסה ישנה: הגדרות ← אפליקציות מותקנות -----
+files["thonny-install/images/uninstall.svg"] = svg(600, 300, defs + win(10, 10, 580, 280, "הגדרות · Settings", { rtl: true }) +
+  bi(566, 30, 58, "אפליקציות › אפליקציות מותקנות", "Apps › Installed apps", true) +
+  rect(30, 78, 540, 46, { fill: "#f8fafc" }) +
+  `<rect x="528" y="88" width="28" height="28" rx="6" fill="#fff" stroke="#334155"/>` + t(542, 108, "Th", { size: 14, bold: true, anchor: "middle" }) +
+  t(516, 98, "Thonny", { size: 14, bold: true, anchor: "end" }) + t(516, 116, "4.1", { size: 11, fill: "#64748b", anchor: "end" }) +
+  t(56, 106, "⋯", { size: 20, bold: true, anchor: "middle" }) + hi(38, 86, 36, 30) +
+  rect(40, 128, 280, 92, { fill: "#fff", stroke: "#94a3b8" }) +
+  bi(306, 54, 158, "שנה", "Modify") + bi(306, 54, 196, "הסר התקנה", "Uninstall", true) + hi(46, 178, 268, 28) +
+  tag(560, 196, "לוחצים על ⋯ ואז על הסר התקנה") +
+  rect(30, 232, 540, 40, { fill: "#f8fafc" }) + t(516, 257, "...", { size: 14, fill: "#94a3b8", anchor: "end" }));
+
 for (const [rel, s] of Object.entries(files)) {
   fs.writeFileSync(path.join(ROOT, "topics", rel), s);
   console.log(rel);
