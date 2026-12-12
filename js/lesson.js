@@ -3,6 +3,7 @@
 // וכל עמוד נפתח מלמעלה.
 // בתוך עמוד, התוכן נחשף בהדרגה: מה שבא אחרי שאלה או משימה מופיע רק אחרי שפותרים אותן.
 // כך התלמידים מתנסים וחושבים לפני שהם רואים הסבר או תשובה.
+// הערות שוליים: בשלב footnotes: [{ term, html }], ובטקסט מסמנים את המושג ב-<sup class="fn">1</sup>. מוצגות מתחת לכפתורים, מההתחלה.
 // כל יישום נמצא בתיקייה משלו: topics/<id>/index.html, ושם מוגדר window.TOPIC_ID.
 
 (async function () {
@@ -148,13 +149,17 @@
         <button type="button" class="btn ghost prev" ${i === 0 ? "hidden" : ""}>→ הקודם</button>
         <span class="gate-msg"></span>
         <button type="button" class="btn next" disabled></button>
-      </div>`;
+      </div>
+      ${step.footnotes ? `<aside class="footnotes"><ol>${step.footnotes.map(f => `<li><b>${f.term}</b>: ${f.html}</li>`).join("")}</ol></aside>` : ""}`;
     stage.appendChild(card);
     renderMath(card.querySelector(".step-title"));
     if (typeof Site !== "undefined") Site.approve(card.querySelector(".step-kicker"), {
       key: `step:${topicId}/${step.id}`, label: `${lesson.title}, שלב ${i + 1}`, hash: () => Approvals.hash(step), place: "append" });
     if (preview) Notes.attach(card.querySelector(".step-title"), {
       ref: step.id, where: `שלב ${i + 1} (${plain(step.title)}): כותרת השלב`, snippet: plain(step.title), order: i * 100 });
+    if (preview && step.footnotes) Notes.attach(card.querySelector(".footnotes"), {
+      ref: `${step.id} / הערות שוליים`, where: `שלב ${i + 1} (${plain(step.title)}): הערות שוליים`,
+      snippet: step.footnotes.map(f => plain(f.term)).join(", "), order: i * 100 + 99 });
 
     const blocksEl = card.querySelector(".blocks");
     // בתחילת השיעור: קישור לחומר קודם

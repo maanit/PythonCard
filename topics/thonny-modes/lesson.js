@@ -6,8 +6,10 @@ LESSONS["thonny-modes"] = {
   title: "עבודה עם הכרטיס ובלעדיו",
   summary: "אתם יודעים להעביר את Thonny בין עבודה על המחשב לעבודה על הכרטיס, ומה עושים כשהכרטיס לא מזוהה.",
   steps: [
-    { id: "where", title: "איפה רץ הקוד?", blocks: [
-      { type: "text", html: "ל-Thonny יש שני מצבים:" },
+    { id: "where", title: "איפה רץ הקוד?", footnotes: [
+        { term: "מפרש (Interpreter)", html: "התוכנה שקוראת את הקוד ומבצעת אותו. ב-Thonny בוחרים מפרש, וכך בוחרים איפה הקוד ירוץ." }
+      ], blocks: [
+      { type: "text", html: "ל-Thonny יש שני מצבים, ובכל אחד מהם מפרש<sup class=\"fn\">1</sup> אחר:" },
       { type: "example", title: "שני מפרשים", html: "<b>Local Python 3</b>: הקוד רץ <b>על המחשב</b>. לא צריך כרטיס.<br><b>MicroPython (ESP32)</b>: הקוד נשלח <b>לכרטיס</b> ורץ עליו. הכרטיס חייב להיות מחובר." },
       { type: "image", src: "images/corner.svg", width: 520, alt: "איור: הפינה הימנית התחתונה של Thonny, ורשימת המפרשים שנפתחת",
         caption: "המצב הנוכחי כתוב בפינה הימנית התחתונה של חלון Thonny. לחיצה עליו פותחת רשימה שבה אפשר להחליף." },
@@ -16,9 +18,11 @@ LESSONS["thonny-modes"] = {
         explanation: "בלי כרטיס מריצים את הקוד על המחשב, עם Local Python 3." }
     ]},
 
-    { id: "error", title: "port not found", blocks: [
+    { id: "error", title: "port not found", footnotes: [
+        { term: "יציאה (Port)", html: "הדרך שבה תוכנה במחשב מדברת עם התקן שמחובר אליו. ל-Windows שמות כמו COM4 או COM5. <span dir=\"ltr\">port not found</span> פירושו: היציאה לא נמצאה." }
+      ], blocks: [
       { type: "image", src: "images/port-error.png", width: 640, alt: "Thonny עם השגיאה Unable to connect to COM5: port not found",
-        caption: "בחלון Shell, באדום: <span dir=\"ltr\">Unable to connect to COM5: port not found</span>." },
+        caption: "בחלון Shell, באדום: <span dir=\"ltr\">Unable to connect to COM5: port not found</span><sup class=\"fn\">1</sup>." },
       { type: "question", id: "error-q1", kind: "choice", question: "מה גרם להודעה הזו?",
         choices: ["יש טעות בקוד", "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר", "המחשב לא מחובר לאינטרנט"], answer: "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר",
         hint: "port הוא היציאה שאליה מחובר הכרטיס.", explanation: "Thonny מנסה להתחבר לכרטיס ביציאה COM5 ולא מוצאת אותו. מחברים את הכרטיס, או עוברים לעבודה בלי כרטיס." }
@@ -53,12 +57,14 @@ turtle.done()` },
         explanation: "בחרנו Local Python 3, ולכן התוכנית רצה על המחשב. החבילה <code>turtle</code> קיימת רק בפייתון של המחשב." }
     ]},
 
-    { id: "machine", title: "קוד שרץ רק על הכרטיס", blocks: [
+    { id: "machine", title: "קוד שרץ רק על הכרטיס", footnotes: [
+        { term: "מודול (Module)", html: "קוד מוכן שמביאים לתוכנית בעזרת <code>import</code>. <span dir=\"ltr\">No module named 'machine'</span> פירושו: אין מודול בשם <code>machine</code>." }
+      ], blocks: [
       { type: "text", html: "עכשיו, כשהמפרש הוא עדיין Local Python 3, נסו להריץ:" },
       { type: "code", code: `
 from machine import Pin` },
       { type: "image", src: "images/machine-error.svg", width: 560, alt: "איור של חלון Shell עם השגיאה No module named machine",
-        caption: "ב-Shell תופיע שגיאה באדום." },
+        caption: "ב-Shell תופיע שגיאה באדום<sup class=\"fn\">1</sup>." },
       { type: "question", id: "machine-q1", kind: "choice", question: "למה המחשב לא מכיר את <code>machine</code>?",
         choices: ["כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython", "כי יש טעות כתיב", "כי צריך חיבור לאינטרנט"], answer: "כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython",
         explanation: "קוד שמשתמש ברגליים, במסך או בזמזם של הכרטיס רץ רק כשהמפרש הוא MicroPython (ESP32)." }

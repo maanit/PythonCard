@@ -18,6 +18,10 @@ const rect = (x, y, w, hh, o = {}) => `<rect x="${x}" y="${y}" width="${w}" heig
 const hi = (x, y, w, hh) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="none" stroke="${HI}" stroke-width="3"/>`;
 // תווית הסבר צבעונית (עברית)
 const tag = (x, y, s, color = HI) => { const w = s.length * 7.4 + 20; return `<g><rect x="${x - w}" y="${y - 16}" width="${w}" height="24" rx="12" fill="${color}"/>${h(x - 10, y + 1, s, { fill: "#fff", bold: true, size: 13 })}</g>`; };
+// שם באנגלית, באפור. right: x הוא הקצה הימני
+const en = (x, y, s, right, o = {}) => t(x, y, s, { size: 12, fill: "#64748b", anchor: right ? "end" : undefined, bold: o.bold });
+// שורה בתפריט: עברית מיושרת לימין ב-xr, אנגלית באפור משמאל ב-xl
+const bi = (xr, xl, y, he, eng, bold) => h(xr, y, he, { bold }) + en(xl, y, eng, false, { bold });
 const win = (x, y, w, hh, title, o = {}) => `<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="#fff" stroke="#94a3b8" filter="url(#sh)"/>
 <path d="M${x} ${y + 8}a8 8 0 0 1 8-8h${w - 16}a8 8 0 0 1 8 8v20h-${w}z" fill="#eef2f7"/>
 ${o.rtl ? h(x + w - 12, y + 19, title, { size: 12, fill: "#334155" }) : t(x + 12, y + 19, title, { size: 12, fill: "#334155" })}
@@ -89,43 +93,47 @@ const files = {
     tag(250, 250, "השבב שמתרגם בין USB לכרטיס") + `<path d="M146 238v-70" stroke="${HI}" stroke-width="3" marker-end="url(#a)"/>` +
     `<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${HI}"/></marker></defs>`),
 
-  "thonny-board/images/explorer-ext.svg": svg(560, 300, defs + win(10, 10, 540, 280, "סייר הקבצים", { rtl: true }) +
-    h(530, 54, "תצוגה", { size: 13, bold: true }) + rect(300, 62, 240, 112, { fill: "#fff", stroke: "#94a3b8" }) +
-    h(520, 86, "הצג  ◂", { size: 13 }) +
-    rect(100, 76, 200, 92, { fill: "#fff", stroke: "#94a3b8" }) +
-    h(288, 100, "חלונית ניווט") + h(288, 126, "סיומות שמות קבצים") + t(112, 126, "✓", { size: 14, bold: true, fill: "#15803d" }) + h(288, 152, "פריטים מוסתרים") +
-    hi(104, 110, 192, 24) +
-    // קבצים
-    t(40, 210, "📄 silabser.cat", { size: 13 }) + t(40, 234, "⚙ silabser.inf", { size: 13, bold: true }) + t(40, 258, "📄 SLAB_License.txt", { size: 13 }) +
-    hi(32, 218, 140, 24) + tag(370, 236, "הקובץ שמחפשים")),
+  // ----- מסכי Windows: כל שם בעברית (מימין) ובאנגלית (באפור, משמאל), כי בחלק מהמחשבים Windows באנגלית -----
+  "thonny-board/images/explorer-ext.svg": svg(620, 320, defs + win(10, 10, 600, 300, "סייר הקבצים · File Explorer", { rtl: true }) +
+    h(590, 54, "תצוגה", { size: 13, bold: true }) + en(540, 54, "View", true) +
+    rect(330, 62, 270, 42, { fill: "#fff", stroke: "#94a3b8" }) + h(588, 88, "הצג") + en(556, 88, "Show", true) + t(342, 88, "◂", { size: 13 }) +
+    rect(20, 76, 310, 94, { fill: "#fff", stroke: "#94a3b8" }) +
+    bi(300, 34, 100, "חלונית ניווט", "Navigation pane") +
+    bi(300, 34, 126, "סיומות שמות קבצים", "File name extensions") + t(314, 126, "✓", { size: 14, bold: true, fill: "#15803d", anchor: "middle" }) +
+    bi(300, 34, 152, "פריטים מוסתרים", "Hidden items") +
+    hi(24, 110, 302, 24) +
+    t(380, 216, "📄 silabser.cat", { size: 13 }) + t(380, 240, "⚙ silabser.inf", { size: 13, bold: true }) + t(380, 264, "📄 SLAB_License.txt", { size: 13 }) +
+    hi(372, 224, 140, 24) + tag(340, 242, "הקובץ שמחפשים")),
 
-  "thonny-board/images/inf-install.svg": svg(520, 260, defs + win(10, 10, 500, 240, "סייר הקבצים", { rtl: true }) +
+  "thonny-board/images/inf-install.svg": svg(560, 290, defs + win(10, 10, 540, 270, "סייר הקבצים · File Explorer", { rtl: true }) +
     t(40, 70, "⚙ silabser.inf", { size: 13, bold: true }) + `<rect x="32" y="54" width="130" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
-    rect(150, 80, 230, 150, { fill: "#fff", stroke: "#94a3b8" }) +
-    h(366, 108, "פתח") + h(366, 138, "התקן", { bold: true }) + h(366, 168, "העתק") + `<line x1="160" y1="182" x2="370" y2="182" stroke="#e2e8f0"/>` + h(366, 208, "הצג אפשרויות נוספות", { fill: "#475569" }) +
-    hi(156, 120, 218, 26) + tag(146, 196, "קליק ימני ← התקן")),
+    rect(130, 80, 340, 150, { fill: "#fff", stroke: "#94a3b8" }) +
+    bi(456, 146, 108, "פתח", "Open") + bi(456, 146, 138, "התקן", "Install", true) + bi(456, 146, 168, "העתק", "Copy") +
+    `<line x1="140" y1="182" x2="460" y2="182" stroke="#e2e8f0"/>` + bi(456, 146, 208, "הצג אפשרויות נוספות", "Show more options") +
+    hi(136, 120, 328, 26) + tag(470, 262, "קליק ימני ← התקן")),
 
-  "thonny-board/images/devmgr-other.svg": svg(540, 280, defs + win(10, 10, 520, 260, "מנהל ההתקנים", { rtl: true }) +
-    h(500, 60, "▸ מקלדות") + h(500, 86, "▸ עכברים והתקני הצבעה אחרים") + h(500, 112, "▸ סוללות") +
-    h(500, 138, "▾ התקנים אחרים", { bold: true }) +
-    t(120, 166, "CP2102 USB to UART Bridge Controller", { size: 13 }) +
-    `<path d="M454 152l10 18h-20z" fill="#facc15" stroke="#a16207"/>` + t(454, 168, "!", { size: 12, bold: true, anchor: "middle" }) +
-    hi(112, 148, 362, 26) + h(500, 200, "▸ מתאמי רשת") + h(500, 226, "▸ צגים") +
-    tag(330, 256, "סימן קריאה צהוב: חסר מנהל התקן")),
+  "thonny-board/images/devmgr-other.svg": svg(600, 300, defs + win(10, 10, 580, 280, "מנהל ההתקנים · Device Manager", { rtl: true }) +
+    bi(566, 30, 60, "▸ מקלדות", "Keyboards") + bi(566, 30, 86, "▸ עכברים והתקני הצבעה אחרים", "Mice and other pointing devices") +
+    bi(566, 30, 112, "▸ סוללות", "Batteries") + bi(566, 30, 138, "▾ התקנים אחרים", "Other devices", true) +
+    t(170, 166, "CP2102 USB to UART Bridge Controller", { size: 13 }) +
+    `<path d="M520 152l10 18h-20z" fill="#facc15" stroke="#a16207"/>` + t(520, 168, "!", { size: 12, bold: true, anchor: "middle" }) +
+    hi(162, 148, 378, 26) + bi(566, 30, 200, "▸ מתאמי רשת", "Network adapters") + bi(566, 30, 226, "▸ צגים", "Monitors") +
+    tag(440, 268, "סימן קריאה צהוב: חסר מנהל התקן")),
 
-  "thonny-board/images/devmgr-update.svg": svg(540, 280, defs + win(10, 10, 520, 260, "מנהל ההתקנים", { rtl: true }) +
-    h(500, 60, "▾ התקנים אחרים", { bold: true }) +
-    t(120, 88, "CP2102 USB to UART Bridge Controller", { size: 13 }) + `<rect x="112" y="72" width="362" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
-    rect(240, 100, 230, 140, { fill: "#fff", stroke: "#94a3b8" }) +
-    h(456, 128, "עדכן מנהל התקן", { bold: true }) + h(456, 158, "השבת התקן") + h(456, 188, "הסר התקן") + `<line x1="250" y1="202" x2="460" y2="202" stroke="#e2e8f0"/>` + h(456, 226, "מאפיינים") +
-    hi(246, 110, 218, 26) + tag(230, 128, "קליק ימני")),
+  "thonny-board/images/devmgr-update.svg": svg(600, 290, defs + win(10, 10, 580, 270, "מנהל ההתקנים · Device Manager", { rtl: true }) +
+    bi(566, 30, 60, "▾ התקנים אחרים", "Other devices", true) +
+    t(170, 88, "CP2102 USB to UART Bridge Controller", { size: 13 }) + `<rect x="162" y="72" width="378" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
+    rect(200, 100, 330, 150, { fill: "#fff", stroke: "#94a3b8" }) +
+    bi(516, 214, 128, "עדכן מנהל התקן", "Update driver", true) + bi(516, 214, 158, "השבת התקן", "Disable device") +
+    bi(516, 214, 188, "הסר התקן", "Uninstall device") + `<line x1="210" y1="202" x2="520" y2="202" stroke="#e2e8f0"/>` + bi(516, 214, 232, "מאפיינים", "Properties") +
+    hi(206, 110, 318, 26) + tag(190, 128, "קליק ימני")),
 
-  "thonny-board/images/devmgr-ports.svg": svg(540, 250, defs + win(10, 10, 520, 230, "מנהל ההתקנים", { rtl: true }) +
-    h(500, 60, "▸ עכברים והתקני הצבעה אחרים") + h(500, 86, "▸ צגים") +
-    h(500, 112, "▾ יציאות", { bold: true }) + t(432, 112, "(COM / LPT)", { size: 13, bold: true, anchor: "end" }) +
-    t(470, 140, "Silicon Labs CP210x USB to UART Bridge (COM4)", { size: 13, anchor: "end" }) +
-    hi(412, 122, 64, 26) + h(500, 174, "▸ מתאמי רשת") +
-    tag(470, 214, "מספר היציאה של הכרטיס")),
+  "thonny-board/images/devmgr-ports.svg": svg(600, 260, defs + win(10, 10, 580, 240, "מנהל ההתקנים · Device Manager", { rtl: true }) +
+    bi(566, 30, 60, "▸ עכברים והתקני הצבעה אחרים", "Mice and other pointing devices") + bi(566, 30, 86, "▸ צגים", "Monitors") +
+    bi(566, 30, 112, "▾ יציאות (COM ו-LPT)", "Ports (COM & LPT)", true) +
+    t(530, 140, "Silicon Labs CP210x USB to UART Bridge (COM4)", { size: 13, anchor: "end" }) +
+    hi(476, 122, 60, 26) + bi(566, 30, 174, "▸ מתאמי רשת", "Network adapters") +
+    tag(560, 222, "מספר היציאה של הכרטיס")),
 
   "thonny-board/images/shell-board.svg": svg(600, 190, defs + win(10, 10, 580, 170, "Shell") +
     t(24, 60, "MicroPython v1.29.0 on ESP32", { size: 13, mono: true, fill: "#475569" }) +

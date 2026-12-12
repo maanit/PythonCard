@@ -197,6 +197,13 @@ a.topic-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px color-
 }
 .step-nav .next { margin-inline-start: auto; }
 .gate-msg { color: var(--muted); font-size: .9rem; }
+
+/* הערות שוליים: הסבר קצר למושגים. בטקסט: <sup class="fn">1</sup>. בשלב: footnotes: [{ term, html }] */
+sup.fn { color: var(--topic); font-weight: 700; font-size: .7em; margin-inline-start: 1px; }
+.footnotes { margin-top: 18px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+.footnotes ol { margin: 0; padding-inline-start: 1.4em; }
+.footnotes li::marker { color: var(--topic); font-weight: 700; }
+.footnotes b { color: #334155; }
 .btn.glow { animation: glow 1.4s ease 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--topic) 25%, transparent); } }
 

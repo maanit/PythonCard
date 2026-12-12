@@ -6,8 +6,11 @@ LESSONS["thonny-install"] = {
   title: "התקנת Thonny",
   summary: "התקנתם את Thonny, הרצתם בו שורת פייתון ראשונה על המחשב, ופתחתם את חלונות הקבצים וה-Shell.",
   steps: [
-    { id: "what", title: "מה זה Thonny?", blocks: [
-      { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק." },
+    { id: "what", title: "מה זה Thonny?", footnotes: [
+        { term: "עורך (Editor)", html: "החלון שבו כותבים את הקוד, כמו מעבד תמלילים לתוכניות." },
+        { term: "Shell", html: "החלון שבו מופיעות התוצאות של התוכנית. אפשר גם להקליד בו פקודה ולהריץ אותה מיד." }
+      ], blocks: [
+      { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה ל-Windows ולמק. בחלון שלה יש <b>עורך</b><sup class=\"fn\">1</sup> ו-<b>Shell</b><sup class=\"fn\">2</sup>." },
       { type: "image", src: "images/thonny-window.svg", width: 640, alt: "איור של חלון Thonny: קבצים משמאל, עורך באמצע, Shell למטה",
         caption: "בהמשך נחבר אליה את כרטיס ה-ESP32: כותבים את הקוד במחשב, ו-Thonny שולחת אותו לכרטיס." },
       { type: "question", id: "what-q1", kind: "choice", question: "בשביל מה נשתמש ב-Thonny?",
@@ -15,16 +18,20 @@ LESSONS["thonny-install"] = {
         explanation: "Thonny היא סביבת עבודה לפייתון: כותבים בה קוד ומריצים אותו." }
     ]},
 
-    { id: "download", title: "הורדה", blocks: [
-      { type: "text", html: "פתחו את דף ההורדות של Thonny:<br><a href=\"https://github.com/thonny/thonny/releases/latest\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\">github.com/thonny/thonny/releases/latest</a>" },
+    { id: "download", title: "הורדה", footnotes: [
+        { term: "GitHub", html: "אתר שבו מתכנתים שומרים ומפרסמים קוד ותוכנות. המתכנתים של Thonny מפרסמים בו את הגרסאות שלה." }
+      ], blocks: [
+      { type: "text", html: "פתחו את דף ההורדות של Thonny באתר GitHub<sup class=\"fn\">1</sup>:<br><a href=\"https://github.com/thonny/thonny/releases/latest\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\">github.com/thonny/thonny/releases/latest</a>" },
       { type: "image", src: "images/github-release.png", width: 640, alt: "דף הגרסה של Thonny באתר GitHub",
         caption: "בראש הדף כתוב מספר הגרסה. <b>גללו למטה</b> עד הכותרת Assets." }
     ]},
 
-    { id: "file", title: "איזה קובץ להוריד?", blocks: [
+    { id: "file", title: "איזה קובץ להוריד?", footnotes: [
+        { term: "ARM", html: "סוג של מעבד, נפוץ בטלפונים ובחלק מהמחשבים הניידים החדשים. ברוב המחשבים בבית הספר המעבד אחר (x64). אם אתם לא בטוחים, בחרו <code>x64.exe</code>." }
+      ], blocks: [
       { type: "image", src: "images/assets.png", width: 640, alt: "רשימת הקבצים להורדה תחת Assets",
         caption: "הקבצים תחת Assets. מספר הגרסה אצלכם יכול להיות אחר." },
-      { type: "text", html: "למחשב Windows רגיל: הקובץ שמסתיים ב-<code>x64.exe</code>.<br>למחשב Windows עם מעבד ARM (נדיר): הקובץ שמסתיים ב-<code>arm64.exe</code>.<br>למק: קובץ שמסתיים ב-<code>.pkg</code>." },
+      { type: "text", html: "למחשב Windows רגיל: הקובץ שמסתיים ב-<code>x64.exe</code>.<br>למחשב Windows עם מעבד ARM<sup class=\"fn\">1</sup> (נדיר): הקובץ שמסתיים ב-<code>arm64.exe</code>.<br>למק: קובץ שמסתיים ב-<code>.pkg</code>." },
       { type: "question", id: "file-q1", kind: "choice", question: "איזה קובץ מורידים למחשב Windows רגיל?",
         choices: ["thonny-...-x64.exe", "thonny-...-x64.pkg", "Source code (zip)"], answer: "thonny-...-x64.exe",
         hint: "קבצים של Windows מסתיימים ב-exe.", explanation: "קובץ <code>.exe</code> הוא תוכנת התקנה של Windows. קובץ <code>.pkg</code> מיועד למק." }
@@ -34,7 +41,7 @@ LESSONS["thonny-install"] = {
       { type: "text", html: "פתחו את הקובץ שהורדתם. בכל חלון לחצו <b>Next</b>, ובסוף <b>Install</b>." },
       { type: "image", src: "images/setup.svg", width: 460, alt: "איור של חלון ההתקנה של Thonny, עם הכפתור Next מסומן" },
       { type: "tip", html: "אם כבר מותקנת אצלכם גרסה ישנה של Thonny (גרסה 4), הסירו אותה קודם, ורק אחר כך התקינו את החדשה." },
-      { type: "text", html: "בסוף ההתקנה יופיע סמליל של Thonny בתפריט התחל. פתחו את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
+      { type: "text", html: "בסוף ההתקנה יופיע סמליל של Thonny בתפריט <b>התחל (Start)</b>. פתחו את התוכנה. אם מופיע חלון של בחירת שפה, אשרו אותו." }
     ]},
 
     { id: "hello", title: "שורה ראשונה", blocks: [
