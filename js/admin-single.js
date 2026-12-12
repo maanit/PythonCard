@@ -1,6 +1,6 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ee40403db562
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:a6ad3ab1b522
 // ===== דף ניהול: קובץ לגוגל סייט =====
-// מוסיף לדף הניהול חלק שבו בוחרים "כל האתר" או יישום אחד, ומקבלים קובץ HTML אחד (js/single-file.js):
+// מוסיף לדף הניהול חלק שבו בוחרים יישום אחד (או כל האתר), ומקבלים קובץ HTML אחד (js/single-file.js):
 // להורדה, או ישר ללוח (העתקה) כדי להדביק בגוגל סייט בלי לפתוח את הקובץ.
 // הקבצים נקראים מהשרת המקומי (Live Server), כך שהקובץ נבנה ממה שנשמר בתיקייה PythonCard.
 
@@ -9,17 +9,28 @@
   const box = document.createElement("section");
   box.className = "admin-box";
   box.id = "google-sites";
+  // הרשימה מחולקת לפי דפי האתר (site.js), כדי שיהיה קל למצוא יישום
+  const option = t => `<option value="${esc(t.id)}"${t.ready === false ? " disabled" : ""}>${esc(t.title)}${t.ready === false ? " (בקרוב)" : ""}</option>`;
+  const byId = id => TOPICS.find(t => t.id === id);
+  const inPages = new Set(SITE.pages.flatMap(p => p.topics));
+  const others = TOPICS.filter(t => !inPages.has(t.id));
+  const groups = SITE.pages.filter(p => p.topics.length).map(p =>
+    `<optgroup label="${esc(p.title)}">${p.topics.map(byId).filter(Boolean).map(option).join("")}</optgroup>`).join("")
+    + (others.length ? `<optgroup label="לא באף דף">${others.map(option).join("")}</optgroup>` : "");
   box.innerHTML = `
     <div class="admin-head"><h2>קובץ לגוגל סייט</h2></div>
-    <p class="muted small-text">קובץ HTML אחד עם יישום אחד (בגוגל סייט — יישום בכל הטמעה). בגוגל סייט: <b>הוספה (Insert)</b> ← <b>הטמעה (Embed)</b> ←
-      <b>הטמעת קוד (Embed code)</b>, ומדביקים את כל הקוד. הקובץ נבנה מהקבצים השמורים בתיקייה, ואחרי כל שינוי באתר יוצרים אותו מחדש ומדביקים שוב.</p>
+    <p class="muted small-text">מעתיקים את הקוד, ובגוגל סייט: <b>הוספה (Insert)</b> ← <b>הטמעה (Embed)</b> ← <b>הטמעת קוד (Embed code)</b>, ומדביקים.
+      הקובץ נבנה מהקבצים השמורים בתיקייה. אחרי שינוי באתר יוצרים אותו מחדש ומדביקים שוב.</p>
     <div class="single-row">
-      <select id="single-what" aria-label="מה ייכנס לקובץ">
-        <option value="">כל האתר (גדול מדי לגוגל סייט)</option>
-        ${TOPICS.map(t => `<option value="${esc(t.id)}"${t.ready === false ? " disabled" : ""}>${esc(t.title)}${t.ready === false ? " (בקרוב)" : ""}</option>`).join("")}
-      </select>
-      <button type="button" class="btn" id="single-copy">📋 העתקת הקוד</button>
-      <button type="button" class="btn ghost" id="single-download">⬇ הורדת הקובץ</button>
+      <b class="single-label">יישום אחד:</b>
+      <select id="single-what" aria-label="בחירת יישום"><option value="">בחרו יישום…</option>${groups}</select>
+      <button type="button" class="btn" data-a="copy" data-w="topic">📋 העתקת הקוד</button>
+      <button type="button" class="btn ghost" data-a="download" data-w="topic">⬇ הורדת הקובץ</button>
+    </div>
+    <div class="single-row">
+      <b class="single-label">כל האתר:</b>
+      <button type="button" class="btn" data-a="copy" data-w="all">📋 העתקת הקוד</button>
+      <button type="button" class="btn ghost" data-a="download" data-w="all">⬇ הורדת הקובץ</button>
     </div>
     <p id="single-status" class="muted small-text" aria-live="polite"></p>`;
   // בראש הדף, לפני החלקים של עריכת האתר (שם קל למצוא אותו)
@@ -33,12 +44,13 @@
   const buttons = box.querySelectorAll("button");
   const size = n => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
 
-  async function make(action) {
+  async function make(action, all) {
+    if (!all && !what.value) { status.textContent = "בחרו יישום מהרשימה."; what.focus(); return; }
     if (location.protocol === "file:") { status.textContent = "צריך לפתוח את דף הניהול דרך Live Server (לא ישירות מהקובץ)."; return; }
     buttons.forEach(b => b.disabled = true);
     status.textContent = "בונה את הקובץ…";
     try {
-      const built = SingleFile.build(SingleFile.browserIo(Site.root), what.value || null);
+      const built = SingleFile.build(SingleFile.browserIo(Site.root), all ? null : what.value);
       // העתקה: מתחילים מיד, עוד בזמן הלחיצה (יש דפדפנים שמרשים להעתיק רק ברגע הלחיצה), והקוד נכנס ללוח כשהבנייה מסתיימת
       const copied = action === "copy" && (window.ClipboardItem
         ? navigator.clipboard.write([new ClipboardItem({ "text/plain": built.then(r => new Blob([r.html], { type: "text/plain" })) })])
@@ -67,6 +79,6 @@
   const pre = new URLSearchParams(location.search).get("single");
   if (pre && TOPICS.some(t => t.id === pre && t.ready !== false)) what.value = pre;
   if (location.hash === "#google-sites") box.scrollIntoView();
-  box.querySelector("#single-copy").addEventListener("click", () => make("copy"));
-  box.querySelector("#single-download").addEventListener("click", () => make("download"));
+  buttons.forEach(b => b.addEventListener("click", () => make(b.dataset.a, b.dataset.w === "all")));
+  what.addEventListener("change", () => { status.textContent = ""; });
 })();

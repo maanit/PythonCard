@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:bb0b091930ca */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:157ab184e8c7 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -631,6 +631,7 @@ body.notes-on { padding-bottom: 90px; }
 .notes-bar .nb-link { color: #fff; background: rgba(255,255,255,.14); border-radius: 10px; padding: 6px 12px; text-decoration: none; }
 .admin-add { margin-top: 8px; } .admin-add select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 2px dashed var(--border); background: #fff; color: var(--indigo); }
 .single-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.single-label { min-width: 90px; }
 .single-row select { font: inherit; flex: 1; min-width: 200px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--border); background: #fff; }
 
 /* ===== זוג סדור: סוגריים ופסיק מוכנים ===== */
