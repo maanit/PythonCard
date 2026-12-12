@@ -1,0 +1,310 @@
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:33fdcecc38bd
+// ===== קובץ אחד להטמעה בגוגל סייט =====
+// בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
+// משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
+// SingleFile.build(io, only) → { html, name, pages, scripts }
+//   io.text(path) / io.base64(path) — קוראים קובץ של האתר (נתיב מהתיקייה הראשית), או null אם אין כזה.
+//   בדפדפן הקבצים נקראים מהשרת המקומי (Live Server), ובטרמינל מהדיסק.
+//
+// איך הקובץ עובד:
+// - כל קבצי האתר (HTML, JS, CSS, גופנים ותמונות) נכנסים לקובץ אחד, בתוך אובייקטים (FILES, STYLES, PAGES).
+// - כל דף מוצג בתוך iframe (srcdoc), כך שלכל דף יש סביבה נקייה, כמו באתר הרגיל.
+// - בכל דף יש <base> עם כתובת מדומה (FAKE). קישור לכתובת כזו לא יוצא לרשת: הוא מחליף את הדף שב-iframe.
+// - iframe בתוך דף (למשל app.html ביישום עצמאי) מקבל גם הוא דף מתוך הקובץ.
+// - טעינת קבצי JS תוך כדי ריצה (החיפוש, השיעורים) מקבלת את הקוד מ-FILES.
+// - location.search, location.hash, location.reload וכו' מוחלפים בקוד בגרסה שמתאימה לדף שבתוך ה-iframe.
+// - אם הדפדפן לא מרשה לשמור (localStorage) בתוך ההטמעה, ההתקדמות נשמרת רק עד שסוגרים את הדף, ומוצגת הודעה.
+// אין צורך לדעת מראש אילו קבצים יש: הבונה עוקב אחרי מה שכל דף טוען (<script>, <link>, תמונות ו-load("...")).
+
+const SingleFile = (() => {
+  const PROJECT = {"folder":"PythonCard","name":"PythonCard","prefix":"pycard","footerCopy":"© PythonCard. מותר להשתמש באתר בכיתה. אין להעתיק את התוכן לאתר אחר בלי רשות."};
+  const SLUG = PROJECT.folder.toLowerCase();
+  const FAKE = `https://${SLUG}.local/`;
+  const MIME = { ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png",
+                 ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp" };
+  const ext = p => (p.match(/\.[^./]+$/) || [""])[0].toLowerCase();
+  const dir = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+  // נתיב יחסי לקובץ → נתיב מהתיקייה הראשית
+  function join(base, rel) {
+    const out = [];
+    for (const s of (dir(base) ? dir(base) + "/" : "").concat(rel).split("/")) {
+      if (s === "" || s === ".") continue;
+      if (s === "..") out.pop(); else out.push(s);
+    }
+    return out.join("/");
+  }
+
+  // ----- התאמת קוד JS לסביבה שבתוך ה-iframe -----
+  const fixJs = (code, file) => code
+    .replace(/document\.currentScript\.src/g, JSON.stringify(FAKE + file))
+    .replace(/location\.href = ([^;]+);/g, "__PC.go($1);")
+    .replace(/location\.href/g, "__PC.href")
+    .replace(/location\.search/g, "__PC.search")
+    .replace(/location\.hash/g, "__PC.hash")
+    .replace(/location\.pathname/g, "__PC.pathname")
+    .replace(/location\.reload\(\)/g, "__PC.reload()");
+
+  async function build(io, only) {
+    const cache = {};
+    const text = p => p in cache ? cache[p] : (cache[p] = io.text(p).catch(() => null));
+    const datas = {};
+    const dataUrl = p => p in datas ? datas[p] : (datas[p] = (MIME[ext(p)] ? io.base64(p).catch(() => null) : Promise.resolve(null))
+      .then(b => b == null ? null : `data:${MIME[ext(p)]};base64,${b}`));
+    const replaceAsync = async (s, re, fn) => {
+      const found = [];
+      s.replace(re, (...m) => { found.push(fn(...m)); return ""; });
+      const out = await Promise.all(found);
+      let i = 0;
+      return s.replace(re, () => out[i++]);
+    };
+
+    // ----- CSS: גופנים ותמונות הופכים ל-data URL -----
+    const fixCss = (css, file) => replaceAsync(css, /url\((['"]?)([^'")]+)\1\)/g, async (m, q, u) => {
+      if (/^(data:|https?:|#)/.test(u)) return m;
+      const d = await dataUrl(join(file, u.split(/[?#]/)[0]));
+      return d ? `url("${d}")` : m;
+    });
+    // ----- תמונות: "images/x.png" (או "../../images/x.png") בקוד הופך ל-data URL -----
+    // הנתיב יחסי לתיקייה של הקובץ; בקוד של המנוע (js/) — לתיקייה הראשית.
+    const IMG = /(^|[^\w./-])((?:\.\.?\/)*(?:[\w-]+\/)*images\/[\w.-]+\.(?:png|jpe?g|gif|svg|webp))(?=[^\w.-]|$)/g;
+    const inlineImages = (code, file) => replaceAsync(code, IMG, async (m, pre, rel) =>
+      pre + (await dataUrl(join(file, rel)) || (!rel.startsWith("..") && await dataUrl(join("", rel))) || rel));
+
+    // ----- אילו יישומים -----
+    const topicsJs = await text("topics/topics.js");
+    if (!topicsJs) throw new Error("לא נמצא הקובץ topics/topics.js");
+    const TOPICS = new Function(topicsJs + "\n;return TOPICS;")();
+    if (only && !TOPICS.some(t => t.id === only)) throw new Error(`אין יישום בשם ${only}`);
+    const topicIds = TOPICS.map(t => t.id).filter(id => !only || id === only);
+
+    // ----- קבצי JS -----
+    const files = {};
+    const LOADS = /\bload\(\s*["']([\w./-]+\.js)["']\s*\)/g;   // קבצים שנטענים תוך כדי ריצה, למשל load("js/search.js")
+    async function addJs(p) {
+      if (p in files) return files[p] !== null;
+      files[p] = null;
+      const code = await text(p);
+      if (code === null) { delete files[p]; return false; }
+      files[p] = await inlineImages(fixJs(code, p), p);
+      for (const [, f] of code.matchAll(LOADS)) await addJs(f);   // יחסי לתיקייה הראשית (Site.root + file)
+      return true;
+    }
+    for (const p of ["site.js", "approvals.js", "topics/topics.js", "js/data-source.js", "js/search.js"]) await addJs(p);
+    for (const id of topicIds) await addJs(`topics/${id}/lesson.js`);   // השיעורים נטענים גם לחיפוש
+    // קישורים לחומר באתר אחר (ext ב-topics.js) לא יעבדו מתוך הקובץ, ולכן לא מוצגים
+    files["site.js"] += "\nSITE.external = {};\n";
+    // יישום אחד: שאר היישומים מוסתרים (לא בדף הבית, לא בחיפוש ולא בקישור "להמשך")
+    if (only) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => id !== ${JSON.stringify(only)}));\n`;
+
+    // ----- הדפים -----
+    // כל האתר: דף הבית, היישומים והדפים שבתפריט ובתחתית (בלי דפים למורה).
+    // יישום אחד: היישום, ודף הבית (שבו מוצג רק היישום הזה).
+    const want = only ? ["index.html"] : ["index.html",
+      ...(PROJECT.nav || []).filter(n => !n.teacher).map(n => n.href),
+      ...(PROJECT.footerLinks || []).map(l => l[0])].map(h => h.split(/[?#]/)[0]);
+    topicIds.forEach(id => want.push(`topics/${id}/index.html`));
+    const start = only ? `topics/${only}/index.html` : "index.html";
+
+    const esc = s => s.replace(/<\/script/gi, "<\\/script");
+    const styles = {}, pages = {};
+    for (let i = 0; i < want.length; i++) {
+      const p = want[i];
+      if (want.indexOf(p) < i) continue;
+      let html = await text(p);
+      if (html === null || /^\s*$/.test(html)) continue;
+      // דברים שלא צריך בתוך הטמעה: סמליל, manifest ותגיות לשיתוף ברשתות
+      html = html.replace(/<link[^>]*rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\s*/g, "")
+                 .replace(/<meta (?:property="og:|name="twitter:)[^>]*>\s*/g, "");
+      html = await replaceAsync(html, /<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, async (m, href) => {
+        const f = join(p, href);
+        if (styles[f] === undefined) {
+          const css = await text(f);
+          if (css === null) return m;
+          styles[f] = await fixCss(css, f);
+        }
+        return `<script>__PC.css(${JSON.stringify(f)})</script>`;
+      });
+      html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => code.startsWith("__PC.css(") ? m : `<script>${esc(fixJs(code, p))}</script>`);
+      html = await replaceAsync(html, /<script src="([^"]+)"><\/script>/g, async (m, src) => {
+        const f = join(p, src);
+        return await addJs(f) ? `<script>__PC.inc(${JSON.stringify(f)})</script>` : m;
+      });
+      html = await inlineImages(html, p);
+      // יישום אחד (להטמעה): בלי הכותרת של האתר, פחות רווח למעלה, ובסוף השיעור רק "לתחילת השיעור"
+      if (only) html = html.replace(/<\/head>/, `<style>
+  .site-header { display: none; }
+  .lesson-bar { top: 0; }
+  .lesson-head { padding-top: 6px; }
+  .stepper { padding: 6px 0; }
+  .step-card { margin-top: 10px; }
+  .finish-actions > a { display: none; }
+  .finish-actions .again { background: linear-gradient(135deg, var(--topic), var(--pink)); color: #fff; border: 0; }
+</style>\n</head>`);
+      // בתחילת ה-head: כתובת הבסיס, וקוד ההכנה של הדף
+      html = html.replace(/<head>/, `<head>\n<base href="${FAKE}${p}">\n<script>parent.__PC_PREP(window);</script>`);
+      pages[p] = html;
+      // יישום עצמאי: הדף מציג את app.html בתוך iframe
+      if (/<iframe\b/.test(html) && !want.includes(join(p, "app.html"))) want.push(join(p, "app.html"));
+    }
+    if (!pages[start]) throw new Error(`לא נמצא הדף ${start}`);
+
+    // יישום אחד (להטמעה): אפשר לעבור בין העמודים גם בלי להשלים את המשימות (בתוך העמוד החשיפה ההדרגתית נשארת)
+    if (only && files["js/lesson.js"]) {
+      for (const [from, to] of [["const unlocked = i => preview ||", "const unlocked = i => true ||"],
+                                [`<button type="button" class="btn next" disabled>`, `<button type="button" class="btn next">`]]) {
+        if (!files["js/lesson.js"].includes(from)) throw new Error(`js/lesson.js השתנה: לא נמצא ${from}`);
+        files["js/lesson.js"] = files["js/lesson.js"].replace(from, to);
+      }
+    }
+
+    // ----- המעטפת: הקובץ שמדביקים בגוגל סייט -----
+    const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
+    const name = PROJECT.name.replace(/[&<>"]/g, "");
+    const html = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${name}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f6fb; }
+  #pc-frame { display: block; width: 100%; height: 100vh; border: 0; }
+  #pc-warn { display: none; font: 14px/1.5 system-ui, sans-serif; background: #fff7e6; color: #7c4a03; padding: 6px 12px; text-align: center; }
+  #pc-warn button { font: inherit; margin-inline-start: 8px; border: 0; background: none; text-decoration: underline; cursor: pointer; color: inherit; }
+</style>
+</head>
+<body>
+<div id="pc-warn">בדפדפן הזה ההתקדמות נשמרת רק עד שסוגרים את הדף.<button type="button" onclick="this.parentNode.style.display='none';window.__PC_FIT()">הבנתי</button></div>
+<iframe id="pc-frame" title="${name}" allow="clipboard-write"></iframe>
+<script>
+(function () {
+  var FAKE = ${json(FAKE)}, FILES = ${json(files)}, STYLES = ${json(styles)}, PAGES = ${json(pages)};
+  var frame = document.getElementById("pc-frame"), warn = document.getElementById("pc-warn");
+  var cur = { path: ${json(start)}, search: "", hash: "" };
+
+  // שמירה בדפדפן: אם אסור, שומרים בזיכרון עד שסוגרים את הדף
+  var store = null, memOnly = false;
+  try { localStorage.setItem("${PROJECT.prefix}-test", "1"); localStorage.removeItem("${PROJECT.prefix}-test"); store = localStorage; } catch (e) {}
+  if (!store) {
+    memOnly = true;
+    var mem = {};
+    store = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); },
+              removeItem: function (k) { delete mem[k]; }, clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; } };
+    Object.defineProperty(store, "length", { get: function () { return Object.keys(mem).length; } });
+    warn.style.display = "block";
+  }
+  window.__PC_FIT = function () { frame.style.height = (window.innerHeight - (warn.style.display === "none" ? 0 : warn.offsetHeight)) + "px"; };
+  window.addEventListener("resize", window.__PC_FIT);
+  window.__PC_FIT();
+
+  // כתובת → { path, search, hash } של דף בתוך הקובץ (או null: כתובת חיצונית)
+  function parse(url, base) {
+    var u = new URL(url, base);
+    if (u.href.indexOf(FAKE) !== 0) return null;
+    var p = u.pathname.slice(1) || "index.html";
+    if (p.slice(-1) === "/") p += "index.html";
+    return { path: p, search: u.search, hash: u.hash };
+  }
+  function show(loc) {
+    if (!PAGES[loc.path]) return false;
+    cur = loc;
+    frame.srcdoc = PAGES[loc.path];
+    return true;
+  }
+  // מעבר דף בחלון הראשי. כתובת חיצונית נפתחת בלשונית חדשה
+  function go(url, base) {
+    var loc = parse(url, base || FAKE + cur.path);
+    if (!loc) { window.open(new URL(url, base || FAKE + cur.path).href, "_blank", "noopener"); return; }
+    show(loc);
+  }
+
+  // רץ בתחילת כל דף שבתוך הקובץ. loc: איזה דף זה. reload: טעינה מחדש של הדף
+  function prep(w, loc, reload) {
+    var base = FAKE + loc.path;
+    w.__PC = {
+      search: loc.search, hash: loc.hash, pathname: "/" + loc.path, href: base + loc.search + loc.hash,
+      go: function (u) { go(u, base); }, reload: reload,
+      // מוסיף לדף, בזמן הטעינה, קובץ JS או CSS מתוך הקובץ הזה
+      inc: function (p) { w.document.write("<script>" + FILES[p].replace(/<\\/script/gi, "<\\\\/script") + "\\n//# sourceURL=" + p + "<\\/script>"); },
+      css: function (p) { w.document.write("<style>" + STYLES[p] + "<\\/style>"); }
+    };
+    if (memOnly) Object.defineProperty(w, "localStorage", { value: store, configurable: true });
+    // קבצי JS שנטענים תוך כדי ריצה: הקוד מגיע מ-FILES
+    var orig = w.Node.prototype.appendChild;
+    w.Node.prototype.appendChild = function (n) {
+      if (n && n.tagName === "SCRIPT" && n.src && n.src.indexOf(FAKE) === 0) {
+        var p = n.src.slice(FAKE.length).split(/[?#]/)[0], code = FILES[p];
+        if (code === undefined) { setTimeout(function () { n.onerror && n.onerror(new w.Event("error")); }); return n; }
+        var s = w.document.createElement("script");
+        s.textContent = code + "\\n//# sourceURL=" + p;
+        var r = orig.call(this, s);
+        setTimeout(function () { n.onload && n.onload(new w.Event("load")); });
+        return r;
+      }
+      return orig.call(this, n);
+    };
+    // iframe בתוך הדף (למשל app.html): מקבל דף מתוך הקובץ
+    var src = Object.getOwnPropertyDescriptor(w.HTMLIFrameElement.prototype, "src");
+    Object.defineProperty(w.HTMLIFrameElement.prototype, "src", {
+      configurable: true, get: function () { return src.get.call(this); },
+      set: function (v) {
+        var l = parse(v, base);
+        if (!l || !PAGES[l.path]) return src.set.call(this, v);
+        this.__pcLoc = l;
+        this.srcdoc = PAGES[l.path];
+      }
+    });
+    w.__PC_PREP = function (cw) {
+      var f = [].filter.call(w.document.getElementsByTagName("iframe"), function (x) { return x.contentWindow === cw; })[0];
+      if (f && f.__pcLoc) prep(cw, f.__pcLoc, function () { f.srcdoc = PAGES[f.__pcLoc.path]; });
+    };
+
+    // קישורים: נשארים בתוך הקובץ. קישור חיצוני נפתח בלשונית חדשה
+    w.document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var h = a.href;
+      if (/^(blob:|data:|javascript:|mailto:)/.test(h) || a.hasAttribute("download")) return;
+      e.preventDefault();
+      var l = parse(h, base);
+      if (!l) { window.open(h, "_blank", "noopener"); return; }
+      if (l.path === loc.path && l.search === loc.search && l.hash) {
+        var t = w.document.getElementById(decodeURIComponent(l.hash.slice(1)));
+        if (t) t.scrollIntoView();
+        return;
+      }
+      go(h, base);
+    });
+    if (loc.hash) w.addEventListener("load", function () {
+      var t = w.document.getElementById(decodeURIComponent(loc.hash.slice(1)));
+      if (t) t.scrollIntoView();
+    });
+  }
+  window.__PC_PREP = function (w) { prep(w, cur, function () { show(cur); }); };
+
+  // פרמטרים בכתובת של הקובץ (למשל ?notes=1 למצב הערות) עוברים לדף הראשון
+  show({ path: ${json(start)}, search: location.search, hash: "" });
+})();
+</script>
+</body>
+</html>
+`;
+    return { html, name: `${SLUG}${only ? "-" + only : ""}.html`, pages: Object.keys(pages).length, scripts: Object.keys(files).length };
+  }
+
+  // ----- בדפדפן: קריאת הקבצים מהשרת המקומי -----
+  const browserIo = root => ({
+    text: p => fetch(root + p, { cache: "no-store" }).then(r => r.ok ? r.text() : null),
+    base64: p => fetch(root + p, { cache: "no-store" }).then(r => r.ok ? r.blob() : null).then(b => b && new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(String(fr.result).split(",")[1] || "");
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(b);
+    }))
+  });
+
+  return { build, browserIo, FAKE };
+})();
+
+if (typeof module !== "undefined") module.exports = SingleFile;
