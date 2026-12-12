@@ -29,9 +29,9 @@ const TOPICS = [
   { id: "thonny-modes", title: "עבודה עם הכרטיס ובלעדיו", color: "#14b8a6", steps: 8, ready: true,
     description: "מעבירים את Thonny בין עבודה על המחשב (Local Python 3) לעבודה על הכרטיס, ומה עושים כשהכרטיס לא מזוהה.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18h24l-6-6M38 30H14l6 6"/></svg>`,
-    prev: ["thonny-board"], next: "blink", keywords: ["Local Python 3", "MicroPython", "מפרש", "interpreter", "port not found", "STOP", "turtle", "machine"] },
-  { id: "blink", title: "נורה מהבהבת", color: "#0ea5e9", steps: 3, ready: true,
-    description: "התוכנית הראשונה על ה-ESP32: מדליקים ומכבים נורה.",
+    prev: ["thonny-board"], next: "led-button", keywords: ["Local Python 3", "MicroPython", "מפרש", "interpreter", "port not found", "STOP", "turtle", "machine"] },
+  { id: "led-button", title: "נורה ולחצן", color: "#0ea5e9", steps: 17, ready: true,
+    description: "מדליקים נורות ומהבהבים, מחברים ללוח נורה כחולה ואדומה עם נגדים, וקוראים את הלחצן.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34h12M20 40h8M24 6a11 11 0 0 0-7 19.5c1.3 1.1 2 2.6 2 4.5h10c0-1.9.7-3.4 2-4.5A11 11 0 0 0 24 6z"/></svg>`,
-    prev: [], keywords: ["LED", "Pin", "machine", "time", "sleep"] }
+    prev: ["build", "thonny-modes"], keywords: ["LED", "נורה", "לחצן", "Pin", "machine", "time", "sleep", "while", "if", "else", "PULL_UP", "נגד", "value"] }
 ];

@@ -84,3 +84,4 @@
   .wire-table { font-size: .82rem; }
   .wire-table th, .wire-table td { padding: 6px 5px; }
 }
+.led-halo { pointer-events: none; filter: blur(3px); }

@@ -1,0 +1,47 @@
+/* ===== עיצוב ההדמיות בשיעור "נורה ולחצן" ===== */
+.sim { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 820px) { .sim { grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.3fr); } }
+
+.sim-stage { background: #fff; border-radius: 14px; padding: 10px; }
+.sim-tiles { display: flex; justify-content: center; gap: 12px; }
+.sim-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .88rem; line-height: 1.3; text-align: center; min-width: 0; }
+.sim-pic { width: 84px; height: 84px; display: block; }
+.sim-tile[data-t="board"] .sim-pic { width: 104px; }
+@media (max-width: 480px) { .sim-pic { width: 72px; height: 72px; } .sim-tile[data-t="board"] .sim-pic { width: 92px; } }
+.sim-stage .missions { margin-top: 10px; }
+.sim-pic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sim-btn { padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; }
+.sim-btn:focus-visible { outline: 3px solid var(--topic); }
+.sim-note { text-align: center; font-size: .85rem; color: var(--muted, #64748b); margin-top: 6px; }
+.led-halo { filter: blur(4px); pointer-events: none; }
+
+.sim-side { min-width: 0; }
+.sim-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sim-code, .sim-out { direction: ltr; text-align: left; background: #1e293b; color: #e2e8f0; border-radius: 12px; padding: .7rem .9rem;
+  font: .9rem/1.5 Consolas, "Courier New", monospace; margin: 0; overflow-x: auto; white-space: pre; }
+.sim-code .ln { display: block; border-radius: 4px; padding: 0 4px; margin: 0 -4px; }
+.sim-code .ln.on { background: #0369a1; color: #fff; }
+.sim-out { max-height: 7.8em; overflow-y: auto; margin-top: 4px; }
+.sim-shell-title { font-weight: 700; font-size: .85rem; margin: 6px 2px 2px; direction: ltr; text-align: left; }
+.sim-cmds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; direction: ltr; }
+.sim-cmd code { font-size: .95rem; }
+.sim-slider { display: block; margin-top: 8px; font-size: .92rem; }
+.sim-slider input { width: 100%; accent-color: var(--topic); }
+
+.pullup-wrap { background: #fff; border-radius: 14px; padding: 6px; max-width: 420px; margin: 0 auto; }
+.pullup-wrap svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pu-btn { cursor: pointer; }
+.pu-chip { font: 600 14px "Rubik", sans-serif; fill: #475569; text-anchor: middle; }
+.pu-v { font: 700 16px "Rubik", sans-serif; fill: #0f172a; text-anchor: middle; }
+.pu-pin { font: 700 18px "Rubik", sans-serif; fill: #0f172a; }
+.pu-small { font: 600 14px "Rubik", sans-serif; fill: #475569; text-anchor: middle; }
+.pu-read { font: 700 22px "Rubik", sans-serif; fill: #0f172a; text-anchor: middle; }
+.pu-val { font: 600 14px Consolas, monospace; fill: #334155; text-anchor: middle; }
+.flow { stroke-dasharray: 10 8; animation: pu-flow .6s linear infinite; }
+@keyframes pu-flow { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+.lp { cursor: pointer; }
+.lp:hover, .lp.sel { filter: drop-shadow(0 0 3px var(--topic)) drop-shadow(0 0 6px var(--topic)); }
+
+/* במסך רחב: הלוח (בהגדלה) ליד השאלה */
+@media (min-width: 721px) { .block-row:has(.bb-wrap) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }

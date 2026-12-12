@@ -4,8 +4,10 @@
 //   Widgets["bb"]            — הלוח. config: parts, focus, explore, tasks, wires (שינויים לחוטים), caption
 //   Widgets["esp-pins"]      — ה-ESP32 לבד, לחיצה על רגל מציגה את התפקיד שלה. config: tasks
 //   Widgets["kit"]           — החלקים שבערכה, זה ליד זה בקנה מידה אמיתי. לחיצה על חלק מסבירה עליו
-//   Widgets["esp-parts"]     — החלקים של כרטיס ה-ESP32 (משמש גם בשיעור "נורה מהבהבת")
+//   Widgets["esp-parts"]     — החלקים של כרטיס ה-ESP32
 //   Widgets["button-inside"] — מה יש בתוך הלחצן. config: tasks (משימות קבועות: ללחוץ ולסובב)
+// בשיעור "נורה ולחצן" מוסיפים ללוח: נורות (led-blue, led-red), נגדים (res-blue, res-red) וחוט אדמה לפס (gray).
+//   ב-bb: lit: ["board", "blue", "red"] — נורות דולקות בשרטוט
 // שמות חורים: אות שורה + מספר עמודה (h7). "T19" = הרגל ה-19 בשורה של ה-ESP32 שנשארת באוויר.
 
 (function () {
@@ -22,6 +24,9 @@
   const SCR = { x0: SCR_CX - 5.37, x1: SCR_CX + 5.37, y0: ROW_Y.f - 0.7, y1: ROW_Y.f - 0.7 + 10.9 };
   const BUZ = { cx: COL_X(23.5), cy: ROW_Y.j, r: 2.36 };
   const BTN = { cx: COL_X(2), cy: (ROW_Y.a + ROW_Y.d) / 2, s: 2.4 };
+  // הנורות בשיעור "נורה ולחצן": נגד מעל התעלה (מ-f אל e), והנורה מ-a אל פס המינוס התחתון
+  const LEDS = { blue: { col: 5, color: "#2563eb", glow: "#60a5fa", pin: "G2", name: "הנורה הכחולה" },
+                 red:  { col: 11, color: "#dc2626", glow: "#f87171", pin: "G18", name: "הנורה האדומה" } };
 
   // רגלי ה-ESP32, משמאל לימין (חיבור ה-USB משמאל)
   const BOTTOM = ["CLK", "SD0", "SD1", "G15", "G2", "G0", "G4", "G16", "G17", "G5", "G18", "G19", "GND", "G21", "RX", "TX", "G22", "G23", "GND"];
@@ -70,9 +75,11 @@
     red:    { color: "#dc2626", name: "החוט האדום",       from: "h18", to: "g22", c: [22, 7.0],   role: "צלילים: G23 אל רגל הפלוס של הזמזם" },
     black:  { color: "#1f2937", name: "החוט השחור",       from: "h13", to: "e3",  c: [11, 11.6],  role: "אדמה ללחצן: GND אל הצד השני של הלחצן" },
     white:  { color: "#f8fafc", name: "החוט הלבן",        from: "h19", to: "g25", c: [24, 7.9],   role: "אדמה למסך ולזמזם: GND אל עמודה 25" },
-    mf:     { color: "#8b5a2b", name: "החוט הזכר-נקבה",   from: "T19", to: "g26", c: [33.5, -3],  role: "חשמל למסך: 3V3 אל VCC" }
+    mf:     { color: "#8b5a2b", name: "החוט הזכר-נקבה",   from: "T19", to: "g26", c: [33.5, -3],  role: "חשמל למסך: 3V3 אל VCC" },
+    gray:   { color: "#9ca3af", name: "החוט הנוסף",       from: "g13", to: "R:BN:14", c: [16, 12.5], role: "אדמה לפס המינוס התחתון: GND אל הפס" }
   };
-  const PART_NAMES = { esp: "כרטיס ה-ESP32", screen: "המסך", buzzer: "הזמזם", button: "הלחצן" };
+  const PART_NAMES = { esp: "כרטיס ה-ESP32", screen: "המסך", buzzer: "הזמזם", button: "הלחצן",
+    "led-blue": "הנורה הכחולה", "led-red": "הנורה האדומה", "res-blue": "הנגד של הנורה הכחולה", "res-red": "הנגד של הנורה האדומה" };
   const LEGS = {
     esp:    [],
     // d: מה הרגל עושה
@@ -82,10 +89,19 @@
     button: [{ h: "a1", t: "רגל של הלחצן" }, { h: "d1", t: "רגל של הלחצן" }, { h: "a3", t: "רגל של הלחצן" }, { h: "d3", t: "רגל של הלחצן" }]
   };
   const TAGS = { esp: ["j1", "j19"], screen: ["f25", "f28"], buzzer: ["j22", "j25"], button: ["a1", "d3"] };
+  Object.entries(LEDS).forEach(([k, l]) => {
+    LEGS["led-" + k] = [{ h: "a" + l.col, t: `הרגל הארוכה (+) של ${l.name}`, d: "דרכה נכנס החשמל לנורה" },
+                        { h: `R:BN:${l.col}`, t: `הרגל הקצרה (−) של ${l.name}`, d: "דרכה החשמל יוצא אל פס המינוס, ומשם לאדמה" }];
+    LEGS["res-" + k] = [{ h: "f" + l.col, t: "רגל של הנגד", d: `מחוברת לרגל ${l.pin} של ה-ESP32` },
+                        { h: "e" + l.col, t: "רגל של הנגד", d: `מחוברת לרגל הארוכה של ${l.name}` }];
+    TAGS["led-" + k] = [];                         // תווית הייתה מסתירה את הנורה
+    TAGS["res-" + k] = ["f" + l.col];
+  });
 
   // ----- עזרים -----
   function holeXY(id) {
     if (id[0] === "T") return [COL_X(+id.slice(1)), AIR_Y];
+    if (id[0] === "R") { const [, rail, c] = id.split(":"); return [COL_X(+c) + 0.5, RAIL_Y[rail]]; }
     return [COL_X(+id.slice(1)), ROW_Y[id[0]]];
   }
   function groupOf(id) {
@@ -128,7 +144,7 @@
 
   // ----- ציור: ה-ESP32 -----
   // mode: "board" (רגליים זהובות), "cat" (רגליים צבועות לפי תפקיד)
-  function drawEsp(mode, cls = "") {
+  function drawEsp(mode, cls = "", lit = false) {
     const midY = (AIR_Y + ROW_Y.j) / 2;
     let s = `<g class="part ${cls}" data-part="esp">`;
     s += `<rect x="${u(ESP.x0 - 0.9)}" y="${u(midY - 1.0)}" width="${u(2.6)}" height="${u(2.0)}" rx="2" fill="#cbd5e1" stroke="#64748b"/>`;   // USB
@@ -140,7 +156,8 @@
     // שבבים קטנים ונורה
     s += `<rect x="${u(5.2)}" y="${u(midY - 1.0)}" width="${u(2.2)}" height="${u(2.0)}" fill="#111827" stroke="#4b5563"/>`;
     s += `<rect x="${u(8.2)}" y="${u(midY - 2.6)}" width="${u(1.4)}" height="${u(0.8)}" fill="#111827" stroke="#4b5563"/>`;
-    s += `<circle cx="${u(8.8)}" cy="${u(midY + 2.4)}" r="${u(0.25)}" fill="#38bdf8"/>`;
+    if (lit) s += `<circle class="led-halo" cx="${u(8.8)}" cy="${u(midY + 2.4)}" r="${u(1.1)}" fill="#38bdf8" opacity=".45"/>`;
+    s += `<circle cx="${u(8.8)}" cy="${u(midY + 2.4)}" r="${u(0.25)}" fill="${lit ? "#e0f2fe" : "#38bdf8"}"/>`;
     // המודול עם הכיסוי המתכתי והאנטנה
     const mx0 = ESP.x1 - 10.4, mx1 = ESP.x1 - 0.2, my0 = midY - 3.5, my1 = midY + 3.5;
     s += `<rect x="${u(mx0)}" y="${u(my0)}" width="${u(mx1 - mx0)}" height="${u(my1 - my0)}" fill="#0f172a" stroke="#334155"/>`;
@@ -204,6 +221,32 @@
     return s + `</g>`;
   }
 
+  // ----- ציור: נגד (680 אוהם: כחול, אפור, חום, זהב) מעל התעלה -----
+  function drawResistor(k, cls = "") {
+    const x = COL_X(LEDS[k].col), y0 = ROW_Y.f, y1 = ROW_Y.e, ym = (y0 + y1) / 2;
+    let s = `<g class="part ${cls}" data-part="res-${k}">`;
+    s += `<line x1="${u(x)}" x2="${u(x)}" y1="${u(y0)}" y2="${u(y1)}" stroke="#94a3b8" stroke-width="${u(0.14)}"/>`;
+    s += `<rect x="${u(x - 0.42)}" y="${u(ym - 1.0)}" width="${u(0.84)}" height="${u(2.0)}" rx="${u(0.3)}" fill="#e7d3a8" stroke="#a8916a" stroke-width="1"/>`;
+    ["#2563eb", "#6b7280", "#7c4a1e"].forEach((c, i) => { s += `<rect x="${u(x - 0.42)}" y="${u(ym - 0.75 + i * 0.4)}" width="${u(0.84)}" height="${u(0.2)}" fill="${c}"/>`; });
+    s += `<rect x="${u(x - 0.42)}" y="${u(ym + 0.5)}" width="${u(0.84)}" height="${u(0.2)}" fill="#ca8a04"/>`;
+    [y0, y1].forEach(y => { s += `<rect x="${u(x - 0.2)}" y="${u(y - 0.2)}" width="${u(0.4)}" height="${u(0.4)}" rx="1.5" fill="#64748b"/>`; });
+    return s + `</g>`;
+  }
+
+  // ----- ציור: נורה (LED) מלמעלה: רגל ארוכה בשורה a, רגל קצרה בפס המינוס -----
+  function drawLed(k, cls = "", lit = false) {
+    const l = LEDS[k], [ax, ay] = holeXY("a" + l.col), [cx, cy] = holeXY(`R:BN:${l.col}`);
+    const mx = (ax + cx) / 2, my = (ay + cy) / 2;
+    let s = `<g class="part ${cls}" data-part="led-${k}">`;
+    [[ax, ay], [cx, cy]].forEach(([x, y]) => { s += `<rect x="${u(x - 0.2)}" y="${u(y - 0.2)}" width="${u(0.4)}" height="${u(0.4)}" rx="1.5" fill="#64748b"/>`; });
+    if (lit) s += `<circle class="led-halo" cx="${u(mx)}" cy="${u(my)}" r="${u(2.2)}" fill="${l.glow}" opacity=".5"/>`;
+    // גוף הנורה: עיגול עם צד ישר ליד הרגל הקצרה
+    const r = 0.95;
+    s += `<path d="M${u(mx - r)} ${u(my)} A${u(r)} ${u(r)} 0 1 1 ${u(mx + r)} ${u(my)} L${u(mx + r)} ${u(my + 0.55)} L${u(mx - r)} ${u(my + 0.55)} Z" fill="${lit ? l.glow : l.color}" stroke="${l.color}" stroke-width="1.5" opacity="${lit ? 1 : 0.85}"/>`;
+    s += `<circle cx="${u(mx - 0.3)}" cy="${u(my - 0.35)}" r="${u(0.22)}" fill="#fff" opacity=".7"/>`;
+    return s + `</g>`;
+  }
+
   // ----- ציור: חוט -----
   function drawWire(id, w, cls = "") {
     const [ax, ay] = holeXY(w.from), [bx, by] = holeXY(w.to);
@@ -223,9 +266,9 @@
   function tag(id) {
     const [x, y] = holeXY(id);
     // התווית לא מכסה כתובים: בשורה f היא מעל (מתחת יש שמות רגלי המסך), ובשורה j מתחת (מעל יש את ה-+ של הזמזם)
-    const below = id[0] === "T" ? false : "abcdej".includes(id[0]);
+    const below = id[0] === "T" ? false : "abcdejR".includes(id[0]);
     const ty = below ? y + 1.05 : y - 1.05;
-    const label = id[0] === "T" ? TOP[+id.slice(1) - 1] : id;
+    const label = id[0] === "T" ? TOP[+id.slice(1) - 1] : id[0] === "R" ? (id.includes("N") ? "−" : "+") : id;
     const w = 0.42 * label.length + 0.5;
     return `<g class="tag"><rect x="${u(x - w / 2)}" y="${u(ty - 0.42)}" width="${u(w)}" height="${u(0.84)}" rx="4"/><text x="${u(x)}" y="${u(ty + 0.2)}">${label}</text></g>`;
   }
@@ -238,8 +281,8 @@
       const c = +g.slice(1);
       if (c <= 19) { things.push(`רגל ${ltr(BOTTOM[c - 1])} של ה-ESP32`); roles.push(`${ltr(BOTTOM[c - 1])}: ${PIN_INFO[BOTTOM[c - 1]].text}`); }
     }
-    parts.forEach(p => (LEGS[p] || []).forEach(l => { if (groupOf(l.h) === g) { things.push(`${l.t} (${ltr(l.h)})`); if (l.d) roles.push(`${l.t}: ${l.d}.`); } }));
-    Object.entries(wires).forEach(([wid, w]) => [w.from, w.to].forEach(h => { if (h[0] !== "T" && groupOf(h) === g) things.push(`${w.name} (${ltr(h)})`); }));
+    parts.forEach(p => (LEGS[p] || []).forEach(l => { if (groupOf(l.h) === g) { things.push(l.h[0] === "R" ? l.t : `${l.t} (${ltr(l.h)})`); if (l.d) roles.push(`${l.t}: ${l.d}.`); } }));
+    Object.entries(wires).forEach(([wid, w]) => [w.from, w.to].forEach(h => { if (h[0] !== "T" && groupOf(h) === g) things.push(h[0] === "R" ? w.name : `${w.name} (${ltr(h)})`); }));
     const name = id.startsWith("R") ? `חור בפס ${id.includes("N") ? "−" : "+"}` : `החור ${ltr(id)}`;
     if (!things.length) return `${name}. אין עדיין שום דבר מחובר ${id.startsWith("R") ? "לפס הזה" : "לעמודה הזו"}.`;
     return `${name} מחובר ל: ${[...new Set(things)].join(" · ")}` + roles.map(r => `<br>${r}`).join("");
@@ -261,8 +304,13 @@
     svg += drawBreadboard(true);
     if (parts.includes("button")) svg += drawButton(cls("button"));
     if (parts.includes("screen")) svg += drawScreen(cls("screen"), cfg.screenText);
-    if (parts.includes("esp")) svg += drawEsp("board", cls("esp"));
+    if (parts.includes("esp")) svg += drawEsp("board", cls("esp"), (cfg.lit || []).includes("board"));
     if (parts.includes("buzzer")) svg += drawBuzzer(cls("buzzer"));
+    const lit = cfg.lit || [];
+    Object.keys(LEDS).forEach(k => {
+      if (parts.includes("res-" + k)) svg += drawResistor(k, cls("res-" + k));
+      if (parts.includes("led-" + k)) svg += drawLed(k, cls("led-" + k), lit.includes(k));
+    });
     Object.entries(wires).forEach(([id, w]) => { svg += drawWire(id, w, cls(id)); });
     // strips: פסי מתכת שמסומנים מההתחלה (למשל "T18" — עמודה 18 בחצי העליון, "TP" — פס ה-+ העליון). נעלמים בלחיצה הראשונה
     if (cfg.strips) svg += `<g class="bb-strips">${cfg.strips.map(g => {
@@ -302,7 +350,8 @@
         const w = wires[wireEl.dataset.wire];
         hit.wire = wireEl.dataset.wire;
         const fromName = w.from[0] === "T" ? `מהרגל ${ltr(TOP[+w.from.slice(1) - 1])} (בשורה שבאוויר)` : `מ-${ltr(w.from)}`;
-        info.innerHTML = `<span class="sw" style="background:${w.color}"></span> <b>${w.name}</b>: ${fromName} אל ${ltr(w.to)}. ${w.role}.`;
+        const toName = w.to[0] === "R" ? `פס ה-${w.to.includes("N") ? "−" : "+"} ${w.to.startsWith("R:B") ? "התחתון" : "העליון"}` : ltr(w.to);
+        info.innerHTML = `<span class="sw" style="background:${w.color}"></span> <b>${w.name}</b>: ${fromName} אל ${toName}. ${w.role}.`;
         light(null);
       } else if (pinEl) {
         const label = pinEl.dataset.label, row = pinEl.dataset.pin[0], col = +pinEl.dataset.pin.slice(1);
@@ -325,8 +374,9 @@
       } else if (partEl) {
         hit.part = partEl.dataset.part;
         light(null);
-        const legs = (LEGS[hit.part] || []).map(l => ltr(l.h)).join(", ");
-        info.innerHTML = `<b>${PART_NAMES[hit.part]}</b>${legs ? ": הרגליים בחורים " + legs : hit.part === "esp" ? ": הרגליים בשורה " + ltr("j") + ", בחורים 1 עד 19" : ""}.`;
+        const legs = (LEGS[hit.part] || []).map(l => l.h[0] === "R" ? "פס המינוס התחתון" : ltr(l.h)).join(", ");
+        const extra = hit.part.startsWith("led-") ? " הרגל הארוכה (+) בשורה " + ltr("a") + ", והקצרה (−) בפס המינוס." : hit.part.startsWith("res-") ? " לנגד אין כיוון: אפשר להכניס אותו הפוך." : "";
+        info.innerHTML = `<b>${PART_NAMES[hit.part]}</b>${legs ? ": הרגליים ב" + legs : hit.part === "esp" ? ": הרגליים בשורה " + ltr("j") + ", בחורים 1 עד 19" : ""}.${extra}`;
       } else return;
       if (update) update(t => check(t, hit));
     });
