@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:80e0683967ad */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3d188b594041 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -342,6 +342,10 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--topic); }
 .finish h2 { font-size: 2rem; margin: 8px 0; }
 .finish p { color: var(--muted); max-width: 520px; margin: 0 auto 24px; }
 .finish-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+/* מצב ניהול: היישום לגוגל סייט, בסוף השיעור */
+.gs-export { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--border); display: grid; gap: 10px; justify-items: center; text-align: center; }
+.gs-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.gs-status { margin: 0; }
 .confetti i {
   position: absolute; top: -12px; width: 10px; height: 16px; border-radius: 3px;
   animation: fall 2.6s ease-in forwards;

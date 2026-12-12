@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:0d37475971e2
+// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:37fda7c55e53
 // ===== מנוע השיעור =====
 // כל שלב הוא עמוד נפרד וקצר. עוברים בין עמודים בכפתורים "הקודם" / "הבא",
 // וכל עמוד נפתח מלמעלה.
@@ -237,6 +237,38 @@
   const nextTopic = topic && topic.next && (typeof Site === "undefined" || Site.isVisible(topic.next))
     ? TOPICS.find(t => t.id === topic.next && t.ready) : null;
 
+  // מצב ניהול: קובץ HTML אחד של היישום הזה, להטמעה בגוגל סייט (js/single-file.js, כמו בדף הניהול)
+  function googleSites(action) {
+    const status = stage.querySelector(".gs-status"), btns = stage.querySelectorAll("[data-gs]");
+    if (location.protocol === "file:") { status.textContent = "צריך לפתוח את האתר דרך Live Server (לא ישירות מהקובץ)."; return; }
+    btns.forEach(b => b.disabled = true);
+    status.textContent = "בונה את הקובץ…";
+    const lib = window.SingleFile ? Promise.resolve() : new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.src = Site.root + "js/single-file.js"; s.onload = ok; s.onerror = () => bad(new Error("לא נמצא js/single-file.js"));
+      document.head.appendChild(s);
+    });
+    const built = lib.then(() => SingleFile.build(SingleFile.browserIo(Site.root), topicId));
+    // העתקה: מתחילים עוד בזמן הלחיצה (יש דפדפנים שמרשים להעתיק רק אז), והקוד נכנס ללוח כשהבנייה מסתיימת
+    const copied = action === "copy" && (window.ClipboardItem
+      ? navigator.clipboard.write([new ClipboardItem({ "text/plain": built.then(r => new Blob([r.html], { type: "text/plain" })) })])
+      : built.then(r => navigator.clipboard.writeText(r.html)));
+    if (copied) copied.catch(() => {});
+    built.then(async r => {
+      const kb = Math.round(new Blob([r.html]).size / 1024);
+      if (action === "copy") { await copied; status.textContent = `✓ הקוד הועתק (${kb} KB). עכשיו מדביקים אותו בגוגל סייט (Ctrl+V).`; }
+      else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([r.html], { type: "text/html" })); a.download = r.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        status.textContent = `✓ הקובץ ${r.name} ירד (${kb} KB).`;
+      }
+    }).catch(e => {
+      status.textContent = action === "copy" && e && e.name === "NotAllowedError"
+        ? "הדפדפן לא הרשה להעתיק. נסו שוב, או השתמשו ב\"הורדת הקובץ\"." : "לא הצלחתי לבנות את הקובץ: " + (e && e.message || e);
+    }).finally(() => btns.forEach(b => b.disabled = false));
+  }
+
   function finish() {
     stage.innerHTML = `
       <article class="step-card finish">
@@ -250,6 +282,11 @@
           ${typeof Site !== "undefined" && Site.teacher ? `<a class="btn ghost" href="../../worksheets/index.html#${topicId}">דפי עבודה להדפסה</a>` : ""}
           <button type="button" class="btn ghost again">לתחילת השיעור</button>
         </div>
+        ${typeof Site !== "undefined" && Site.admin ? `<div class="gs-export">
+          <b>🌐 היישום הזה לגוגל סייט</b>
+          <div class="gs-btns"><button type="button" class="btn" data-gs="copy">📋 העתקת הקוד</button><button type="button" class="btn ghost" data-gs="download">⬇ הורדת הקובץ</button></div>
+          <p class="gs-status muted small-text" aria-live="polite">בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code), ומדביקים.</p>
+        </div>` : ""}
       </article>`;
     renderMath(stage);
     if (preview) {
@@ -258,6 +295,7 @@
       Notes.attach(stage.querySelector(".finish-actions"), { ref: "סיום / כפתורים", where: "עמוד הסיום: הכפתורים והקישורים", snippet: "", order: 1e6 + 2 });
     }
     stage.querySelector(".again").addEventListener("click", () => go(0));
+    stage.querySelectorAll("[data-gs]").forEach(b => b.addEventListener("click", () => googleSites(b.dataset.gs)));
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 

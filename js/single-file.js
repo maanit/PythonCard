@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:2d4586ae45f2
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:1af634d101f9
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -49,6 +49,8 @@ const SingleFile = (() => {
 
   // ----- חבילה: דף הפתיחה (מחליף את דף הבית) -----
   const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // ההודעה בתחתית של קובץ להטמעה (יישום אחד או חבילה)
+  const OWNERS = "כל יישום או קישור שייכים לבעליהם.";
   function bundlePage(b) {
     const notes = String(b.notes || "").trim().split(/\n\s*\n/).filter(Boolean)
       .map(p => `<p>${escHtml(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
@@ -65,13 +67,20 @@ const SingleFile = (() => {
     .bundle-notes { font-size: 1.1rem; max-width: 60em; margin: -4px 0 18px; }
     .bundle-notes p { margin: 0 0 8px; }
     .topic-card .kind { font-size: .9rem; color: var(--muted); }
+    .bundle-row-title { font-size: 1.25rem; margin: 18px 0 10px; }
+    .bundle-row-title:first-of-type { margin-top: 4px; }
+    .bundle-foot { text-align: center; margin: 28px 0 16px; }
   </style>
 </head>
 <body>
   <main class="container">
     <h1 class="page-title">${escHtml(b.title)}</h1>
     ${notes ? `<div class="bundle-notes">${notes}</div>` : ""}
+    <h2 class="bundle-row-title" id="row-topics" hidden>יישומים</h2>
     <section class="topics" id="topic-grid"></section>
+    <h2 class="bundle-row-title" id="row-sheets" hidden>תרגילים</h2>
+    <section class="topics" id="sheet-grid"></section>
+    <p class="bundle-foot muted small-text">${OWNERS}</p>
   </main>
   <script src="topics/topics.js"></script>
   <script src="site.js"></script>
@@ -80,8 +89,10 @@ const SingleFile = (() => {
   <script>
     (async () => {
       const ITEMS = ${JSON.stringify(items).replace(/</g, "\\u003c")};
-      const grid = document.getElementById("topic-grid");
-      for (const it of ITEMS) {
+      // שתי שורות: היישומים, ומתחתם דפי העבודה (כל שורה בסדר שנבחר)
+      for (const it of ITEMS.filter(x => !x.sheet).concat(ITEMS.filter(x => x.sheet))) {
+        const grid = document.getElementById(it.sheet ? "sheet-grid" : "topic-grid");
+        document.getElementById(it.sheet ? "row-sheets" : "row-topics").hidden = false;
         const card = document.createElement("a");
         card.className = "topic-card";
         if (it.sheet) {
@@ -244,6 +255,12 @@ const SingleFile = (() => {
     if (!pages[start]) throw new Error(`לא נמצא הדף ${start}`);
 
     // יישום אחד (להטמעה): אפשר לעבור בין העמודים גם בלי להשלים את המשימות (בתוך העמוד החשיפה ההדרגתית נשארת)
+    // בקובץ להטמעה: בתחתית כל דף רק ההודעה הקצרה
+    if (embed && files["js/site.js"]) {
+      const from = '`<div class="footer-copy">${PROJECT.footerCopy || ""}</div>`';
+      if (!files["js/site.js"].includes(from)) throw new Error("js/site.js השתנה: לא נמצאה ההודעה שבתחתית הדף");
+      files["js/site.js"] = files["js/site.js"].replace(from, `\`<div class="footer-copy">${OWNERS}</div>\``);
+    }
     if (embed && files["js/lesson.js"]) {
       for (const [from, to] of [["const unlocked = i => preview ||", "const unlocked = i => true ||"],
                                 [`<button type="button" class="btn next" disabled>`, `<button type="button" class="btn next">`]]) {
