@@ -1,0 +1,79 @@
+/* ===== עיצוב הלוח ביישום "איפה החור?" ===== */
+.bm { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+@media (min-width: 860px) { .bm { grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); } }
+
+.bm-wrap { background: #fff; border-radius: 14px; padding: 6px; }
+.bm-wrap svg { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.bm-more { font-size: .85rem; color: var(--muted, #64748b); text-align: left; margin: 4px 6px 0; }
+.bm-more[hidden] { display: none; }
+
+.bm-board { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+.bm-trench { fill: #e2e8f0; }
+.bm-sign { font: 700 11px "Rubik", sans-serif; text-anchor: middle; }
+
+.bm-lab { cursor: pointer; }
+.bm-lab .hit { fill: transparent; }
+.bm-lab text { font: 700 12px "Rubik", sans-serif; fill: #475569; text-anchor: middle; pointer-events: none; }
+.bm-lab:hover .hit { fill: #dbeafe; }
+.bm-lab.on .hit { fill: #2563eb; }
+.bm-lab.on text { fill: #fff; }
+
+.bm-numg { cursor: pointer; }
+.bm-numg .hit { fill: transparent; }
+.bm-numg:hover .hit { fill: #dcfce7; }
+.bm-numg text { font: 8px "Rubik", sans-serif; fill: #64748b; text-anchor: middle; pointer-events: none; }
+.bm-numg text.major { font-weight: 700; font-size: 10px; fill: #334155; }
+
+.bm-hole { cursor: pointer; }
+.bm-hole .hit { fill: transparent; }
+.bm-hole .h { fill: #64748b; }
+.bm-hole:hover .h { fill: #0f172a; }
+.bm-hole:hover .hit { fill: rgba(20, 184, 166, .18); }
+
+.bm-band { pointer-events: none; }
+.bm-band.row { fill: rgba(37, 99, 235, .2); stroke: #2563eb; stroke-width: 1.5; }
+.bm-band.col { fill: rgba(22, 163, 74, .2); stroke: #16a34a; stroke-width: 1.5; }
+.bm-band.rail.N { fill: rgba(37, 99, 235, .2); stroke: #2563eb; stroke-width: 1.5; }
+.bm-band.rail.P { fill: rgba(220, 38, 38, .15); stroke: #dc2626; stroke-width: 1.5; }
+
+.bm-marks { pointer-events: none; }
+.bm-pill rect { fill: #16a34a; }
+.bm-pill text { font: 700 10px "Rubik", sans-serif; fill: #fff; text-anchor: middle; }
+.bm-pill.step rect { fill: #bbf7d0; }
+.bm-pill.step text { fill: #166534; font-weight: 600; }
+.bm-ring { fill: none; stroke-width: 3; }
+.bm-ring.sel { stroke: #0f172a; }
+.bm-ring.found { stroke: #0d9488; fill: rgba(20, 184, 166, .35); }
+.bm-ring.wrong { stroke: #dc2626; }
+.bm-ring.blink { stroke: #0d9488; fill: #14b8a6; animation: bm-blink 1s ease-in-out infinite; }
+@keyframes bm-blink { 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .bm-ring.blink { animation: none; } }
+.bm-tag rect { fill: #f0fdfa; stroke: #0d9488; stroke-width: 1.2; }
+.bm-tag text { font: 700 10px "Rubik", sans-serif; fill: #115e59; text-anchor: middle; }
+
+.bm-side { display: flex; flex-direction: column; gap: 6px; }
+.bm-side .missions { padding: 8px 12px; font-size: .92rem; }
+.bm-side .mission { padding: 3px 0; }
+.bm-big { background: #fff; border-radius: 14px; padding: 4px 12px; text-align: center; }
+.bm-ask { font-size: .9rem; color: #475569; }
+.bm-name { font: 700 2.6rem/1.1 "Rubik", sans-serif; letter-spacing: .02em; }
+.bm-r { color: #2563eb; }
+.bm-c { color: #16a34a; }
+.bm-info { background: #fff; border-radius: 12px; padding: 6px 12px; min-height: 2.6em; font-size: .92rem; line-height: 1.5; }
+.hole { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+
+.bm-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.bm-choices:empty { display: none; }
+.bm-choice { font: 700 1.5rem "Rubik", sans-serif; min-width: 76px; min-height: 48px; padding: 4px 12px; border-radius: 12px;
+  background: #fff; border: 2px solid var(--border, #cbd5e1); cursor: pointer; }
+.bm-choice:hover { border-color: var(--topic); }
+.bm-choice.ok { background: #14b8a6; border-color: #0d9488; color: #fff; }
+.bm-choice.bad { border-color: #dc2626; color: #dc2626; opacity: .7; text-decoration: line-through; cursor: default; }
+
+@media (max-width: 600px) {
+  .bm-name { font-size: 2.4rem; }
+  .bm-lab text { font-size: 13px; }
+}
+
+/* העמוד האחרון: הלוח המורכב (bb מ-../build/board.js). צר יותר, כדי שייכנס יחד עם המשימות */
+@media (min-width: 721px) { .block-widget .bb-wrap { max-width: 640px; margin: 0 auto; } }
