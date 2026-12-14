@@ -14,7 +14,7 @@ const TOPICS = [
     description: "מעגל סגור, מתח, זרם, התנגדות והספק, עם הדמיות שמשחקים בהן. מה זה קצר ואיזה נזק הוא עושה, והחשמל בבית.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M27 5 L12 27 h11 l-3 16 l16 -23 h-11 z"/></svg>`,
     prev: [], next: "board-map", keywords: ["מתח", "זרם", "התנגדות", "הספק", "וולט", "אמפר", "אוהם", "וואט", "נגד", "קצר", "מפסק", "לוח חשמל", "מעגל", "חוק אוהם", "סוללה", "GND"] },
-  { id: "board-map", title: "איפה החור? השמות של החורים בלוח", color: "#0891b2", steps: 7, ready: true,
+  { id: "board-map", title: "איפה החור? השמות של החורים בלוח", color: "#0891b2", steps: 8, ready: true,
     description: "לכל חור בלוח החיבורים יש שם, כמו j13: אות לשורה ומספר לעמודה. מוצאים חורים, קוראים את השמות שלהם, ובודקים למה כל חור מחובר.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="36" height="32" rx="3"/><path d="M6 20h36M30 8v32"/><circle cx="30" cy="20" r="4" fill="#fff"/></svg>`,
     prev: [], next: "build", keywords: ["breadboard", "לוח חיבורים", "חור", "שורה", "עמודה", "אות", "מספר", "j13", "פס", "כתובת"] },

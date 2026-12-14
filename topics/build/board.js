@@ -1,7 +1,7 @@
 // ===== שרטוטים לשיעור "הרכבת הכרטיס" =====
 // לוח חיבורים (breadboard) עם ESP32, מסך, זמזם, לחצן וחוטים — הכול ב-SVG.
 // הרכיבים:
-//   Widgets["bb"]            — הלוח. config: parts, focus, explore, tasks, wires (שינויים לחוטים), caption
+//   Widgets["bb"]            — הלוח. config: parts, focus, explore, tasks, wires (שינויים לחוטים), caption, nums: "edges" (מספרים בשוליים)
 //   Widgets["esp-pins"]      — ה-ESP32 לבד, לחיצה על רגל מציגה את התפקיד שלה. config: tasks
 //   Widgets["kit"]           — החלקים שבערכה, זה ליד זה בקנה מידה אמיתי. לחיצה על חלק מסבירה עליו
 //   Widgets["esp-parts"]     — החלקים של כרטיס ה-ESP32
@@ -110,10 +110,13 @@
     return ("fghij".includes(id[0]) ? "T" : "B") + id.slice(1);
   }
   const ltr = s => `<b class="hole">${s}</b>`;
+  // השורות שבשוליים (R:TN:12): "שורת המינוס העליונה". במילים, כי "ה-+" מתהפך בטקסט עברי
+  const railName = id => `שורת ה${id.includes("N") ? "מינוס" : "פלוס"} ${id.startsWith("R:T") ? "העליונה" : "התחתונה"}`;
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
   // ----- ציור: הלוח -----
-  function drawBreadboard(holes) {
+  // edges: המספרים בשוליים, מעל שורה j ומתחת לשורה a (כמו על הלוח שבכיתה), ולא בתעלה שבאמצע. "bottom": רק מתחת לשורה a
+  function drawBreadboard(holes, edges = false) {
     let s = `<rect x="${u(BOARD.x0)}" y="${u(BOARD.y0)}" width="${u(BOARD.x1 - BOARD.x0)}" height="${u(BOARD.y1 - BOARD.y0)}" rx="${u(0.4)}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
     // התעלה באמצע
     s += `<rect x="${u(BOARD.x0 + 0.3)}" y="${u(ROW_Y.f + 0.75)}" width="${u(BOARD.x1 - BOARD.x0 - 0.6)}" height="${u(ROW_Y.e - ROW_Y.f - 1.5)}" fill="#e2e8f0"/>`;
@@ -131,7 +134,9 @@
       s += `<text x="${u(33.2)}" y="${u(ROW_Y[r] + 0.15)}" class="bb-label">${r}</text>`;
     }
     for (let c = 1; c <= 30; c++) {
-      if (c === 1 || c % 5 === 0 || holes) s += `<text x="${u(COL_X(c))}" y="${u((ROW_Y.f + ROW_Y.e) / 2 + 0.17)}" class="bb-num ${c === 1 || c % 5 === 0 ? "major" : ""}">${c}</text>`;
+      if (!(c === 1 || c % 5 === 0 || holes)) continue;
+      const ys = edges === "bottom" ? [ROW_Y.a + 0.66] : edges ? [ROW_Y.j - 0.5, ROW_Y.a + 0.66] : [(ROW_Y.f + ROW_Y.e) / 2 + 0.17];
+      ys.forEach(y => { s += `<text x="${u(COL_X(c))}" y="${u(y)}" class="bb-num ${c === 1 || c % 5 === 0 ? "major" : ""}">${c}</text>`; });
     }
     // החורים
     const hole = (id, x, y) => holes
@@ -283,8 +288,8 @@
     }
     parts.forEach(p => (LEGS[p] || []).forEach(l => { if (groupOf(l.h) === g) { things.push(l.h[0] === "R" ? l.t : `${l.t} (${ltr(l.h)})`); if (l.d) roles.push(`${l.t}: ${l.d}.`); } }));
     Object.entries(wires).forEach(([wid, w]) => [w.from, w.to].forEach(h => { if (h[0] !== "T" && groupOf(h) === g) things.push(h[0] === "R" ? w.name : `${w.name} (${ltr(h)})`); }));
-    const name = id.startsWith("R") ? `חור בפס ${id.includes("N") ? "−" : "+"}` : `החור ${ltr(id)}`;
-    if (!things.length) return `${name}. אין עדיין שום דבר מחובר ${id.startsWith("R") ? "לפס הזה" : "לעמודה הזו"}.`;
+    const name = id.startsWith("R") ? `חור ב${railName(id)}` : `החור ${ltr(id)}`;
+    if (!things.length) return `${name}. אין עדיין שום דבר מחובר ${id.startsWith("R") ? "לשורה הזו" : "לעמודה הזו"}.`;
     return `${name} מחובר ל: ${[...new Set(things)].join(" · ")}` + roles.map(r => `<br>${r}`).join("");
   }
 
@@ -301,7 +306,8 @@
     const above = parts.includes("esp") || wireIds.includes("mf");
     const vb = cfg.view || (above ? [-1.4, AIR_Y - 1.3, 36.3, BOARD.y1 - AIR_Y + 1.8] : [-1.4, -0.6, 36.3, BOARD.y1 + 1.1]);
     let svg = `<svg viewBox="${vb.map(u).join(" ")}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(cfg.caption || "לוח החיבורים")}">`;
-    svg += drawBreadboard(true);
+    // המספרים שמעל שורה j מוסתרים מתחת ל-ESP32, ולכן כשהוא על הלוח מציירים רק את אלה שלמטה
+    svg += drawBreadboard(true, cfg.nums === "edges" && (parts.includes("esp") ? "bottom" : true));
     if (parts.includes("button")) svg += drawButton(cls("button"));
     if (parts.includes("screen")) svg += drawScreen(cls("screen"), cfg.screenText);
     if (parts.includes("esp")) svg += drawEsp("board", cls("esp"), (cfg.lit || []).includes("board"));
@@ -369,7 +375,7 @@
         hit.hole = holeEl.dataset.h; hit.group = holeEl.dataset.g;
         light(hit.group);
         info.innerHTML = cfg.explore
-          ? `${hit.hole.startsWith("R") ? "חור בפס" : "החור " + ltr(hit.hole)}. החורים שנדלקו מחוברים אליו מתחת ללוח.`
+          ? `${hit.hole.startsWith("R") ? "חור ב" + railName(hit.hole) : "החור " + ltr(hit.hole)}. החורים שנדלקו מחוברים אליו מתחת ללוח.`
           : describe(hit.hole, parts, wires);
       } else if (partEl) {
         hit.part = partEl.dataset.part;

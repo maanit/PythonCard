@@ -5,7 +5,7 @@
 //         "cols"    — לחיצה על מספר או על חור מדליקה עמודה.  tasks: [{ text, col: 13 }]
 //         "find"    — מוצג שם, ולוחצים על החור.              targets: ["j1", "a5", ...]
 //         "name"    — חור מהבהב, ובוחרים את השם שלו.          targets: [...]
-//         "rails"   — הפסים שבשוליים.                         tasks: [{ text, rail: "P" | "N" }, { text, named: true }]
+//         "rails"   — שורות הפלוס והמינוס שבשוליים (rail).                         tasks: [{ text, rail: "P" | "N" }, { text, named: true }]
 //   explore tasks: [{ text, k: "any" | "sameRow" | "sameCol" }]
 //   nums: "major" — רק המספרים שמודפסים על הרבה לוחות (1, 5, 10...). ברירת מחדל: כל המספרים
 // בטלפון מוצגות רק עמודות 1 עד 15, ולכן ב-find וב-name כל החורים בעמודות האלה.
@@ -15,11 +15,12 @@
   const P = 20, u = v => +(v * P).toFixed(1);
   const COL_X = c => 2 + c;
   const ROWS = ["j", "i", "h", "g", "f", "e", "d", "c", "b", "a"];          // מלמעלה למטה
-  const ROW_Y = { j: 3.6, i: 4.6, h: 5.6, g: 6.6, f: 7.6, e: 10.6, d: 11.6, c: 12.6, b: 13.6, a: 14.6 };
-  const RAIL_Y = { TN: 1.0, TP: 2.0, BN: 16.2, BP: 17.2 };
+  const ROW_Y = { j: 4.0, i: 5.0, h: 6.0, g: 7.0, f: 8.0, e: 11.0, d: 12.0, c: 13.0, b: 14.0, a: 15.0 };
+  const RAIL_Y = { TN: 1.0, TP: 2.0, BN: 17.0, BP: 18.0 };
+  const NUM_Y = [3.15, 15.85];                     // המספרים: למעלה (מעל j) ולמטה (מתחת ל-a), כמו על הלוח שלנו
+  const BOARD_H = 19.1;
   const RAIL_ALL = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30];
-  const MID_Y = (ROW_Y.f + ROW_Y.e) / 2;
-  const NEG = "#2563eb", POS = "#dc2626";        // צבעי הפסים, כמו על לוח אמיתי
+  const NEG = "#2563eb", POS = "#dc2626";        // צבעי הקווים של שורות הפלוס והמינוס, כמו על לוח אמיתי
   const H = s => `<b class="hole">${s}</b>`;
   const R = s => `<b class="hole bm-r">${s}</b>`;  // אות של שורה (כחול)
   const C = s => `<b class="hole bm-c">${s}</b>`;  // מספר של עמודה (ירוק)
@@ -29,7 +30,7 @@
 
   const parse = id => id.startsWith("R:") ? { rail: id.split(":")[1], col: +id.split(":")[2] } : { row: id[0], col: +id.slice(1) };
   const railSign = r => r[1] === "P" ? "+" : "−";
-  const railName = r => `פס ה-${railSign(r)} ${r[0] === "T" ? "העליון" : "התחתון"}`;
+  const railName = r => `שורת ה${r[1] === "P" ? "פלוס" : "מינוס"} ${r[0] === "T" ? "העליונה" : "התחתונה"}`;
   const xy = id => { const p = parse(id); return p.rail ? [COL_X(p.col) + 0.5, RAIL_Y[p.rail]] : [COL_X(p.col), ROW_Y[p.row]]; };
   const nameHTML = id => `<span class="bm-r">${id[0]}</span><span class="bm-c">${id.slice(1)}</span>`;
   const signHTML = r => `<span style="color:${r[1] === "P" ? POS : NEG}">${railSign(r)}</span>`;
@@ -39,10 +40,10 @@
   // ----- ציור הלוח -----
   function drawBoard(n, nums) {
     const x1 = COL_X(n) + 2.4, railCols = RAIL_ALL.filter(c => c <= n);
-    let s = `<rect class="bm-board" x="${u(0.3)}" y="0" width="${u(x1 - 0.3)}" height="${u(18.3)}" rx="${u(0.4)}"/>`;
+    let s = `<rect class="bm-board" x="${u(0.3)}" y="0" width="${u(x1 - 0.3)}" height="${u(BOARD_H)}" rx="${u(0.4)}"/>`;
     s += `<rect class="bm-trench" x="${u(0.6)}" y="${u(ROW_Y.f + 0.75)}" width="${u(x1 - 0.9)}" height="${u(ROW_Y.e - ROW_Y.f - 1.5)}"/>`;
     const line = (y, col) => `<line x1="${u(1.4)}" x2="${u(x1 - 1)}" y1="${u(y)}" y2="${u(y)}" stroke="${col}" stroke-width="1.6"/>`;
-    s += line(0.45, NEG) + line(2.55, POS) + line(15.65, NEG) + line(17.75, POS);
+    s += line(0.45, NEG) + line(2.55, POS) + line(16.45, NEG) + line(18.55, POS);
     const sign = (x, y, t, col) => `<text x="${u(x)}" y="${u(y + 0.22)}" class="bm-sign" fill="${col}">${t}</text>`;
     [0.9, x1 - 0.6].forEach(x => { s += sign(x, RAIL_Y.TN, "−", NEG) + sign(x, RAIL_Y.TP, "+", POS) + sign(x, RAIL_Y.BN, "−", NEG) + sign(x, RAIL_Y.BP, "+", POS); });
     s += `<g class="bm-bands"></g>`;
@@ -50,10 +51,10 @@
     ROWS.forEach(r => [1.55, x1 - 1.15].forEach(x => {
       s += `<g class="bm-lab" data-r="${r}"><rect class="hit" x="${u(x - 0.6)}" y="${u(ROW_Y[r] - 0.5)}" width="${u(1.2)}" height="${P}" rx="4"/><text x="${u(x)}" y="${u(ROW_Y[r] + 0.25)}">${r}</text></g>`;
     }));
-    // המספרים באמצע
+    // המספרים, למעלה ולמטה
     for (let c = 1; c <= n; c++) {
       const shown = nums !== "major" || major(c);
-      s += `<g class="bm-numg" data-c="${c}"><rect class="hit" x="${u(COL_X(c) - 0.5)}" y="${u(MID_Y - 0.7)}" width="${P}" height="${u(1.4)}"/>${shown ? `<text x="${u(COL_X(c))}" y="${u(MID_Y + 0.22)}" class="${major(c) ? "major" : ""}">${c}</text>` : ""}</g>`;
+      NUM_Y.forEach(y => { s += `<g class="bm-numg" data-c="${c}"><rect class="hit" x="${u(COL_X(c) - 0.5)}" y="${u(y - 0.45)}" width="${P}" height="${u(0.9)}"/>${shown ? `<text x="${u(COL_X(c))}" y="${u(y + 0.22)}" class="${major(c) ? "major" : ""}">${c}</text>` : ""}</g>`; });
     }
     // החורים
     const hole = (id, x, y) => `<g class="bm-hole" data-h="${id}"><rect class="hit" x="${u(x - 0.5)}" y="${u(y - 0.5)}" width="${P}" height="${P}"/><rect class="h" x="${u(x - 0.22)}" y="${u(y - 0.22)}" width="${u(0.44)}" height="${u(0.44)}" rx="1.5"/></g>`;
@@ -68,7 +69,7 @@
     let n = 30, idx = 0, locked = false, prev = null, finished = false;
     // מה מסומן בלוח
     let st = {};
-    // plain: רק הפסים, בלי לסמן את האות ואת המספר (כדי שהתלמידים יקראו אותם בעצמם)
+    // plain: רק הסימון של השורה והעמודה, בלי לסמן את האות ואת המספר (כדי שהתלמידים יקראו אותם בעצמם)
     const clear = () => { st = { row: null, col: null, rail: null, hole: null, wrong: null, blink: null, count: false, plain: false, found: st.found || [] }; };
     clear();
 
@@ -88,7 +89,7 @@
 
     // ----- ציור הסימונים -----
     const ring = (id, cls) => { const [x, y] = xy(id); return `<circle class="bm-ring ${cls}" cx="${u(x)}" cy="${u(y)}" r="${u(0.42)}"/>`; };
-    const pill = (c, cls) => `<g class="bm-pill ${cls}"><rect x="${u(COL_X(c) - 0.5)}" y="${u(MID_Y - 0.55)}" width="${P}" height="${u(1.1)}" rx="5"/><text x="${u(COL_X(c))}" y="${u(MID_Y + 0.24)}">${c}</text></g>`;
+    const pill = (c, cls) => NUM_Y.map(y => `<g class="bm-pill ${cls}"><rect x="${u(COL_X(c) - 0.5)}" y="${u(y - 0.45)}" width="${P}" height="${u(0.9)}" rx="5"/><text x="${u(COL_X(c))}" y="${u(y + 0.24)}">${c}</text></g>`).join("");
     function tag(id) {
       const [x, y] = xy(id), ty = id[0] === "j" ? y - 1.0 : y - 0.95, w = 0.42 * id.length + 0.5;
       return `<g class="bm-tag"><rect x="${u(x - w / 2)}" y="${u(ty - 0.42)}" width="${u(w)}" height="${u(0.84)}" rx="4"/><text x="${u(x)}" y="${u(ty + 0.22)}">${id}</text></g>`;
@@ -98,7 +99,7 @@
       const x1 = COL_X(n) + 2.4;
       let b = "", m = "";
       if (st.row) b += `<rect class="bm-band row" x="${u(0.55)}" y="${u(ROW_Y[st.row] - 0.45)}" width="${u(x1 - 0.8)}" height="${u(0.9)}" rx="${u(0.45)}"/>`;
-      if (st.col) b += `<rect class="bm-band col" x="${u(COL_X(st.col) - 0.45)}" y="${u(ROW_Y.j - 0.45)}" width="${u(0.9)}" height="${u(ROW_Y.a - ROW_Y.j + 0.9)}" rx="${u(0.45)}"/>`;
+      if (st.col) b += `<rect class="bm-band col" x="${u(COL_X(st.col) - 0.45)}" y="${u(NUM_Y[0] - 0.45)}" width="${u(0.9)}" height="${u(NUM_Y[1] - NUM_Y[0] + 0.9)}" rx="${u(0.45)}"/>`;
       if (st.rail) {
         const cols = RAIL_ALL.filter(c => c <= n);
         b += `<rect class="bm-band rail ${st.rail[1]}" x="${u(COL_X(cols[0]) + 0.05)}" y="${u(RAIL_Y[st.rail] - 0.45)}" width="${u(COL_X(cols[cols.length - 1]) - COL_X(cols[0]) + 0.9)}" height="${u(0.9)}" rx="${u(0.45)}"/>`;
@@ -121,7 +122,7 @@
       if (nn !== n && st.col > nn) { clear(); }
       n = nn;
       const x1 = COL_X(n) + 2.4;
-      wrap.innerHTML = `<svg viewBox="${u(0)} ${u(-0.3)} ${u(x1 + 0.3)} ${u(18.9)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="לוח חיבורים">${drawBoard(n, nums)}</svg>`;
+      wrap.innerHTML = `<svg viewBox="${u(0)} ${u(-0.3)} ${u(x1 + 0.3)} ${u(BOARD_H + 0.6)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="לוח חיבורים">${drawBoard(n, nums)}</svg>`;
       container.querySelector(".bm-more").hidden = n === 30;
       paint();
     }
@@ -136,43 +137,43 @@
           clear();
           if (p.rail) {
             st.rail = p.rail; st.hole = id; setBig(signHTML(p.rail));
-            say(`חור ב${railName(p.rail)}. לחורים שבפסים אין אות ומספר. נכיר אותם בהמשך.`);
+            say(`חור ב${railName(p.rail)}, בשוליים של הלוח. לחורים האלה אין אות ומספר. נכיר אותם בהמשך.`);
             return;
           }
           Object.assign(st, { row: p.row, col: p.col, hole: id });
           setBig(nameHTML(id), "השם של החור");
-          say(`שורה ${R(p.row)}: הפס הכחול, עד האות שבצד.<br>עמודה ${C(p.col)}: הפס הירוק, עד המספר שבאמצע.`);
+          say(`שורה ${R(p.row)}: הסימון הכחול, עד האות שבצד.<br>עמודה ${C(p.col)}: הסימון הירוק, עד המספר שלמעלה ולמטה.`);
           const before = prev; prev = id;
           if (update) update(t => t.k === "any"
             || (t.k === "sameRow" && before && before !== id && before[0] === id[0])
             || (t.k === "sameCol" && before && before !== id && before.slice(1) === id.slice(1)));
         },
-        row(r) { clear(); st.row = r; setBig(`<span class="bm-r">${r}</span>`, "שורה"); say(`שורה ${R(r)}: כל החורים על הפס הכחול. לחצו על חור כדי לראות את השם שלו.`); },
-        col(c) { clear(); st.col = c; setBig(`<span class="bm-c">${c}</span>`, "עמודה"); say(`עמודה ${C(c)}: כל החורים על הפס הירוק. לחצו על חור כדי לראות את השם שלו.`); }
+        row(r) { clear(); st.row = r; setBig(`<span class="bm-r">${r}</span>`, "שורה"); say(`שורה ${R(r)}: כל החורים בסימון הכחול. לחצו על חור כדי לראות את השם שלו.`); },
+        col(c) { clear(); st.col = c; setBig(`<span class="bm-c">${c}</span>`, "עמודה"); say(`עמודה ${C(c)}: כל החורים בסימון הירוק. לחצו על חור כדי לראות את השם שלו.`); }
       },
       rows: {
         start() { setBig("?", "שורה"); say(cfg.hint || "לחצו על אות בצד הלוח, או על חור."); },
         hole(id) {
           const p = parse(id);
-          if (p.rail) { clear(); st.hole = id; setBig("?", "שורה"); say("זה חור בפס שבשוליים, ואין לו אות. לחצו על אחת האותיות שבצדי הלוח, או על חור בין הפסים."); return; }
+          if (p.rail) { clear(); st.hole = id; setBig("?", "שורה"); say("זה חור בשורת הפלוס או המינוס שבשוליים, ואין לו אות. לחצו על אחת האותיות שבצדי הלוח, או על חור אחר."); return; }
           clear(); st.row = p.row; st.hole = id;
           setBig(`<span class="bm-r">${p.row}</span>`, "שורה");
-          say(`החור הזה בשורה ${R(p.row)}. כל החורים על הפס הכחול נמצאים באותה שורה, ובשם של כל אחד מהם יש את האות ${R(p.row)}.`);
+          say(`החור הזה בשורה ${R(p.row)}. כל החורים בסימון הכחול נמצאים באותה שורה, ובשם של כל אחד מהם יש את האות ${R(p.row)}.`);
           if (update) update(t => t.row === p.row);
         },
         row(r) {
           clear(); st.row = r;
           setBig(`<span class="bm-r">${r}</span>`, "שורה");
-          say(`שורה ${R(r)}: כל החורים על הפס הכחול, משמאל לימין.`);
+          say(`שורה ${R(r)}: כל החורים בסימון הכחול, משמאל לימין.`);
           if (update) update(t => t.row === r);
         },
         col() { say("זה מספר של עמודה. כאן מחפשים שורות: לחצו על אות בצד הלוח."); }
       },
       cols: {
-        start() { setBig("?", "עמודה"); say(cfg.hint || "לחצו על מספר באמצע הלוח, או על חור."); },
+        start() { setBig("?", "עמודה"); say(cfg.hint || "לחצו על מספר בשולי הלוח, או על חור."); },
         hole(id) {
           const p = parse(id);
-          if (p.rail) { clear(); st.hole = id; setBig("?", "עמודה"); say("זה חור בפס שבשוליים, ואין לו מספר. לחצו על חור בין הפסים."); return; }
+          if (p.rail) { clear(); st.hole = id; setBig("?", "עמודה"); say("זה חור בשורת הפלוס או המינוס שבשוליים, ואין לו מספר. לחצו על חור אחר."); return; }
           this.col(p.col, id);
         },
         col(c, id) {
@@ -181,8 +182,8 @@
           st.count = !printed;
           setBig(`<span class="bm-c">${c}</span>`, "עמודה");
           say(printed
-            ? `עמודה ${C(c)}. המספר שלה מודפס באמצע הלוח. כל החורים על הפס הירוק נמצאים בעמודה הזו, למעלה ולמטה.`
-            : `עמודה ${C(c)}. המספר שלה לא מודפס, ולכן סופרים מ-${base(c)}: ${counting(c)}. כל החורים על הפס הירוק נמצאים בעמודה הזו.`);
+            ? `עמודה ${C(c)}. המספר שלה מודפס למעלה ולמטה. כל החורים בסימון הירוק נמצאים בעמודה הזו.`
+            : `עמודה ${C(c)}. המספר שלה לא מודפס, ולכן סופרים מ-${base(c)}: ${counting(c)}. כל החורים בסימון הירוק נמצאים בעמודה הזו.`);
           if (update) update(t => t.col === c);
         },
         row() { say("זו אות של שורה. כאן מחפשים עמודות: לחצו על חור או על מספר."); }
@@ -192,7 +193,7 @@
         hole(id) {
           if (locked || finished) return;
           const target = targets[idx], p = parse(id), t = parse(target);
-          if (p.rail) { say(`זה חור בפס, ואין לו שם. חפשו את שורה ${R(t.row)}.`); return; }
+          if (p.rail) { say(`לחור הזה אין שם: הוא ב${railName(p.rail)}. חפשו את שורה ${R(t.row)}.`); return; }
           if (id === target) {
             clear(); st.found.push(id); st.row = t.row; st.col = t.col;
             say(`✓ נכון. ${H(id)}: שורה ${R(t.row)} ועמודה ${C(t.col)}.`);
@@ -213,17 +214,17 @@
           if (locked || finished || id !== targets[idx]) return;
           const p = parse(id);
           st.row = p.row; st.col = p.col; st.plain = true;
-          say("עקבו אחרי הפס הכחול עד האות שבצד, ואחרי הפס הירוק עד המספרים שבאמצע.");
+          say("עקבו אחרי הסימון הכחול עד האות שבצד, ואחרי הסימון הירוק עד המספר שלמעלה או למטה.");
         }
       },
       rails: {
-        start() { setBig("?"); say(cfg.hint || "לחצו על חור בפס, או על חור בין הפסים."); },
+        start() { setBig("?"); say(cfg.hint || "לחצו על חור בשורת הפלוס או המינוס, או על חור אחר."); },
         hole(id) {
           const p = parse(id);
           clear(); st.hole = id;
           if (p.rail) {
             st.rail = p.rail; setBig(signHTML(p.rail), railName(p.rail));
-            say(`לחורים ב${railName(p.rail)} אין אות ומספר. כל החורים על הפס שנדלק מחוברים זה לזה מתחת ללוח, ולכן מספיק לדעת באיזה פס.`);
+            say(`לחורים ב${railName(p.rail)} אין אות ומספר. כל החורים שנדלקו מחוברים זה לזה מתחת ללוח, ולכן מספיק לדעת באיזו שורה מדובר.`);
           } else {
             st.row = p.row; st.col = p.col; setBig(nameHTML(id), "השם של החור");
             say(`לחור הזה יש שם: ${H(id)}, שורה ${R(p.row)} ועמודה ${C(p.col)}.`);
@@ -289,7 +290,7 @@
         if (o.why === "row") { st.row = t.row; st.col = null; }
         if (o.why === "col") { st.col = t.col; st.row = null; }
         say(o.why === "swap" ? `בשם של חור קודם האות (השורה), ואחריה המספר (העמודה): לא ${H(o.t)} אלא אות ואז מספר.`
-          : o.why === "row" ? `${H(o.t)} נמצא בשורה ${R(o.row)}, שורה אחת ${ROWS.indexOf(o.row) < i ? "מעל ה" : "מתחת ל"}חור המהבהב. עקבו אחרי הפס הכחול עד האות שבצד.`
+          : o.why === "row" ? `${H(o.t)} נמצא בשורה ${R(o.row)}, שורה אחת ${ROWS.indexOf(o.row) < i ? "מעל ה" : "מתחת ל"}חור המהבהב. עקבו אחרי השורה של החור המהבהב עד האות שבצד.`
           : `${H(o.t)} נמצא בעמודה ${C(o.col)}, עמודה אחת ${o.col < t.col ? "משמאל" : "מימין"} לחור המהבהב. ספרו שוב מהמספר המודפס הקרוב.`);
         paint();
       };

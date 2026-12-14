@@ -75,5 +75,7 @@
   .bm-lab text { font-size: 13px; }
 }
 
-/* העמוד האחרון: הלוח המורכב (bb מ-../build/board.js). צר יותר, כדי שייכנס יחד עם המשימות */
-@media (min-width: 721px) { .block-widget .bb-wrap { max-width: 640px; margin: 0 auto; } }
+/* העמוד האחרון: הלוח המורכב (bb מ-../build/board.js), ברוחב מלא ועם אותיות ומספרים גדולים יותר */
+.block-widget .bb-label { font-size: 11px; font-weight: 700; fill: #334155; }
+.block-widget .bb-num { font-size: 8px; fill: #64748b; }
+.block-widget .bb-num.major { font-size: 10px; fill: #1e293b; }
