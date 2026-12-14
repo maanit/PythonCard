@@ -271,11 +271,14 @@
   function tag(id) {
     const [x, y] = holeXY(id);
     // התווית לא מכסה כתובים: בשורה f היא מעל (מתחת יש שמות רגלי המסך), ובשורה j מתחת (מעל יש את ה-+ של הזמזם)
-    const below = id[0] === "T" ? false : "abcdejR".includes(id[0]);
-    const ty = below ? y + 1.05 : y - 1.05;
-    const label = id[0] === "T" ? TOP[+id.slice(1) - 1] : id[0] === "R" ? (id.includes("N") ? "−" : "+") : id;
+    // בפס: התווית באותה שורה, משמאל לחור (מעל או מתחת היא נראתה כאילו היא על הפס השכן)
+    const rail = id[0] === "R";
+    const below = id[0] === "T" ? false : "abcdej".includes(id[0]);
+    const ty = rail ? y : below ? y + 1.05 : y - 1.05;
+    const tx = rail ? x - 1.0 : x;
+    const label = id[0] === "T" ? TOP[+id.slice(1) - 1] : rail ? (id.includes("N") ? "−" : "+") : id;
     const w = 0.42 * label.length + 0.5;
-    return `<g class="tag"><rect x="${u(x - w / 2)}" y="${u(ty - 0.42)}" width="${u(w)}" height="${u(0.84)}" rx="4"/><text x="${u(x)}" y="${u(ty + 0.2)}">${label}</text></g>`;
+    return `<g class="tag"><rect x="${u(tx - w / 2)}" y="${u(ty - 0.42)}" width="${u(w)}" height="${u(0.84)}" rx="4"/><text x="${u(tx)}" y="${u(ty + 0.2)}">${label}</text></g>`;
   }
 
   // ----- תיאור של חור: מה מחובר אליו -----
@@ -296,7 +299,8 @@
   // ----- רכיב: הלוח -----
   Widgets["bb"] = (container, cfg, done, alreadyDone) => {
     const parts = cfg.parts === "all" ? ["esp", "screen", "buzzer", "button"] : (cfg.parts || []);
-    const wireIds = cfg.parts === "all" ? Object.keys(WIRES) : (cfg.wires || []);
+    // "all" = ההרכבה הבסיסית בלבד. החוט האפור שייך לשיעור "נורה ולחצן" ומוסיפים אותו שם במפורש
+    const wireIds = cfg.parts === "all" ? Object.keys(WIRES).filter(id => id !== "gray") : (cfg.wires || []);
     const wires = {};
     wireIds.forEach(id => { wires[id] = Object.assign({}, WIRES[id], (cfg.change || {})[id] || {}); });
     const focus = cfg.focus || [];
