@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3d188b594041 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:33b6bd1e4469 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -281,7 +281,7 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--topic); }
 .missions { background: #fff; border-radius: 14px; padding: 12px 14px; }
 .missions-title { font-weight: 700; margin-bottom: 6px; }
 .mission { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; color: var(--muted); font-size: .95rem; }
-.mission.active { background: #fff7e6; color: var(--text); font-weight: 500; }
+.mission.active { background: #cdeafa; color: var(--text); font-weight: 500; }
 .mission.done { color: var(--success); }
 .m-check { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font-size: .75rem; }
 .mission.done .m-check { background: var(--success); border-color: var(--success); }
