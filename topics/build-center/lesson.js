@@ -15,6 +15,7 @@
     summary: "בניתם מחשב קטן: ESP32, מסך, זמזם ולחצן על לוח חיבורים. בניתם מהמרכז החוצה, כך שתמיד היה מקום לאצבעות, ואתם יודעים מה התפקיד של כל רגל שחיברתם.",
     steps: [
       from("kit"),
+      from("names"),
       from("breadboard"),
       from("breadboard-check"),
       from("pins"),
