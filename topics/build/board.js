@@ -4,7 +4,7 @@
 //   Widgets["bb"]            — הלוח. config: parts, focus, explore, tasks, wires (שינויים לחוטים), caption,
 //                              nums: "middle" (מספרי העמודות בתעלה; ברירת המחדל: בשני השוליים, כמו על הלוח שבכיתה),
 //                              screen: "flappy" (המשחק על המסך), power: "battery" (כבל USB מסוללה ניידת לכרטיס)
-//   Widgets["pin-side"]      — חוט הזכר-נקבה: הלוח מלמעלה, ובלחיצה הופכים אותו ורואים מהצד את הרגל 3V3 שבאוויר
+//   Widgets["pin-side"]      — חוט הזכר-נקבה: הלוח מתהפך באנימציה (תלת-ממד), ורואים את הרגל 3V3 שתלויה באוויר
 //   Widgets["esp-pins"]      — ה-ESP32 לבד, לחיצה על רגל מציגה את התפקיד שלה. config: tasks
 //   Widgets["kit"]           — החלקים שבערכה, זה ליד זה בקנה מידה אמיתי. לחיצה על חלק מסבירה עליו
 //   Widgets["esp-parts"]     — החלקים של כרטיס ה-ESP32
@@ -290,19 +290,20 @@
   }
 
   // ----- ציור: חוט -----
+  // חוט מרגל שבאוויר (T) לא עובר דרך הכרטיס (לא בכל כרטיס יש שם חור): הוא יוצא מתחת לקצה של הכרטיס.
+  // הקצה עם החור עצמו מוסתר מתחת לכרטיס, ורואים אותו רק כשהופכים את הלוח (pin-side).
+  const edgeXY = id => id[0] === "T" ? [ESP.x1 + 0.1, AIR_Y] : holeXY(id);
   function drawWire(id, w, cls = "") {
-    const [ax, ay] = holeXY(w.from), [bx, by] = holeXY(w.to);
+    const [ax, ay] = edgeXY(w.from), [bx, by] = edgeXY(w.to);
     const c = w.c || [(ax + bx) / 2, (ay + by) / 2 + 3];
     const d = `M${u(ax)} ${u(ay)} Q${u(c[0])} ${u(c[1])} ${u(bx)} ${u(by)}`;
-    const end = (x, y, female) => female
-      ? `<rect x="${u(x - 0.38)}" y="${u(y - 0.75)}" width="${u(0.76)}" height="${u(1.5)}" rx="2" fill="#111827" stroke="${w.color}" stroke-width="2"/>`
-      : `<rect x="${u(x - 0.3)}" y="${u(y - 0.3)}" width="${u(0.6)}" height="${u(0.6)}" rx="2" fill="#374151" stroke="${w.color === "#f8fafc" ? "#64748b" : w.color}" stroke-width="2"/>`;
+    const end = (x, y) => `<rect x="${u(x - 0.3)}" y="${u(y - 0.3)}" width="${u(0.6)}" height="${u(0.6)}" rx="2" fill="#374151" stroke="${w.color === "#f8fafc" ? "#64748b" : w.color}" stroke-width="2"/>`;
     return `<g class="wire ${cls}" data-wire="${id}">
       <path class="wire-hit" d="${d}"/>
       <path class="wire-glow" d="${d}"/>
       <path d="${d}" fill="none" stroke="${w.color === "#f8fafc" ? "#64748b" : "#0f172a"}" stroke-width="${u(0.42)}" stroke-linecap="round" opacity="${w.color === "#f8fafc" ? 1 : 0.35}"/>
       <path d="${d}" fill="none" stroke="${w.color}" stroke-width="${u(0.3)}" stroke-linecap="round"/>
-      ${end(ax, ay, w.from[0] === "T")}${end(bx, by, w.to[0] === "T")}</g>`;
+      ${w.from[0] === "T" ? "" : end(ax, ay)}${w.to[0] === "T" ? "" : end(bx, by)}</g>`;
   }
 
   function tag(id) {
@@ -374,8 +375,9 @@
     });
     svg += `</svg>`;
 
-    container.innerHTML = `<div class="bb-wrap" dir="ltr">${svg}</div>
-      <div class="bb-info" aria-live="polite">${cfg.hint || (cfg.explore ? "לחצו על חור בלוח." : "לחצו על חור, רגל, רכיב או חוט כדי לראות מה הוא.")}</div>`;
+    // ההסבר מעל הלוח: כך רואים אותו בלי לגלול, גם כשהלוח גבוה
+    container.innerHTML = `<div class="bb-info" aria-live="polite">${cfg.hint || (cfg.explore ? "לחצו על חור בלוח." : "לחצו על חור, רגל, רכיב או חוט כדי לראות מה הוא.")}</div>
+      <div class="bb-wrap" dir="ltr">${svg}</div>`;
     const svgEl = container.querySelector("svg");
     const info = container.querySelector(".bb-info");
 
@@ -395,6 +397,10 @@
       const hit = { hole: null, group: null, pin: null, wire: null, part: null };
       const wireEl = e.target.closest(".wire"), pinEl = e.target.closest(".esp-pin"), holeEl = e.target.closest(".bb-hole"), partEl = e.target.closest(".part");
       const legEl = e.target.closest(".leg");
+      // החוט שנבחר בולט, והשאר מתעמעמים
+      svgEl.querySelectorAll(".wire.sel").forEach(w => w.classList.remove("sel"));
+      if (wireEl) wireEl.classList.add("sel");
+      svgEl.classList.toggle("has-sel", !!wireEl);
       if (wireEl) {
         const w = wires[wireEl.dataset.wire];
         hit.wire = wireEl.dataset.wire;
@@ -424,7 +430,7 @@
         hit.part = partEl.dataset.part;
         light(null);
         const legs = (LEGS[hit.part] || []).map(l => l.h[0] === "R" ? "פס המינוס התחתון" : ltr(l.h)).join(", ");
-        const extra = hit.part === "battery" ? ": נותנת לכרטיס חשמל דרך כבל ה-USB. במקומה אפשר לחבר את הכבל למחשב או למטען."
+        const extra = hit.part === "battery" ? ": נותנת לכרטיס חשמל דרך כבל ה-USB. במקומה אפשר לחבר את הכבל למחשב."
           : hit.part === "usb" ? ": הקצה הקטן בכרטיס, והקצה הגדול בסוללה. דרכו הכרטיס מקבל חשמל."
           : hit.part.startsWith("led-") ? " הרגל הארוכה (+) בשורה " + ltr("a") + ", והקצרה (−) בפס המינוס." : hit.part.startsWith("res-") ? " לנגד אין כיוון: אפשר להכניס אותו הפוך." : "";
         info.innerHTML = `<b>${PART_NAMES[hit.part]}</b>${legs ? ": הרגליים ב" + legs : hit.part === "esp" ? ": הרגליים בשורה " + ltr("j") + ", בחורים 1 עד 19" : ""}.${extra}`;
@@ -585,7 +591,7 @@
       { k: "mf", name: "חוט זכר-נקבה", hit: [[0, WY + 6.8, L + 1, 1.3]],
         text: "בקצה אחד פין, ובקצה השני חור. את החור מלבישים על רגל של ה-ESP32 שלא נמצאת בתוך הלוח." }
     ];
-    pickPicture(container, [-0.5, -0.8, 61.4, 44.5], inner, items, "לחצו על חלק בתמונה, או על השם שלו, כדי לקרוא עליו.", "", true);
+    pickPicture(container, [-0.5, -0.8, 61.4, 44.5], inner, items, "", "", true);   // ההוראה בכותרת העמוד (titleNote)
   };
 
   // ----- רכיב: מה יש בתוך הלחצן -----
@@ -635,82 +641,77 @@
     draw();
   };
 
-  // ----- רכיב: חוט הזכר-נקבה מהצד -----
-  // מלמעלה הרגל 3V3 מוסתרת מתחת לכרטיס. "הופכים" את הלוח (מסובבים אותו ומסתכלים מהצד) ורואים את הפין שבולט למטה,
-  // ובלחיצה מלבישים עליו את הקצה עם החור. config: bb (ההגדרות של הלוח מלמעלה)
+  // ----- רכיב: חוט הזכר-נקבה: הופכים את הלוח -----
+  // אנימציה בתלת-ממד: הלוח מסתובב חצי סיבוב ונוטה אל המסתכל, ואז רואים את שורת הרגליים שתלויה באוויר.
+  // הרגליים מצוירות על "וילון" שתלוי מתחת לשורה שבאוויר (בניצב ללוח). לחיצה על הקצה עם החור מלבישה אותו על 3V3.
+  // config: bb (ההגדרות של הלוח)
   Widgets["pin-side"] = (container, cfg, done, alreadyDone) => {
-    container.innerHTML = `<div class="flip-ctrl"><button type="button" class="btn small flip-btn">🔄 הופכים את הלוח: מסתכלים מהצד</button></div>
-      <div class="flip-stage"><div class="flip-top"></div><div class="flip-side" hidden>
-        <div class="bb-wrap" dir="ltr"><svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="הלוח מהצד: הרגל 3V3 בולטת מתחת לכרטיס"></svg></div>
-        <div class="bb-info" aria-live="polite"></div></div></div>`;
-    Widgets["bb"](container.querySelector(".flip-top"), cfg.bb || { parts: "all", focus: ["mf"] }, () => {}, true);
-    const tasks = [{ text: "הפכו את הלוח כדי לראות את הרגל 3V3", id: "flip" }, { text: "לחצו על הקצה עם החור כדי להלביש אותו על הרגל", id: "on" }];
-    const update = missionList(container, tasks, done, alreadyDone);
-    const top = container.querySelector(".flip-top"), side = container.querySelector(".flip-side"), stage = container.querySelector(".flip-stage");
-    const btn = container.querySelector(".flip-btn"), svg = side.querySelector("svg"), info = side.querySelector(".bb-info");
-
-    // מהצד: ציר x הוא הכיוון מהשורה שבאוויר (משמאל) אל שורה a (מימין). 22 פיקסלים למשבצת
-    const X = y => +(196 + y * 22).toFixed(1);
-    const airX = X(AIR_Y), jX = X(ROW_Y.j), gX = X(ROW_Y.g);
-    const CARD = 150, SLAB = 236, PIN_END = 250, CON_H = 60;
-    let onPin = false, conY = 296;                         // conY: הקצה העליון של הקצה עם החור
+    container.innerHTML = `<div class="flip-ctrl"><button type="button" class="btn small flip-btn">🔄 הפכו שוב</button></div><div class="flip-board"></div>`;
+    const holder = container.querySelector(".flip-board"), btn = container.querySelector(".flip-btn");
+    Widgets["bb"](holder, Object.assign({ parts: "all", focus: ["mf"] }, cfg.bb || {}), () => {}, true);
+    const info = holder.querySelector(".bb-info"), wrap = holder.querySelector(".bb-wrap"), svgEl = wrap.querySelector("svg");
+    const update = missionList(container, [{ text: "לחצו על הקצה עם החור כדי להלביש אותו על הרגל 3V3", id: "on" }], done, alreadyDone);
+    const vb = svgEl.getAttribute("viewBox").split(" ").map(v => +v / P);
+    const CH = 8.6;                                          // גובה הווילון, במשבצות
+    wrap.classList.add("flip-scene");
+    wrap.insertAdjacentHTML("beforeend", `<div class="curtain"><svg viewBox="${u(vb[0])} 0 ${u(vb[2])} ${u(CH)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>`);
+    const cur = wrap.querySelector(".curtain"), cs = cur.querySelector("svg");
+    // הטקסט בווילון הפוך במראה, כי רואים את הווילון מהצד האחורי שלו
+    const mtext = (x, y, t, cls) => `<text x="${u(x)}" y="${u(y)}" class="${cls}" transform="translate(${u(2 * x)} 0) scale(-1 1)">${t}</text>`;
+    const x19 = COL_X(19), x1 = COL_X(1);
+    let onPin = false, conY = 4.6;
     function draw() {
-      const cb = conY + CON_H;                             // תחתית המחבר: משם יוצא החוט
-      let s = "";
-      // הלוח: לוח עבה, עם החורים מלמעלה
-      s += `<rect x="${X(BOARD.y0)}" y="${SLAB}" width="${X(BOARD.y1) - X(BOARD.y0)}" height="56" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>`;
-      Object.values(ROW_Y).forEach(y => { s += `<rect x="${X(y) - 4}" y="${SLAB}" width="8" height="10" fill="#64748b"/>`; });
-      s += `<text x="${X(12)}" y="${SLAB + 36}" class="ps-lab">לוח החיבורים</text>`;
-      // הכרטיס, ומתחתיו שתי שורות רגליים
-      s += `<rect x="${X(ESP.y0)}" y="${CARD}" width="${X(ESP.y1) - X(ESP.y0)}" height="10" rx="3" fill="#1f2937"/>`;
-      s += `<rect x="${X(-2.4)}" y="${CARD - 22}" width="${X(3.4) - X(-2.4)}" height="22" fill="#0f172a" stroke="#334155"/>`;
-      s += `<text x="${(X(ESP.y0) + X(ESP.y1)) / 2}" y="${CARD - 34}" class="ps-lab">ESP32</text>`;
-      [airX, jX].forEach(x => {
-        s += `<rect x="${x - 10}" y="${CARD + 10}" width="20" height="18" fill="#111827"/>`;
-        s += `<rect x="${x - 3}" y="${CARD + 28}" width="6" height="${PIN_END - CARD - 28}" fill="#d4a017"/>`;
-      });
-      s += `<rect x="${jX - 3}" y="${SLAB}" width="6" height="${PIN_END - SLAB}" fill="#a16207" opacity=".6"/>`;   // בתוך הלוח
-      if (!onPin) s += `<circle class="ps-pulse" cx="${airX}" cy="${(CARD + 28 + PIN_END) / 2}" r="26" fill="none" stroke="#f59e0b" stroke-width="4"/>`;
-      s += `<g class="tag"><rect x="${airX + 32}" y="${(CARD + 28 + PIN_END) / 2 - 13}" width="50" height="26" rx="6"/><text x="${airX + 57}" y="${(CARD + 28 + PIN_END) / 2 + 6}" style="font-size:16px">3V3</text></g>`;
-      // החוט: מתחתית המחבר, מקדימה, אל g26 (מגיע מלמעלה)
-      const head = SLAB - 30;
-      const d = `M${airX} ${cb} C${airX} ${cb + 40} ${gX} ${head - 150} ${gX} ${head}`;
-      s += `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="12" stroke-linecap="round" opacity=".3"/><path d="${d}" fill="none" stroke="#8b5a2b" stroke-width="9" stroke-linecap="round"/>`;
-      s += `<rect x="${gX - 9}" y="${head}" width="18" height="30" rx="3" fill="#111827"/><rect x="${gX - 3}" y="${SLAB}" width="6" height="14" fill="#a16207" opacity=".6"/>`;
-      s += `<g class="tag"><rect x="${gX + 16}" y="${head - 2}" width="50" height="26" rx="6"/><text x="${gX + 41}" y="${head + 18}" style="font-size:16px">g26</text></g>`;
-      // הקצה עם החור
-      s += `<g class="ps-con"><rect x="${airX - 30}" y="${conY - 10}" width="60" height="${CON_H + 20}" fill="transparent"/>
-        <rect x="${airX - 11}" y="${conY}" width="22" height="${CON_H}" rx="4" fill="#111827" stroke="#8b5a2b" stroke-width="3"/>
-        <rect x="${airX - 4}" y="${conY}" width="8" height="6" fill="#475569"/></g>`;
-      svg.innerHTML = s;
-      info.innerHTML = onPin
-        ? `הקצה עם החור מולבש על הרגל ${ltr("3V3")}, והפין שבקצה השני נמצא בחור ${ltr("g26")}. הופכים את הלוח בחזרה, בזהירות, כדי שהחוט לא ייצא.`
-        : `מהצד רואים את מה שהכרטיס מסתיר מלמעלה: שורת הרגליים השנייה בולטת למטה, באוויר. בקצה הימני שלה נמצאת ${ltr("3V3")}: אליה מחברים את הקצה עם החור.`;
+      let s = `<rect x="${u(x1 - 0.5)}" y="0" width="${u(x19 - x1 + 1)}" height="${u(1)}" fill="#111827"/>`;
+      for (let c = 1; c <= 19; c++) s += `<rect x="${u(COL_X(c) - 0.13)}" y="${u(1)}" width="${u(0.26)}" height="${u(2.8)}" fill="#d4a017"/>`;
+      if (!onPin) s += `<circle class="ps-pulse" cx="${u(x19)}" cy="${u(2.4)}" r="${u(1.1)}" fill="none" stroke="#f59e0b" stroke-width="4"/>`;
+      s += `<g class="tag"><rect x="${u(x19 - 3.6)}" y="${u(1.9)}" width="${u(2.2)}" height="${u(1)}" rx="4"/>${mtext(x19 - 2.5, 2.65, "3V3", "")}</g>`;
+      s += `<g class="tag warn"><rect x="${u(x1 + 1.3)}" y="${u(1.9)}" width="${u(1.8)}" height="${u(1)}" rx="4"/>${mtext(x1 + 2.2, 2.65, "V5", "")}</g>`;
+      const cb = conY + 2.4, d = `M${u(x19)} ${u(cb)} C${u(x19)} ${u(cb + 1.4)} ${u(x19 + 1.8)} ${u(cb + 1.4)} ${u(x19 + 1.8)} ${u(cb - 1)} S${u(ESP.x1 + 0.1)} ${u(1.2)} ${u(ESP.x1 + 0.1)} 0`;   // עולה מחוץ לכרטיס, לא דרכו
+      s += `<path d="${d}" fill="none" stroke="#5b3a1a" stroke-width="${u(0.42)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8b5a2b" stroke-width="${u(0.3)}" stroke-linecap="round"/>`;
+      s += `<g class="ps-con"><rect x="${u(x19 - 1.4)}" y="${u(conY - 0.6)}" width="${u(2.8)}" height="${u(3.6)}" fill="transparent"/>
+        <rect x="${u(x19 - 0.42)}" y="${u(conY)}" width="${u(0.84)}" height="${u(2.4)}" rx="3" fill="#111827" stroke="#8b5a2b" stroke-width="2"/></g>`;
+      cs.innerHTML = s;
+    }
+    // הווילון תלוי מהשורה שבאוויר: המיקום שלו נמדד לפי הלוח שעוד לא הסתובב
+    function place() {
+      const w = svgEl.clientWidth, k = w / u(vb[2]), cst = getComputedStyle(wrap);   // ל-SVG אין offsetTop
+      cur.style.left = parseFloat(cst.paddingLeft) + "px";
+      cur.style.top = (parseFloat(cst.paddingTop) + u(AIR_Y - vb[1]) * k) + "px";
+      cur.style.width = w + "px";
+    }
+    const say = h => { info.innerHTML = h; };
+    let flipped = false;
+    function flip(on) {
+      flipped = on;
+      place();
+      wrap.classList.toggle("flipped", on);
+      wrap.style.marginBottom = on ? -Math.round(wrap.offsetHeight * 0.2) + "px" : "";   // ראו flip-scene.flipped ב-board.css
+      btn.textContent = on ? "🔄 הפכו בחזרה" : "🔄 הפכו את הלוח";
+      say(on ? `הלוח מסתובב ונוטה אליכם. עכשיו רואים את מה שהכרטיס מסתיר מלמעלה: שורת הרגליים שתלויה באוויר. ${ltr("3V3")} בקצה, ובקצה השני ${ltr("V5")}. לחצו על הקצה עם החור.`
+              : `מלמעלה רואים רק את השם ${ltr("3V3")}. הפין עצמו תלוי מתחת לכרטיס, ולכן הופכים את הלוח כדי לראות אותו.`);
     }
     function slide() {
-      if (onPin) return;
+      if (onPin || !flipped) return;
       onPin = true;
-      const from = conY, to = CARD + 28 + 4, t0 = performance.now();
+      const from = conY, to = 1.3, t0 = performance.now();
       const step = now => {
-        const k = Math.min(1, (now - t0) / 600);
+        const k = Math.min(1, (now - t0) / 700);
         conY = from + (to - from) * (1 - Math.pow(1 - k, 3));
         draw();
         if (k < 1) requestAnimationFrame(step);
+        else say(`הקצה עם החור מולבש על ${ltr("3V3")}, והפין שבקצה השני בחור ${ltr("g26")}. הופכים את הלוח בחזרה בזהירות, כדי שהחוט לא ייצא.`);
       };
       requestAnimationFrame(step);
-      update(t => t.id === "flip" || t.id === "on");
+      update(t => t.id === "on");
     }
-    svg.addEventListener("click", e => { if (e.target.closest(".ps-con")) slide(); });
-    let flipped = false;
-    btn.addEventListener("click", () => {
-      stage.classList.add("flipping");
-      setTimeout(() => {
-        flipped = !flipped;
-        top.hidden = flipped; side.hidden = !flipped;
-        btn.textContent = flipped ? "🔄 הופכים בחזרה: מלמעלה" : "🔄 הופכים את הלוח: מסתכלים מהצד";
-        if (flipped) { draw(); update(t => t.id === "flip"); }
-        stage.classList.remove("flipping");
-      }, 250);
-    });
+    cs.addEventListener("click", e => { if (e.target.closest(".ps-con")) slide(); });
+    btn.addEventListener("click", () => flip(!flipped));
+    window.addEventListener("resize", place);
+    draw(); flip(false);
+    // האנימציה מתחילה לבד, כשהלוח נראה על המסך
+    const io = new IntersectionObserver(es => {
+      if (es.some(x => x.isIntersecting)) { io.disconnect(); setTimeout(() => flip(true), 900); }
+    }, { threshold: 0.5 });
+    io.observe(wrap);
   };
 })();
