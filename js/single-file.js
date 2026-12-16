@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:4cbd39128467
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:2ce4b2af430b
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -293,18 +293,22 @@ const SingleFile = (() => {
   #pc-frame { display: block; width: 100%; height: 100vh; border: 0; }
   #pc-warn { display: none; font: 14px/1.5 system-ui, sans-serif; background: #fee2e2; color: #b91c1c; padding: 6px 12px; text-align: center; }
   #pc-warn button { font: inherit; margin-inline-start: 8px; border: 0; background: none; text-decoration: underline; cursor: pointer; color: inherit; }
-  #pc-full { display: none; position: fixed; bottom: 10px; left: 10px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
-             background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
-  #pc-full:hover, #pc-full:focus-visible, #pc-home:hover, #pc-home:focus-visible { background: rgba(15, 23, 42, .85); }
-  #pc-home { display: none; position: fixed; bottom: 10px; left: 62px; z-index: 10; height: 44px; border-radius: 22px; border: 0; padding: 0 16px;
+  /* הכפתורים של הקובץ, בפינה השמאלית התחתונה: מסך מלא, לרשימה (בחבילה), חזרה */
+  #pc-btns { position: fixed; bottom: 10px; left: 10px; z-index: 10; display: flex; gap: 8px; direction: ltr; }
+  #pc-btns button { display: none; height: 44px; border-radius: 22px; border: 0; padding: 0 16px; direction: rtl;
              background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; font: 600 16px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+  #pc-btns button:hover, #pc-btns button:focus-visible { background: rgba(15, 23, 42, .85); }
+  #pc-full { width: 44px; padding: 0 !important; border-radius: 50% !important; place-items: center; }
 </style>
 </head>
 <body>
 <div id="pc-warn">בדפדפן הזה ההתקדמות נשמרת רק עד שסוגרים את הדף.<button type="button" onclick="this.parentNode.style.display='none';window.__PC_FIT()">הבנתי</button></div>
 <iframe id="pc-frame" title="${name}" allow="clipboard-write"></iframe>
+<div id="pc-btns">
 <button id="pc-full" type="button" title="מסך מלא" aria-label="מסך מלא"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""}<script>
+${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""}<button id="pc-back" type="button" title="חזרה לדף הקודם">→ חזרה</button>
+</div>
+<script>
 (function () {
   var FAKE = ${json(FAKE)}, FILES = ${json(files)}, STYLES = ${json(styles)}, PAGES = ${json(pages)};
   var frame = document.getElementById("pc-frame"), warn = document.getElementById("pc-warn");
@@ -321,6 +325,18 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
     Object.defineProperty(store, "length", { get: function () { return Object.keys(mem).length; } });
     warn.style.display = "block";
   }
+  // הקובץ הוא תמיד לתלמידים: בלי מצב ניהול ובלי מצב הערות, גם אם הם דלוקים בדפדפן הזה
+  var MODES = ["${PROJECT.prefix}-admin", "${PROJECT.prefix}-notes-mode"];
+  var noMode = function (k) { return MODES.indexOf(String(k)) >= 0; };
+  var safe = { getItem: function (k) { return noMode(k) ? null : store.getItem(k); },
+               setItem: function (k, v) { if (!noMode(k)) store.setItem(k, v); },
+               removeItem: function (k) { store.removeItem(k); }, clear: function () { store.clear(); },
+               key: function (i) { return store.key(i); } };
+  Object.defineProperty(safe, "length", { get: function () { return store.length; } });
+  var noModeSearch = function (s) {
+    var q = new URLSearchParams(s); q.delete("admin"); q.delete("notes");
+    return q.toString() ? "?" + q.toString() : "";
+  };
   window.__PC_FIT = function () { frame.style.height = (window.innerHeight - (warn.style.display === "none" ? 0 : warn.offsetHeight)) + "px"; };
   window.addEventListener("resize", window.__PC_FIT);
   window.__PC_FIT();
@@ -338,6 +354,7 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
     f.removeAttribute("srcdoc"); f.removeAttribute("style");
     root.querySelector("#pc-warn").removeAttribute("style");
     root.querySelector("#pc-full").removeAttribute("style");
+    root.querySelector("#pc-back").removeAttribute("style");
     var s = document.createElement("script");
     s.textContent = "window.__PC_START = JSON.parse(decodeURIComponent(" + JSON.stringify(encodeURIComponent(JSON.stringify(cur))) + "));";
     root.querySelector("head").appendChild(s);
@@ -367,15 +384,22 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
     if (p.slice(-1) === "/") p += "index.html";
     return { path: p, search: u.search, hash: u.hash };
   }
-  var home = document.getElementById("pc-home"), START = ${json(start)};
-  function show(loc) {
+  var home = document.getElementById("pc-home"), back = document.getElementById("pc-back"), START = ${json(start)};
+  // הדפים הקודמים, לכפתור "חזרה" (למשל אחרי מעבר ליישום מקושר). דף הפתיחה מתחיל רשימה חדשה
+  var trail = [], shown = false;
+  function show(loc, isBack) {
     if (!PAGES[loc.path]) return false;
+    if (shown && !isBack && (loc.path !== cur.path || loc.search !== cur.search)) trail.push(cur);
+    if (loc.path === START && !loc.search) trail = [];
+    shown = true;
     cur = loc;
     frame.srcdoc = PAGES[loc.path];
     if (home) home.style.display = loc.path === START ? "none" : "block";
+    back.style.display = trail.length ? "block" : "none";
     return true;
   }
   if (home) home.addEventListener("click", function () { show({ path: START, search: "", hash: "" }); });
+  back.addEventListener("click", function () { if (trail.length) show(trail.pop(), true); });
   // מעבר דף בחלון הראשי. כתובת חיצונית נפתחת בלשונית חדשה
   function go(url, base) {
     var loc = parse(url, base || FAKE + cur.path);
@@ -387,6 +411,7 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
   // רץ בתחילת כל דף שבתוך הקובץ. loc: איזה דף זה. reload: טעינה מחדש של הדף
   function prep(w, loc, reload) {
     var base = FAKE + loc.path;
+    loc = { path: loc.path, search: noModeSearch(loc.search), hash: loc.hash };
     w.__PC = {
       search: loc.search, hash: loc.hash, pathname: "/" + loc.path, href: base + loc.search + loc.hash,
       go: function (u) { go(u, base); }, reload: reload,
@@ -394,7 +419,7 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
       inc: function (p) { w.document.write("<script>" + FILES[p].replace(/<\\/script/gi, "<\\\\/script") + "\\n//# sourceURL=" + p + "<\\/script>"); },
       css: function (p) { w.document.write("<style>" + STYLES[p] + "<\\/style>"); }
     };
-    if (memOnly) Object.defineProperty(w, "localStorage", { value: store, configurable: true });
+    Object.defineProperty(w, "localStorage", { value: safe, configurable: true });
     // קבצי JS שנטענים תוך כדי ריצה: הקוד מגיע מ-FILES
     var orig = w.Node.prototype.appendChild;
     w.Node.prototype.appendChild = function (n) {
@@ -449,8 +474,7 @@ ${bundle ? `<button id="pc-home" type="button">☰ לרשימה</button>\n` : ""
   }
   window.__PC_PREP = function (w) { prep(w, cur, function () { show(cur); }); };
 
-  // פרמטרים בכתובת של הקובץ (למשל ?notes=1 למצב הערות) עוברים לדף הראשון
-  show(window.__PC_START || { path: ${json(start)}, search: location.search, hash: "" });
+  show(window.__PC_START || { path: ${json(start)}, search: "", hash: "" });
 })();
 </script>
 </body>
