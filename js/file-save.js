@@ -1,6 +1,8 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/file-save.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:d1107028da56
+// ⚠ נוצר אוטומטית מ-dev/engine/js/file-save.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3e40eed225df
 // ===== שמירת קובץ של האתר מתוך הדפדפן (למורה בלבד) =====
-// משמש את דף הניהול (site.js) ואת סימוני האישור (approvals.js).
+// משמש את דף הניהול (site.js) ואת סימוני האישור (approvals.json).
+// כרום חוסם שמירה מדף אינטרנט לקבצי .js ("Aborted due to security policy"), ובניסיון כזה הקובץ המקורי נמחק.
+// לכן לקובץ .js (site.js) לא מנסים לכתוב: התוכן מועתק ללוח, ומבקשים מ-Claude לשמור אותו בקובץ.
 // בפעם הראשונה בוחרים את הקובץ הקיים בתיקייה PythonCard. הדפדפן זוכר את הבחירה (ב-IndexedDB),
 // ובפעמים הבאות שומרים ישר לאותו קובץ, בלי חלון בחירה.
 // בדפדפנים בלי גישה לקבצים (Firefox, Safari) הקובץ יורד, ומעבירים אותו ידנית לתיקייה PythonCard.
@@ -39,7 +41,7 @@ const FileSave = (() => {
     }
     const [h] = await window.showOpenFilePicker({
       id: "pycard-" + keyOf(name),
-      types: [{ description: name, accept: { "text/javascript": [".js"] } }]
+      types: [{ description: name, accept: { "application/json": [".json"] } }]
     });
     if (h.name !== name) throw new Error("wrong-file");
     if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("no-permission");
@@ -47,7 +49,17 @@ const FileSave = (() => {
     return h;
   }
 
+  async function blocked(name, text, status) {
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+    status(`כרום לא מרשה לשמור מהדפדפן לקובץ <b>${name}</b>. ` + (copied
+      ? `התוכן החדש הועתק: הדביקו אותו בשיחה עם Claude ובקשו לשמור אותו ב-${name}.`
+      : `לא הצלחתי להעתיק את התוכן. בקשו מ-Claude לעזור.`));
+    return false;
+  }
+
   async function save(name, text, status, forceChoose) {
+    if (/\.js$/.test(name)) return blocked(name, text, status);
     if (window.showOpenFilePicker) {
       try {
         if (forceChoose || !(handles[name] || await loadHandle(name)))
@@ -57,6 +69,8 @@ const FileSave = (() => {
         await w.write(text); await w.close();
         return true;
       } catch (err) {
+        if (err) console.warn("FileSave", name, err);
+        if (err && err.name === "AbortError" && /security|safe browsing/i.test(err.message || "")) return blocked(name, text, status);
         if (err && err.name === "AbortError") { status("השמירה בוטלה."); return false; }
         if (err && err.message === "wrong-file") { status(`נבחר קובץ אחר. צריך לבחור את הקובץ <b>${name}</b> בתיקייה PythonCard.`); handles[name] = null; return false; }
         if (err && err.message === "no-permission") { status("לא ניתנה הרשאה לשמור בקובץ."); return false; }
@@ -64,7 +78,7 @@ const FileSave = (() => {
     }
     // גיבוי: הורדת הקובץ
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+    a.href = URL.createObjectURL(new Blob([text], { type: /\.json$/.test(name) ? "application/json" : "text/javascript" }));
     a.download = name; a.click();
     status(`הדפדפן הזה לא מאפשר שמירה ישירה. הקובץ ${name} ירד: העבירו אותו לתיקייה PythonCard והחליפו את הקיים.`);
     return false;

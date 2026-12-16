@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ac8c0f6ab9eb
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:b71cdfb82ac9
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -181,10 +181,14 @@ const SingleFile = (() => {
       for (const [, f] of code.matchAll(LOADS)) await addJs(f);   // יחסי לתיקייה הראשית (Site.root + file)
       return true;
     }
-    for (const p of ["site.js", "approvals.js", "topics/topics.js", "js/data-source.js", "js/search.js"]) await addJs(p);
+    for (const p of ["site.js", "topics/topics.js", "js/data-source.js", "js/search.js"]) await addJs(p);
     for (const id of topicIds) await addJs(`topics/${id}/lesson.js`);   // השיעורים נטענים גם לחיפוש
     // קישורים לחומר באתר אחר (ext ב-topics.js) לא יעבדו מתוך הקובץ, ולכן לא מוצגים
     files["site.js"] += "\nSITE.external = {};\n";
+    // האישורים (approvals.json): בקובץ אין ממה לקרוא אותם, ולכן הם נכנסים כמשתנה (ראו js/approvals.js)
+    let approvalsData = {};
+    try { approvalsData = JSON.parse(await text("approvals.json")) || {}; } catch {}
+    files["site.js"] += `\nvar APPROVALS = ${JSON.stringify(approvalsData)};\n`;
     // יישום אחד: שאר היישומים מוסתרים (לא בדף הבית, לא בחיפוש ולא בקישור "להמשך")
     if (embed) files["site.js"] += `\nSITE.hidden = (SITE.hidden || []).concat(TOPICS.map(t => t.id).filter(id => !${JSON.stringify(topicIds)}.includes(id)));\n`;
 

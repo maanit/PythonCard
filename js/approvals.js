@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:070987b0b8ac
+// ⚠ נוצר אוטומטית מ-dev/engine/js/approvals.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:258a9bf0df66
 // ===== סימוני "אישרתי" (רק במצב ניהול) =====
 // נטען רק במצב ניהול, דרך Site.approve ב-js/site.js. תלמידים לא טוענים את הקובץ הזה.
 // מצב ניהול נדלק כשנכנסים לדף הניהול (admin.html) או עם ?admin=1, ונכבה עם ?admin=0 או בכפתור "יציאה".
@@ -7,7 +7,8 @@
 //   ○ לאישור   →   ✓ אישרתי   →   (לחיצה נוספת מבטלת)
 // עם האישור נשמרת "טביעה" של התוכן. אם התוכן משתנה אחר כך, הכפתור מראה ⚠ השתנה מאז האישור.
 //
-// האישורים נשמרים בקובץ approvals.js בתיקייה הראשית (כדי שלא ילכו לאיבוד, ושיהיה אפשר לראות אותם ב-Git).
+// האישורים נשמרים בקובץ approvals.json בתיקייה הראשית (כדי שלא ילכו לאיבוד, ושיהיה אפשר לראות אותם ב-Git).
+// קובץ JSON ולא JS: כרום חוסם שמירה מדף אינטרנט לקובץ .js ("Aborted due to security policy").
 // עד השמירה לקובץ הם נשמרים בדפדפן (localStorage), והסרגל העליון מראה כמה שינויים עוד לא נשמרו.
 
 const Approvals = (() => {
@@ -95,7 +96,7 @@ const Approvals = (() => {
     const el = document.createElement("div");
     el.className = "admin-bar";
     el.innerHTML = `<b>🛡 מצב ניהול</b><span class="ab-count"></span>
-      <button type="button" data-a="save" title="שמירת האישורים בקובץ approvals.js">💾 שמירה</button>
+      <button type="button" data-a="save" title="שמירת האישורים בקובץ approvals.json">💾 שמירה</button>
       <a href="${root}admin.html#approvals">כל האישורים</a>
       <a href="${root}admin.html${window.TOPIC_ID ? "?single=" + encodeURIComponent(window.TOPIC_ID) : ""}#google-sites" title="קובץ להטמעה בגוגל סייט">📋 לגוגל סייט</a>
       <button type="button" data-a="exit" title="יציאה ממצב ניהול">יציאה</button>`;
@@ -125,32 +126,30 @@ const Approvals = (() => {
     document.dispatchEvent(new CustomEvent("approvals-change"));
   }
 
+  // approvals.json: שורה לכל פריט (כדי שב-Git יראו מה השתנה).
+  // לכל פריט: at — תאריך האישור, h — טביעה של התוכן ברגע האישור, name — שם הפריט.
+  // מפתחות: page:<דף באתר>, topic:<יישום>, step:<יישום>/<עמוד>, sheet:<דף עבודה>, path:<מסלול>, map, about, review
   function fileText() {
     const data = all();
     const lines = Object.keys(data).sort().map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(data[k])}`);
-    return `// ===== סימוני "אישרתי" של המורה =====
-// הקובץ נכתב מהאתר במצב ניהול (הכפתורים "אישרתי" והסרגל העליון). עדיף לא לערוך ידנית.
-// לכל פריט: at — תאריך האישור, h — טביעה של התוכן ברגע האישור, name — שם הפריט.
-// אם התוכן השתנה אחרי האישור, הכפתור מראה "השתנה מאז האישור".
-// מפתחות: page:<דף באתר>, topic:<יישום>, step:<יישום>/<עמוד>, sheet:<דף עבודה>, path:<מסלול>, map, about, review
-
-var APPROVALS = {
-${lines.join(",\n")}
-};
-`;
+    return lines.length ? `{\n${lines.join(",\n")}\n}\n` : "{}\n";
   }
   async function saveFile() {
     if (typeof FileSave === "undefined") await load("js/file-save.js");
     const text = fileText();
-    if (await FileSave.save("approvals.js", text, status)) {
+    if (await FileSave.save("approvals.json", text, status)) {
       window.APPROVALS = all();
       writeLocal({});
       refresh();
-      status("✓ נשמר ב-approvals.js");
+      status("✓ נשמר ב-approvals.json");
     }
   }
 
-  const ready = load("approvals.js").then(() => {
+  // בקובץ להטמעה (single-file.js) APPROVALS כבר מוגדר, ואין ממה לקרוא
+  const readFile = () => typeof APPROVALS === "object" ? Promise.resolve() :
+    fetch(root + "approvals.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) window.APPROVALS = d; }).catch(() => {});
+  const ready = readFile().then(() => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
   });
 
