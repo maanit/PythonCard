@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/widgets.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9b58b1eaa642
+// ⚠ נוצר אוטומטית מ-dev/engine/js/widgets.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:e02d37cdc273
 // ===== רכיבים אינטראקטיביים =====
 // כל רכיב הוא פונקציה: (container, config, done, alreadyDone)
 //   container   — האלמנט שבתוכו בונים את הרכיב
@@ -188,10 +188,10 @@ Widgets["line-explorer"] = (container, cfg, done, alreadyDone) => {
     plane.clear();
     plane.line(m, b);
     if (cfg.slopeStep) {
-      plane.segment(0, b, 1, b, "#f59e0b", 4);
-      plane.segment(1, b, 1, b + m, "#f59e0b", 4);
-      plane.text(0.5, b - 0.45, "1", "#b45309");
-      if (m !== 0) plane.text(1.35, b + m / 2, fmt(m), "#b45309", "start");
+      plane.segment(0, b, 1, b, "#0ea5e9", 4);
+      plane.segment(1, b, 1, b + m, "#0ea5e9", 4);
+      plane.text(0.5, b - 0.45, "1", "#0369a1");
+      if (m !== 0) plane.text(1.35, b + m / 2, fmt(m), "#0369a1", "start");
     }
     if (cfg.showYIntercept || cfg.slopeStep) plane.point(0, b, "#ec4899", 7);
     if (cfg.showXIntercept && m !== 0) plane.point(-b / m, 0, "#14b8a6", 7);
@@ -246,9 +246,9 @@ Widgets["two-points"] = (container, cfg, done, alreadyDone) => {
     plane.clear();
     if (m !== null) plane.line(m, y1 - m * x1, "var(--topic)", 3);
     else plane.segment(x1, -R - 1, x1, R + 1, "var(--topic)", 3);
-    plane.segment(x1, y1, x2, y1, "#f59e0b", 3, "6 5");
+    plane.segment(x1, y1, x2, y1, "#0ea5e9", 3, "6 5");
     plane.segment(x2, y1, x2, y2, "#ec4899", 3, "6 5");
-    if (x1 !== x2) plane.text((x1 + x2) / 2, y1 - 0.5, "Δx = " + fmt(x2 - x1), "#b45309");
+    if (x1 !== x2) plane.text((x1 + x2) / 2, y1 - 0.5, "Δx = " + fmt(x2 - x1), "#0369a1");
     if (y1 !== y2) plane.text(x2 + 0.3, (y1 + y2) / 2, "Δy = " + fmt(y2 - y1), "#be185d", "start");
     for (const k of ["A", "B"]) {
       const [x, y] = pts[k];
@@ -324,7 +324,7 @@ Widgets["perch-count"] = (container, cfg, done, alreadyDone) => {
   if (mode === "plain") { done(); return; }
 
   if (mode === "units") {
-    const colors = ["#6366f1", "#ec4899", "#f59e0b", "#14b8a6", "#0ea5e9"];
+    const colors = ["#6366f1", "#ec4899", "#3b82f6", "#14b8a6", "#0ea5e9"];
     for (let k = 0; k < 5; k++) {
       const x1 = rings[k] + 8, x2 = rings[k + 1] - 8, c = colors[k];
       add("path", { d: `M${x1} 330 L${x1} 345 L${x2} 345 L${x2} 330`, fill: "none", stroke: c, "stroke-width": 6, "stroke-linejoin": "round", class: "unit-mark", style: `animation-delay:${k * .25}s` });
@@ -335,8 +335,8 @@ Widgets["perch-count"] = (container, cfg, done, alreadyDone) => {
 
   if (mode === "ticks") {
     rings.forEach((x, k) => add("rect", { x: x - 16, y: 214, width: 32, height: 112, rx: 14, class: "tick-glow", style: `animation-delay:${k * .2}s` }));
-    add("text", { x: rings[2], y: 380, "text-anchor": "middle", class: "perch-label", fill: "#b45309" }, "שנתה");
-    add("path", { d: `M${rings[2]} 350 L${rings[2]} 334`, stroke: "#b45309", "stroke-width": 5, "marker-end": "" });
+    add("text", { x: rings[2], y: 380, "text-anchor": "middle", class: "perch-label", fill: "#0369a1" }, "שנתה");
+    add("path", { d: `M${rings[2]} 350 L${rings[2]} 334`, stroke: "#0369a1", "stroke-width": 5, "marker-end": "" });
     done(); return;
   }
 
@@ -673,7 +673,7 @@ Widgets["grid-plot"] = (container, cfg, done, alreadyDone) => {
     const status = container.querySelector(".gp-status");
     if (mode === "move") {
       const [x, y] = pos;
-      if (x) plane.segment(0, 0, x, 0, "#facc15", 6);
+      if (x) plane.segment(0, 0, x, 0, "#38bdf8", 6);
       if (y) plane.segment(x, 0, x, y, "#22c55e", 6);
       plane.point(0, 0, "#ec4899", 6);
       plane.sprite(x, y, cfg.marker, cfg.markerSize || 1.3, 0.93, 1);
@@ -758,7 +758,7 @@ Widgets["plot-tasks"] = (container, cfg, done, alreadyDone) => {
       plane.text(sx > 0 ? range.xmax / 2 : range.xmin / 2, sy > 0 ? range.ymax - .6 : range.ymin + .3, "רביע " + QUADRANT_NAMES[i + 1].slice(1), "#94a3b8"));
     if (guess) {
       const first = good.length ? good[0].p : [LQ.x ?? 2, LQ.y ?? 2];
-      if (guess === "point") plane.el("circle", { cx: plane.X(first[0]), cy: plane.Y(first[1]), r: 17, fill: "none", stroke: "#f59e0b", "stroke-width": 4 });
+      if (guess === "point") plane.el("circle", { cx: plane.X(first[0]), cy: plane.Y(first[1]), r: 17, fill: "none", stroke: "#0ea5e9", "stroke-width": 4 });
       else plane.axisLine(guess === "x" ? { x: LQ.x ?? first[0] } : { y: LQ.y ?? first[1] });
     }
     good.forEach(g => plane.point(g.p[0], g.p[1], GOOD, 8, (g.ms.label || "") + `(${g.p[0]}, ${g.p[1]})`));
@@ -843,8 +843,8 @@ Widgets["steps-to-line"] = (container, cfg, done, alreadyDone) => {
   const start = s => plane.point(...at(0, s), "#ec4899", 7);
   function step(k, s) {
     const a = at(k - 1, s), b = at(k, s);
-    plane.segment(a[0], a[1], b[0], b[1], "#f59e0b", 6);
-    plane.text((a[0] + b[0]) / 2 + (isX ? 0 : .3), (a[1] + b[1]) / 2 + (isX ? .22 : -.1), k, "#b45309");
+    plane.segment(a[0], a[1], b[0], b[1], "#0ea5e9", 6);
+    plane.text((a[0] + b[0]) / 2 + (isX ? 0 : .3), (a[1] + b[1]) / 2 + (isX ? .22 : -.1), k, "#0369a1");
   }
   const land = s => { const p = at(value, s); plane.point(p[0], p[1], "#16a34a", 8, `(${p[0]}, ${p[1]})`); };
   const line = () => { plane.axisLine(isX ? { x: value } : { y: value }, color); starts.forEach(land); };
@@ -1042,7 +1042,7 @@ Widgets["find-places"] = (container, cfg, done, alreadyDone) => {
   function draw() {
     plane.clear(cfg.background);
     if (last) {
-      if (last[0]) plane.segment(0, 0, last[0], 0, "#facc15", 7);
+      if (last[0]) plane.segment(0, 0, last[0], 0, "#38bdf8", 7);
       if (last[1]) plane.segment(last[0], 0, last[0], last[1], "#22c55e", 7);
     }
     plane.point(0, 0, "#ec4899", 6);

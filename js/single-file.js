@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:1af634d101f9
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ac8c0f6ab9eb
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -281,7 +281,7 @@ const SingleFile = (() => {
 <style>
   html, body { margin: 0; height: 100%; background: #f4f6fb; }
   #pc-frame { display: block; width: 100%; height: 100vh; border: 0; }
-  #pc-warn { display: none; font: 14px/1.5 system-ui, sans-serif; background: #fff7e6; color: #7c4a03; padding: 6px 12px; text-align: center; }
+  #pc-warn { display: none; font: 14px/1.5 system-ui, sans-serif; background: #fee2e2; color: #b91c1c; padding: 6px 12px; text-align: center; }
   #pc-warn button { font: inherit; margin-inline-start: 8px; border: 0; background: none; text-decoration: underline; cursor: pointer; color: inherit; }
   #pc-full { display: none; position: fixed; bottom: 10px; left: 10px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
              background: rgba(15, 23, 42, .6); color: #fff; cursor: pointer; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
