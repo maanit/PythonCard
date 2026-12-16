@@ -1,9 +1,9 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:b71cdfb82ac9
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:4cbd39128467
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
-// SingleFile.build(io, only) → { html, name, pages, scripts }
-//   only: null — כל האתר; "<id>" — יישום אחד;
+// SingleFile.build(io, only, extra) → { html, name, pages, scripts }
+//   only: null — כל האתר; "<id>" — יישום אחד (ועוד היישומים שב-extra: יישומים שהוא מקשר אליהם, שנבחרו בדף הניהול);
 //         { title, notes, items: [{ topic: id } | { sheet: { id, title, kind, topic } }…] } — חבילה: דף פתיחה עם כותרת
 //         והערות, ואחריו כרטיסים ליישומים ולדפי העבודה שנבחרו (בסדר של items). כפתור "☰ לרשימה" חוזר לדף הפתיחה.
 //   io.text(path) / io.base64(path) — קוראים קובץ של האתר (נתיב מהתיקייה הראשית), או null אם אין כזה.
@@ -124,7 +124,7 @@ const SingleFile = (() => {
 `;
   }
 
-  async function build(io, only) {
+  async function build(io, only, extra) {
     // חבילה: { title, notes, items: [{ topic: id } | { sheet: { id, title, kind, topic } }] }
     const bundle = only && typeof only === "object" ? only : null;
     if (bundle) only = null;
@@ -160,6 +160,12 @@ const SingleFile = (() => {
     const TOPICS = new Function(topicsJs + "\n;return TOPICS;")();
     if (only && !TOPICS.some(t => t.id === only)) throw new Error(`אין יישום בשם ${only}`);
     let topicIds = TOPICS.map(t => t.id).filter(id => !only || id === only);
+    // יישום אחד, ואיתו יישומים מקושרים: הקובץ נפתח ביישום, והקישורים אליהם עובדים
+    if (only && extra && extra.length) {
+      const missing = extra.filter(id => !TOPICS.some(t => t.id === id));
+      if (missing.length) throw new Error(`אין יישום בשם ${missing.join(", ")}`);
+      topicIds = [only, ...extra.filter(id => id !== only)];
+    }
     if (bundle) {
       if (!bundle.items || !bundle.items.length) throw new Error("לא נבחרו יישומים או דפי עבודה.");
       const missing = bundle.items.filter(it => it.topic && !TOPICS.some(t => t.id === it.topic)).map(it => it.topic);

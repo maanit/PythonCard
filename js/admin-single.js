@@ -1,9 +1,11 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:b6449c0e886f
+// ⚠ נוצר אוטומטית מ-dev/engine/js/admin-single.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:9b7e64205acf
 // ===== דף ניהול: קובץ לגוגל סייט =====
 // מוסיף לדף הניהול חלק שבו בוחרים יישום אחד, כל האתר, או חבילה (כמה יישומים ודפי עבודה, עם כותרת והערות),
 // ומקבלים קובץ HTML אחד (js/single-file.js): להורדה, או ישר ללוח (העתקה) כדי להדביק בגוגל סייט בלי לפתוח את הקובץ.
 // הקבצים נקראים מהשרת המקומי (Live Server), כך שהקובץ נבנה ממה שנשמר בתיקייה PythonCard.
 // פריט שלא אושר (או שהשתנה מאז האישור) מסומן ב-⚠, אבל אפשר לבנות את הקובץ בכל זאת.
+// יישום אחד: מתחת לבחירה מופיעים היישומים שהוא מקשר אליהם ("כדאי ללמוד קודם", "הנושא הבא", קישורים בתוך השיעור),
+// עם תיבות סימון. הישירים מסומנים מראש; כשמסמנים יישום, מופיעים גם היישומים שהוא מקשר אליהם.
 
 (async () => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -30,6 +32,15 @@
       <button type="button" class="btn ghost" data-a="download" data-w="topic">⬇ הורדת הקובץ</button>
     </div>
     <p id="single-warn" class="single-warn small-text" aria-live="polite"></p>
+    <div id="single-linked" class="linked-box" hidden>
+      <div class="single-row">
+        <b>יישומים מקושרים שייכנסו לקובץ:</b>
+        <button type="button" class="btn ghost small" id="linked-all">סימון הכול</button>
+        <button type="button" class="btn ghost small" id="linked-none">בלי יישומים מקושרים</button>
+      </div>
+      <p class="muted small-text">בלי סימון, הקישור ליישום לא מוצג בקובץ. כשמסמנים יישום, מופיעים מתחתיו גם היישומים שהוא מקשר אליהם.</p>
+      <ul class="linked-list" id="linked-list"></ul>
+    </div>
     <div class="single-row">
       <b class="single-label">כל האתר:</b>
       <button type="button" class="btn" data-a="copy" data-w="all">📋 העתקת הקוד</button>
@@ -63,6 +74,7 @@
 
   const $ = id => box.querySelector("#" + id);
   const what = $("single-what"), status = $("single-status"), singleWarn = $("single-warn");
+  const linkedBox = $("single-linked"), linkedList = $("linked-list");
   const bTitle = $("bundle-title"), bNotes = $("bundle-notes"), bTopic = $("bundle-topic"), bSheet = $("bundle-sheet"), bList = $("bundle-list");
   const buttons = box.querySelectorAll("button[data-a]");
   const size = n => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
@@ -155,7 +167,77 @@
     const w = id ? await warning({ topic: id }) : "";
     if (what.value === id) singleWarn.textContent = w ? "⚠ " + w + ". אפשר לבנות את הקובץ בכל זאת." : "";
   }
-  document.addEventListener("approvals-change", () => { drawList(); drawSingleWarn(); });
+  document.addEventListener("approvals-change", () => { drawList(); drawSingleWarn(); drawLinked(); });
+
+  // ----- יישום אחד: יישומים מקושרים -----
+  const ready = id => { const t = byId(id); return t && t.ready !== false; };
+  const linkCache = {};
+  // לאילו יישומים היישום מקשר: "כדאי ללמוד קודם", "הנושא הבא", וקישורים בתוך השיעור:
+  // "../<id>/index.html", או פונקציה קטנה שבונה כתובת כזו, למשל const ref = (id, text) => `<a href="../${id}/index.html">…` ואז ref("mean", …)
+  const linksOf = id => linkCache[id] || (linkCache[id] = fetch(Site.root + `topics/${id}/lesson.js`, { cache: "no-store" })
+    .then(r => r.ok ? r.text() : "").catch(() => "").then(code => {
+      const t = byId(id) || {};
+      const ids = [...(t.prev || []), ...(t.next ? [t.next] : [])];
+      for (const m of code.matchAll(/\.\.\/([\w-]+)\/index\.html/g)) ids.push(m[1]);
+      for (const [, fn] of code.matchAll(/\bconst (\w+) = [^\n]*=>[^\n]*\.\.\/\$\{\w+\}\//g))
+        for (const m of code.matchAll(new RegExp(`\\b${fn}\\(\\s*["'\`]([\\w-]+)["'\`]`, "g"))) ids.push(m[1]);
+      return [...new Set(ids)].filter(x => x !== id && ready(x));
+    }));
+  let checked = new Set();
+  // מה מוצג: מהיישום שנבחר ומכל יישום מסומן — היישומים שהוא מקשר אליהם. [{ id, from, depth }]
+  // כל יישום מופיע פעם אחת, מתחת ליישום הקרוב ביותר שמקשר אליו
+  async function linkedTree(all) {
+    const root = what.value, seen = new Set([root]), kids = { [root]: [] }, queue = [root];
+    while (queue.length) {
+      const id = queue.shift();
+      for (const x of await linksOf(id)) {
+        if (seen.has(x)) continue;
+        seen.add(x);
+        kids[id].push(x); kids[x] = [];
+        if (all || checked.has(x)) queue.push(x);
+      }
+    }
+    const out = [], walk = (id, depth) => kids[id].forEach(x => { out.push({ id: x, from: id, depth }); walk(x, depth + 1); });
+    walk(root, 1);
+    return out;
+  }
+  // היישומים המסומנים שייכנסו לקובץ (רק מה שמוצג ברשימה). מתעדכן בכל ציור, כדי שהלחיצה על "העתקה" לא תחכה
+  let linkedIds = [];
+  let linkedDrawn = 0;
+  async function drawLinked() {
+    const n = ++linkedDrawn, root = what.value;
+    const tree = root ? await linkedTree() : [];
+    if (n !== linkedDrawn) return;
+    linkedIds = tree.map(x => x.id).filter(id => checked.has(id));
+    linkedBox.hidden = !tree.length;
+    linkedList.innerHTML = tree.map(x => `<li style="margin-inline-start:${(x.depth - 1) * 26}px"><label>
+        <input type="checkbox" data-id="${esc(x.id)}"${checked.has(x.id) ? " checked" : ""}>
+        <span class="bl-name">${esc(byId(x.id).title)}</span>${x.from !== root ? `<span class="muted small-text">(מתוך ${esc(byId(x.from).title)})</span>` : ""}
+        <span class="bl-state" data-id="${esc(x.id)}"></span></label></li>`).join("");
+    const warns = await Promise.all(tree.map(x => checked.has(x.id) ? warning({ topic: x.id }) : ""));
+    if (n !== linkedDrawn) return;
+    tree.forEach((x, i) => {
+      const el = linkedList.querySelector(`.bl-state[data-id="${x.id}"]`);
+      if (el && checked.has(x.id)) { el.className = "bl-state " + (warns[i] ? "bl-warn" : "bl-ok"); el.textContent = warns[i] ? "⚠ " + warns[i] : "✓ אושר"; }
+    });
+  }
+  async function pickTopic() {
+    const id = what.value;
+    linkedIds = [];
+    checked = new Set(id ? await linksOf(id) : []);   // הישירים מסומנים מראש
+    if (what.value === id) drawLinked();
+  }
+  linkedList.addEventListener("change", e => {
+    const id = e.target.dataset.id;
+    if (!id) return;
+    if (e.target.checked) checked.add(id); else checked.delete(id);
+    status.textContent = ""; drawLinked();
+  });
+  $("linked-all").addEventListener("click", async () => {
+    checked = new Set((await linkedTree(true)).map(x => x.id));
+    status.textContent = ""; drawLinked();
+  });
+  $("linked-none").addEventListener("click", () => { checked = new Set(); status.textContent = ""; drawLinked(); });
 
   async function make(action, kind) {
     if (kind === "topic" && !what.value) { status.textContent = "בחרו יישום מהרשימה."; what.focus(); return; }
@@ -163,6 +245,7 @@
     if (location.protocol === "file:") { status.textContent = "צריך לפתוח את דף הניהול דרך Live Server (לא ישירות מהקובץ)."; return; }
     buttons.forEach(b => b.disabled = true);
     status.textContent = "בונה את הקובץ…";
+    const extra = kind === "topic" ? linkedIds.slice() : [];
     const only = kind === "all" ? null : kind === "topic" ? what.value : {
       title: bundle.title, notes: bundle.notes,
       items: bundle.items.map(it => it.topic ? { topic: it.topic }
@@ -170,16 +253,16 @@
     };
     // כמה פריטים לא אושרו (רק להודעה; הקובץ נבנה בכל מקרה)
     const unapproved = kind === "all" ? Promise.resolve(0)
-      : Promise.all((kind === "topic" ? [{ topic: what.value }] : bundle.items).map(warning)).then(w => w.filter(Boolean).length);
+      : Promise.all((kind === "topic" ? [what.value, ...extra].map(id => ({ topic: id })) : bundle.items).map(warning)).then(w => w.filter(Boolean).length);
     try {
-      const built = SingleFile.build(SingleFile.browserIo(Site.root), only);
+      const built = SingleFile.build(SingleFile.browserIo(Site.root), only, extra);
       // העתקה: מתחילים מיד, עוד בזמן הלחיצה (יש דפדפנים שמרשים להעתיק רק ברגע הלחיצה), והקוד נכנס ללוח כשהבנייה מסתיימת
       const copied = action === "copy" && (window.ClipboardItem
         ? navigator.clipboard.write([new ClipboardItem({ "text/plain": built.then(r => new Blob([r.html], { type: "text/plain" })) })])
         : built.then(r => navigator.clipboard.writeText(r.html)));
       if (copied) copied.catch(() => {});   // השגיאה מטופלת למטה (await copied)
       const r = await built;
-      const info = `<bdi>${esc(r.name)}</bdi> (${size(new Blob([r.html]).size)})`;
+      const info = `<bdi>${esc(r.name)}</bdi> (${size(new Blob([r.html]).size)}${extra.length ? `, ועוד ${extra.length === 1 ? "יישום מקושר אחד" : extra.length + " יישומים מקושרים"}` : ""})`;
       let msg;
       if (action === "copy") {
         await copied;
@@ -192,7 +275,7 @@
         msg = `✓ הקובץ ${info} ירד. אפשר לפתוח אותו בדפדפן כדי לבדוק, ובפנקס רשימות (Notepad) כדי להעתיק את הקוד.`;
       }
       const n = await unapproved;
-      if (n) msg += `<br><b class="single-warn">⚠ ${kind === "topic" ? "ביישום יש חלקים שלא אישרתם" : n === 1 ? "פריט אחד בחבילה לא אושר" : `${n} פריטים בחבילה לא אושרו`} (מסומנים ב-⚠).</b>`;
+      if (n) msg += `<br><b class="single-warn">⚠ ${kind === "topic" ? (extra.length ? "יש בקובץ יישומים עם חלקים שלא אישרתם" : "ביישום יש חלקים שלא אישרתם") : n === 1 ? "פריט אחד בחבילה לא אושר" : `${n} פריטים בחבילה לא אושרו`} (מסומנים ב-⚠).</b>`;
       status.innerHTML = msg;
     } catch (e) {
       status.textContent = action === "copy" && e && e.name === "NotAllowedError"
@@ -202,6 +285,6 @@
     buttons.forEach(b => b.disabled = false);
   }
   buttons.forEach(b => b.addEventListener("click", () => make(b.dataset.a, b.dataset.w)));
-  what.addEventListener("change", () => { status.textContent = ""; drawSingleWarn(); });
-  drawList(); drawSingleWarn();
+  what.addEventListener("change", () => { status.textContent = ""; drawSingleWarn(); pickTopic(); });
+  drawList(); drawSingleWarn(); pickTopic();
 })();

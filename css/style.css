@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:fabbdf48ae46 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:aab0b43945d4 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -653,6 +653,13 @@ body.notes-on { padding-bottom: 90px; }
 .bundle-list .bl-warn { color: #b91c1c; background: #fee2e2; border-radius: 8px; padding: 1px 8px; font-size: .9rem; }
 .bundle-list .bl-ok { color: var(--muted); font-size: .9rem; }
 .bundle-list button { font: inherit; min-width: 36px; min-height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; }
+.linked-box { margin: 4px 0 14px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 12px; }
+.linked-box .single-row { margin-top: 0; }
+.linked-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.linked-list label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0; cursor: pointer; }
+.linked-list input { width: 22px; height: 22px; margin: 0; }
+.linked-list .bl-warn { color: #b91c1c; background: #fee2e2; border-radius: 8px; padding: 1px 8px; font-size: .9rem; }
+.linked-list .bl-ok { color: var(--muted); font-size: .9rem; }
 .single-row select { font: inherit; flex: 1; min-width: 200px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--border); background: #fff; }
 
 /* ===== זוג סדור: סוגריים ופסיק מוכנים ===== */
