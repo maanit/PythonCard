@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:7a6e13678171
+// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:a95fb68563c9
 // ===== שאלות בקיאות ועזרי תצוגה =====
 // createQuestion(q, onPass) בונה כרטיס שאלה: הקלדת מספר או בחירה מתוך אפשרויות,
 // עם רמז, משוב מיידי, והצגת פתרון אחרי שני ניסיונות שגויים.
@@ -11,6 +11,14 @@ function renderMath(node) {
       throwOnError: false
     });
   }
+}
+
+// פתרון או הסבר, כל שלב בשורה נפרדת: calcLines("מילים", "\\(חישוב\\)", ...)
+// שורה שכולה חישוב (בלי עברית) מקבלת calc-math: ממורכזת, משמאל לימין ובצבע אחר. לא כותבים "טקסט: \\(חישוב\\)" באותה שורה —
+// הנקודתיים נקראות כמו חילוק, והקריאה קופצת מימין לשמאל ובחזרה.
+function calcLines(...ls) {
+  const isMath = l => /^\\\(/.test(l) && /\\\)$/.test(l) && !/[\u0590-\u05FF]/.test(l);
+  return `<div class="calc-lines">${ls.map(l => `<div${isMath(l) ? ' class="calc-math"' : ""}>${l}</div>`).join("")}</div>`;
 }
 
 // הופך את מה שהתלמיד הקליד למספר. מקבל: 3, -2, 2.5, 1/2
@@ -157,6 +165,8 @@ function createQuestion(q, onPass, alreadyPassed = false) {
       : `<div class="pair-input"><span>(</span><input type="text" class="answer-input" autocomplete="off" aria-label="המספר הראשון, x"><span>,</span><input type="text" class="answer-input" autocomplete="off" aria-label="המספר השני, y"><span>)</span></div>`)
     : q.kind === "expr"
     ? `<input type="text" class="answer-input expr-input" dir="rtl" placeholder="${(q.placeholder || "למשל 3x+2").replace(/למשל (.+)$/, "למשל ⁦$1⁩")}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="הביטוי">${/\^/.test(q.answer) ? `<button type="button" class="btn ghost sq-key" aria-label="חזקה שנייה">²</button>` : ""}`
+    : q.unit   // יחידה ליד התשובה, למשל unit: "%" (מימין לשדה)
+    ? `<span class="answer-unit-wrap"><span class="answer-unit">${q.unit}</span><input type="text" class="answer-input" placeholder="התשובה" autocomplete="off" enterkeyhint="done" aria-label="התשובה"></span>`
     : `<input type="text" class="answer-input" placeholder="התשובה" autocomplete="off" enterkeyhint="done" aria-label="התשובה">`;
 
   const main = `

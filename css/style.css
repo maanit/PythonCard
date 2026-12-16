@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:e66e5b21a559 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:fabbdf48ae46 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -1108,3 +1108,14 @@ svg [role="button"]:focus-visible { outline: 3px solid #2563eb; outline-offset: 
 .block-code .code-title { font-weight: 700; margin-bottom: .4rem; }
 .block-code pre { direction: ltr; text-align: left; background: #1e293b; color: #e2e8f0; border-radius: 12px; padding: 1rem 1.1rem; overflow-x: auto; font: 0.95rem/1.55 Consolas, "Courier New", monospace; margin: 0; }
 .block-code .code-copy { margin-top: .4rem; }
+
+/* ===== פתרונות: כל שלב בשורה נפרדת (<div class="calc-lines"><div>…</div>…</div>) ===== */
+/* שורת הסבר (מילים) ומתחתיה שורת חישוב (class="calc-math"): גופן וצבע אחרים, כדי שהחישוב לא יתערבב בטקסט */
+.calc-lines { display: grid; gap: 4px; margin: 6px 0; line-height: 1.6; }
+.calc-lines .calc-math { direction: ltr; text-align: center; font-size: 1.12em; color: #1e3a8a; margin-bottom: 8px; }
+.calc-lines .calc-math:last-child { margin-bottom: 0; }
+
+/* יחידה ליד שדה התשובה (unit: "%") */
+.answer-unit-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.answer-unit { font-size: 1.3rem; font-weight: 700; color: var(--topic, #1e3a8a); }
+@media (max-width: 720px) { .answer-unit-wrap { display: flex; } .answer-unit-wrap .answer-input { flex: 1; width: auto; } }
