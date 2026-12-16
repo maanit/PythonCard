@@ -1,0 +1,152 @@
+/* ===== עיצוב הרכיבים ביישום "מה יש בתוך ה-ESP32" (גם ב"חומרה, קושחה ותוכנה") ===== */
+/* הבסיס (pc-stage, pc-panel, pc-info, pc-task, pick-svg) מגיע מ-../computer/computer.css */
+
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.seg .btn { margin: 0; }
+.seg .btn.on { background: var(--topic); color: #fff; border-color: var(--topic); }
+.pc-panel .btn { margin: 0; }
+.pm-code { margin: 0; padding: 8px 10px; background: #0f172a; color: #e2e8f0; border-radius: 10px; font: 600 .85rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; text-align: left; min-height: 1.5em; }
+
+/* מכסה המודול */
+.lid-svg .lid { transition: transform .7s ease, opacity .7s ease; }
+.lid-svg .lid.up { transform: translateY(-190px); opacity: 0; pointer-events: none; }
+
+/* ליבות */
+.cores, .sleep { display: flex; flex-direction: column; gap: 10px; }
+.cores-ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.cores-time { font-weight: 700; font-size: 1.1rem; margin-inline-start: auto; }
+.cores-time b { font-size: 1.4rem; color: var(--topic); }
+.lane { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.lane-name { width: 4.4em; font-weight: 700; flex: none; }
+.lane-track { flex: 1; display: flex; gap: 4px; direction: rtl; }
+.job { position: relative; height: 46px; background: #e2e8f0; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.job-fill { position: absolute; inset: 0 0 0 auto; width: 0; }
+.job span { position: relative; font-size: 1.5rem; }
+.lane-track:has(.job:nth-child(2):last-child) { max-width: 50%; }
+.cores-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .9rem; color: var(--muted); }
+.cores-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 4px; vertical-align: -1px; }
+
+/* שעון */
+.clock-main { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.tick-box { text-align: center; }
+.tick-led { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 6px; background: #cbd5e1; border: 4px solid #475569; }
+.tick-led.on { animation: tick .25s ease-out; }
+@keyframes tick { 0% { background: #38bdf8; box-shadow: 0 0 18px #38bdf8; } 100% { background: #cbd5e1; } }
+.tick-n { font-weight: 700; }
+.prog { margin: 0; padding: 8px 10px 8px 14px; background: #fff; border-radius: 12px; list-style-position: inside; min-width: 220px; }
+.prog li { padding: 2px 8px; border-radius: 6px; }
+.prog li.cur { background: var(--info-soft); color: var(--info); font-weight: 700; }
+.clock-sp { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.clock-sp input { flex: 1; min-width: 80px; }
+.pc-stage.clock { align-items: start; }
+.clock-main { background: #fff; border-radius: 14px; padding: 10px; }
+
+/* זיכרון: הגדלה */
+.ram-svg svg { max-height: max(220px, calc(100vh - 480px)); aspect-ratio: 1; width: auto; margin: 0 auto; }
+.zoom-btns { display: flex; gap: 8px; }
+.esp-cell.sel rect { fill: #16a34a; }
+
+/* RAM ופלאש */
+.mem-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-self: stretch; }
+@media (min-width: 761px) { .pc-stage.mem { grid-template-columns: minmax(0, 1fr) 300px; } }
+.mem-box { background: #fff; border-radius: 14px; border: 2px solid #93c5fd; padding: 8px 10px; transition: opacity .3s, filter .3s; }
+.mem-box.flash { border-color: #5eead4; }
+.mem-title { font-weight: 700; color: var(--info); margin-bottom: 6px; }
+.mem-box.flash .mem-title { color: #0f766e; }
+.mem-body { display: flex; flex-direction: column; gap: 4px; min-height: 96px; }
+.var, .file { padding: 4px 8px; border-radius: 8px; background: #f1f5f9; animation: rise .3s; }
+.var.load { color: var(--muted); font-size: .9rem; }
+.var b { color: var(--topic); font-size: 1.15rem; }
+.empty { color: var(--muted); text-align: center; margin: auto; }
+.mem.off .mem-box.ram { filter: grayscale(1); opacity: .6; }
+.mem-ctrl { text-align: center; }
+
+/* רגליים */
+.pins-svg .pm-wire { stroke: #64748b; stroke-width: 5; fill: none; }
+.pins-svg.lit .w2 { stroke: #2563eb; }
+.pins-svg.lit .led-glass { fill: #3b82f6; filter: drop-shadow(0 0 10px #60a5fa); }
+.pins-svg .pm-btn { cursor: pointer; outline: none; }
+.pins-svg .pm-btn .cap { fill: #3b82f6; stroke: #1e3a8a; stroke-width: 3; }
+.pins-svg .pm-btn.down .cap { r: 12; fill: #1d4ed8; }
+.pins-svg .pm-btn:focus-visible .cap { stroke: #38bdf8; stroke-width: 5; }
+.pins-left { display: flex; flex-direction: column; gap: 8px; }
+.pins-left .pc-svg svg { max-height: max(200px, calc(100vh - 560px)); }
+.pm-row { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; background: #fff; border-radius: 12px; padding: 6px 10px; }
+.pm-extra:empty { display: none; }
+.reading b { font-size: 1.2rem; color: var(--topic); }
+
+/* מתח ← מספר */
+.adc-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.adc-in, .adc-out { background: #fff; border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 170px; flex: 1; max-width: 320px; }
+.adc-lbl { color: var(--muted); font-weight: 600; }
+.adc-v { font-size: 1.3rem; margin: 4px 0; }
+.adc-v b, .adc-n { font-size: 2rem; font-weight: 800; color: var(--topic); }
+.adc-range { width: 100%; }
+.adc-arrow { font-size: 2rem; color: var(--muted); }
+.adc-bar { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; direction: ltr; }
+.adc-fill { height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #2563eb); }
+
+/* רדיו */
+.radio-svg .wave { fill: none; stroke: #bae6fd; stroke-width: 5; stroke-linecap: round; opacity: .35; }
+.radio-svg .wave.on { stroke: #0ea5e9; opacity: 1; }
+.radio-svg .rd-cover { opacity: 0; transition: opacity .3s; }
+.radio-svg.covered .rd-cover { opacity: 1; }
+.radio-svg .rd-phone { transition: transform .3s; }
+.radio-svg .bar { fill: #475569; }
+.radio-svg .bar.on { fill: #fff; }
+.rd-dist { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.rd-dist input { flex: 1; }
+
+/* שבב USB */
+.ub-svg .ub-t { font: 600 13px ui-monospace, Consolas, monospace; fill: #0f172a; direction: ltr; unicode-bidi: plaintext; }
+.ub-svg .ub-t.res { fill: #1d4ed8; }
+.ub-svg .ub-wire { stroke: #64748b; stroke-width: 6; fill: none; stroke-linecap: round; }
+.ub-svg .ub-wire.thin { stroke-width: 3; }
+.ub-svg .ub-esp rect { transition: fill .2s; }
+.ub-svg .ub-esp.busy rect { fill: #7dd3fc; }
+.ub-cmds { display: flex; gap: 6px; flex-wrap: wrap; }
+.ub-cmds .btn { font-family: ui-monospace, Consolas, monospace; }
+
+/* שינה עמוקה */
+.sleep { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.sleep-chip { flex: 1; min-width: 240px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; border-radius: 14px; background: #334155; border: 4px solid #94a3b8; }
+.sp-part { padding: 10px 8px; border-radius: 10px; text-align: center; font-weight: 700; background: #38bdf8; color: #0c4a6e; transition: background .4s, color .4s, opacity .4s; }
+.sp-part.keep { background: #5eead4; color: #134e4a; }
+.sleep-chip.asleep .sp-part:not(.keep) { background: #1e293b; color: #64748b; }
+.sleep-side { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px; }
+.sleep-prog { font-weight: 600; }
+
+/* התאמה */
+.match { display: flex; flex-direction: column; gap: 10px; }
+/* שתי עמודות ברשת אחת, כך שהשורות מיושרות */
+.match-cols { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); gap: 6px 12px; }
+.mcol { display: contents; }
+.mcol-title { font-weight: 700; text-align: center; color: var(--topic); }
+.mitem { font: inherit; font-weight: 600; text-align: center; padding: 6px 10px; line-height: 1.35; border-radius: 12px; border: 2px solid var(--border); background: #fff; cursor: pointer; position: relative; }
+.mitem:hover { border-color: #93c5fd; }
+.mitem.sel { border-color: var(--topic); background: var(--topic-soft); }
+.mitem.ok { padding-inline-start: 30px; border-color: var(--success); background: var(--success-soft); cursor: default; color: var(--text); }
+.mitem.ok::before { content: attr(data-n); position: absolute; inset-inline-start: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; background: var(--success); color: #fff; font-size: .75rem; display: grid; place-items: center; }
+.mitem.bad { border-color: var(--error); animation: pc-shake .35s; }
+
+@media (max-width: 560px) {
+  .job { height: 38px; } .job span { font-size: 1.2rem; }
+  .lane-name { width: 3.6em; font-size: .9rem; }
+  .tick-led { width: 48px; height: 48px; }
+  .prog { font-size: .85rem; min-width: 0; }
+  .clock-main { flex-wrap: nowrap; gap: 8px; padding: 6px; }
+  .prog li { padding: 1px 4px; }
+  .mem-body { min-height: 80px; }
+  .adc-in, .adc-out { min-width: 140px; padding: 8px; }
+  .adc-arrow { display: none; }
+  .adc-v b, .adc-n { font-size: 1.6rem; }
+  .ub-svg .ub-t { font-size: 18px; }
+  .sleep-chip { padding: 8px; gap: 6px; }
+  .sp-part { padding: 8px 4px; font-size: .9rem; }
+  .mitem { padding: 6px; font-size: .92rem; }
+  .cores-legend { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lid-svg .lid, .radio-svg .rd-phone { transition: none; }
+  .tick-led.on { animation: none; background: #38bdf8; }
+}
