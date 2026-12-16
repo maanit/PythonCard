@@ -13,7 +13,7 @@
 .bb-hole .h { fill: #64748b; transition: fill .15s; }
 .bb-hole:hover .h { fill: #334155; }
 .bb-hole.hl .h { fill: var(--topic); stroke: #fff; stroke-width: 1; }
-.bb-strips rect { fill: color-mix(in srgb, #f59e0b 30%, transparent); stroke: #d97706; stroke-width: 1.5; pointer-events: none; }
+.bb-strips rect { fill: color-mix(in srgb, #38bdf8 30%, transparent); stroke: #0284c7; stroke-width: 1.5; pointer-events: none; }
 .bb-hole.hl .hit { fill: color-mix(in srgb, var(--topic) 22%, transparent); }
 
 .esp-label { font: 600 7.5px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; pointer-events: none; }
@@ -22,10 +22,10 @@
 .esp-chip { font: 700 18px "Rubik", sans-serif; fill: #475569; text-anchor: middle; }
 .esp-pin { cursor: pointer; }
 .esp-pin .hit { fill: transparent; }
-.esp-pin:hover .hit, .esp-pin.sel .hit { fill: rgba(245, 158, 11, .35); }
+.esp-pin:hover .hit, .esp-pin.sel .hit { fill: rgba(56, 189, 248, .35); }
 .leg { cursor: pointer; }
 .leg .hit { fill: transparent; }
-.leg:hover .hit { fill: rgba(245, 158, 11, .35); }
+.leg:hover .hit { fill: rgba(56, 189, 248, .35); }
 .scr-label { font: 600 7px "Rubik", sans-serif; fill: #e2e8f0; text-anchor: middle; }
 .scr-text { font: 700 22px "Rubik", sans-serif; fill: #38bdf8; text-anchor: middle; }
 .buz-plus { font: 700 13px "Rubik", sans-serif; fill: #f8fafc; text-anchor: middle; }
@@ -35,15 +35,15 @@
 .part.dim { filter: saturate(.25) brightness(1.35) contrast(.7); }
 .wire-hit { fill: none; stroke: transparent; stroke-width: 16px; }
 .wire-glow { fill: none; stroke: transparent; stroke-width: 14px; stroke-linecap: round; }
-.wire.focus .wire-glow { stroke: #f59e0b; opacity: .45; animation: bb-pulse 1.4s ease-in-out infinite; }
+.wire.focus .wire-glow { stroke: #38bdf8; opacity: .45; animation: bb-pulse 1.4s ease-in-out infinite; }
 .part.focus { animation: bb-glow 1.4s ease-in-out infinite; }
 @keyframes bb-pulse { 50% { opacity: .1; } }
-@keyframes bb-glow { 0%, 100% { filter: drop-shadow(0 0 2px #f59e0b) drop-shadow(0 0 6px #f59e0b); } 50% { filter: none; } }
+@keyframes bb-glow { 0%, 100% { filter: drop-shadow(0 0 2px #38bdf8) drop-shadow(0 0 6px #38bdf8); } 50% { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .wire.focus .wire-glow, .part.focus { animation: none; } }
 
 .tag { pointer-events: none; }
-.tag rect { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.5; }
-.tag text { font: 700 10px "Rubik", sans-serif; fill: #92400e; text-anchor: middle; }
+.tag rect { fill: #f0f9ff; stroke: #38bdf8; stroke-width: 1.5; }
+.tag text { font: 700 10px "Rubik", sans-serif; fill: #075985; text-anchor: middle; }
 
 .bb-info { margin: 10px 2px; min-height: 2.6em; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.6; }
 .hole { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
@@ -103,7 +103,7 @@
 @media (prefers-reduced-motion: reduce) { .flip-scene { transition: none; } .ps-pulse { animation: none; } }
 /* החוט שנבחר */
 .has-sel .wire:not(.sel) { opacity: .3; }
-.wire.sel .wire-glow { stroke: #f59e0b; opacity: .7; stroke-width: 18px; }
+.wire.sel .wire-glow { stroke: #38bdf8; opacity: .7; stroke-width: 18px; }
 .bb-info:first-child { margin: 0 2px 8px; }
 .pin-uses { margin: 6px 0 0; padding-inline-start: 1.2em; }
 @media (min-width: 860px) { .pin-uses { columns: 2; column-gap: 28px; } }

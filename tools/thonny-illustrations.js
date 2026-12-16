@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = process.argv[2];
 const F = "Segoe UI, Arial, sans-serif", M = "Consolas, Menlo, monospace";
-const HI = "#f59e0b";
+const HI = "#0ea5e9";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="${F}">

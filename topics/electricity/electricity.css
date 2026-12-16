@@ -20,7 +20,7 @@
 .danger-t { color: #b91c1c; }
 
 /* משימות בשורה אחת */
-.ex-task { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d; font-weight: 600; font-size: .95rem; }
+.ex-task { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #f0f9ff; border: 1.5px solid #7dd3fc; font-weight: 600; font-size: .95rem; }
 .ex-task[hidden] { display: none; }
 .tl-dots { display: inline-flex; gap: 4px; flex: none; }
 .tl-dots i { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0; border: 1px solid #cbd5e1; }
@@ -88,15 +88,15 @@
 .bulb .b-thread { stroke: #4b5563; stroke-width: 1.2; }
 .bulb.out .b-glow, .bulb.out .b-glass, .bulb.out .b-lit, .bulb.out .b-fil { display: none; }
 .bulb.out .b-base { fill: #e5e7eb; stroke-dasharray: 3 2; }
-.bulb[role=button]:hover .b-glass, .bulb[role=button]:focus-visible .b-glass { stroke: #f59e0b; stroke-width: 3; }
-.bulb[role=button]:focus-visible .b-base { stroke: #f59e0b; }
+.bulb[role=button]:hover .b-glass, .bulb[role=button]:focus-visible .b-glass { stroke: #0ea5e9; stroke-width: 3; }
+.bulb[role=button]:focus-visible .b-base { stroke: #0ea5e9; }
 
 /* סוללה */
 .batt .bt-body { fill: #1f2937; }
 .batt .bt-cap { fill: #d97706; }
 .batt .bt-nub { fill: #9ca3af; }
 .batt .bt-sign { font: 700 15px ui-monospace, Consolas, monospace; fill: #fff; text-anchor: middle; pointer-events: none; }
-.batt .bt-v { font: 700 13px ui-monospace, Consolas, monospace; fill: #fde68a; text-anchor: middle; pointer-events: none; }
+.batt .bt-v { font: 700 13px ui-monospace, Consolas, monospace; fill: #bae6fd; text-anchor: middle; pointer-events: none; }
 
 /* נגד */
 .r-body { fill: #e7d3a8; stroke: #a16207; stroke-width: 1.5; }
@@ -104,10 +104,10 @@
 /* מתג */
 .sw .hit { fill: transparent; }
 .sw-pin { fill: #fff; stroke: #475569; stroke-width: 3; }
-.sw-lever { stroke: #b45309; stroke-width: 6; stroke-linecap: round; }
+.sw-lever { stroke: #475569; stroke-width: 6; stroke-linecap: round; }
 .sw .sw-lever { transform-origin: 270px 290px; transform: rotate(-35deg); transition: transform .25s; }
 .closed .sw .sw-lever { transform: none; }
-.sw:hover .sw-lever, .sw:focus-visible .sw-lever { stroke: #f59e0b; }
+.sw:hover .sw-lever, .sw:focus-visible .sw-lever { stroke: #0ea5e9; }
 
 /* סגור או פתוח */
 .cell-bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 2; transition: fill .2s, stroke .2s; }
@@ -153,11 +153,11 @@
 .tri-line { stroke: var(--topic); stroke-width: 3; }
 .tri-k circle { fill: transparent; stroke: transparent; stroke-width: 3; transition: fill .2s; }
 .tri-k:hover circle, .tri-k:focus-visible circle { stroke: var(--topic); }
-.tri-k.sel circle { fill: #fde68a; stroke: #f59e0b; }
+.tri-k.sel circle { fill: #bae6fd; stroke: #0ea5e9; }
 .formula { font-size: 20px !important; fill: var(--topic) !important; }
 
 /* הספק */
-.heat { fill: none; stroke: #f97316; stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.heat { fill: none; stroke: #ef4444; stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
 .ex-svg:not(.reduced) .heat { animation: ex-heat 1.2s ease-in-out infinite alternate; }
 @keyframes ex-heat { to { transform: translateY(-6px); } }
 .stand { fill: #475569; }
@@ -169,9 +169,9 @@
 /* קצר */
 .short-w .hit-line { fill: none; stroke: transparent; stroke-width: 26; }
 .short-w .ghost { fill: none; stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 8 7; stroke-linejoin: round; }
-.short-w:hover .ghost, .short-w:focus-visible .ghost { stroke: #f59e0b; }
-.shorted .short-w .ghost { stroke: #b45309; stroke-width: 5; stroke-dasharray: none; }
-.shorted .w { stroke: #ea580c; animation: ex-hot .6s ease-in-out infinite alternate; }
+.short-w:hover .ghost, .short-w:focus-visible .ghost { stroke: #0ea5e9; }
+.shorted .short-w .ghost { stroke: #dc2626; stroke-width: 5; stroke-dasharray: none; }
+.shorted .w { stroke: #dc2626; animation: ex-hot .6s ease-in-out infinite alternate; }
 .shorted .batt .bt-body { fill: #b91c1c; animation: ex-hot .6s ease-in-out infinite alternate; }
 .shorted .bheat { opacity: 1; }
 .shorted .amp { fill: #b91c1c; }
@@ -179,27 +179,27 @@
 
 /* קצר בסוללה: הנזק הולך וגדל */
 .smoke-w circle { fill: #9ca3af; opacity: 0; }
-.hot1 .w { stroke: #ea580c; }
+.hot1 .w { stroke: #dc2626; }
 .hot2 .smoke-w circle { animation: ex-smoke 1.6s ease-out infinite; }
 .hot3 .batt .bt-body { transform: scaleX(1.25); transform-box: fill-box; transform-origin: center; transition: transform 1s; }
 @keyframes ex-smoke { from { opacity: .8; transform: translateY(6px); } to { opacity: 0; transform: translateY(-26px); } }
 
 /* כיסוי לרווח במתג פתוח */
 .gap { fill: #fff; }
-.home-gap { fill: #fff7ed; }
+.home-gap { fill: #f0f9ff; }
 
 /* קצר בכרטיס: נקודות רק כשהחוט מחובר */
 .ex-svg:not(.shorted) .bw ~ .dots { display: none; }
 
 /* מתג אנכי, ומקום ללחיצה */
 .hit { fill: transparent; }
-.lever { stroke: #b45309; stroke-width: 6; stroke-linecap: round; }
-.part:hover .lever, .part:focus-visible .lever { stroke: #f59e0b; }
+.lever { stroke: #475569; stroke-width: 6; stroke-linecap: round; }
+.part:hover .lever, .part:focus-visible .lever { stroke: #0ea5e9; }
 
 /* ESP32 */
 .board { fill: #1e3a8a; stroke: #0f172a; stroke-width: 2; transition: filter .4s; }
 .esp-chip { fill: #cbd5e1; stroke: #64748b; stroke-width: 2; transition: fill .2s; }
-.thinking .esp-chip { fill: #fde047; }
+.thinking .esp-chip { fill: #38bdf8; }
 .usb { fill: #9ca3af; }
 .pad { fill: #d4d4d8; stroke: #71717a; }
 .pin-n { fill: #fff !important; font-size: 14px !important; }
@@ -210,10 +210,10 @@
 .push .bridge { stroke: #475569; stroke-width: 5; stroke-linecap: round; }
 .push .push-move { transition: transform .08s; }
 .push.down .push-move { transform: translateY(14px); }
-.push:hover .cap, .push:focus-visible .cap { stroke: #facc15; stroke-width: 3; }
+.push:hover .cap, .push:focus-visible .cap { stroke: #38bdf8; stroke-width: 3; }
 .buzz { fill: #111827; }
 .buzz-hole { fill: #374151; }
-.waves { fill: none; stroke: #f59e0b; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.waves { fill: none; stroke: #0ea5e9; stroke-width: 4; stroke-linecap: round; opacity: 0; }
 .beep .waves { animation: ex-wave .35s ease-in-out infinite alternate; }
 @keyframes ex-wave { from { opacity: .25; } to { opacity: 1; } }
 
@@ -232,18 +232,18 @@
 .usboff .reg { animation: none; fill: #7f1d1d; }
 .bw .hit-line { fill: none; stroke: transparent; stroke-width: 26; }
 .bw .ghost { fill: none; stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 8 7; stroke-linejoin: round; }
-.bw:hover .ghost, .bw:focus-visible .ghost { stroke: #f59e0b; }
-.shorted .bw .ghost { stroke: #ea580c; stroke-width: 5; stroke-dasharray: none; }
+.bw:hover .ghost, .bw:focus-visible .ghost { stroke: #0ea5e9; }
+.shorted .bw .ghost { stroke: #dc2626; stroke-width: 5; stroke-dasharray: none; }
 
 /* החשמל בבית */
-.wall { fill: #fff7ed; stroke: #fed7aa; stroke-width: 2; }
+.wall { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 2; }
 .panel-box { fill: #6b7280; stroke: #374151; stroke-width: 2; }
 .mini-brk { fill: #f3f4f6; }
 .light { fill: #fff !important; }
 .plate { fill: #fff; stroke: #cbd5e1; stroke-width: 2; }
 .hitw { fill: none; stroke: transparent; stroke-width: 22; }
 .part { cursor: pointer; outline: none; }
-.part.pair { filter: drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #f59e0b); }
+.part.pair { filter: drop-shadow(0 0 3px #38bdf8) drop-shadow(0 0 6px #38bdf8); }
 .part:focus-visible { filter: drop-shadow(0 0 3px #6366f1); }
 
 /* מפסק ומכשירים */
@@ -251,15 +251,15 @@
 .brk-body { fill: #f9fafb; stroke: #374151; stroke-width: 2; }
 .brk-lever { fill: #16a34a; transition: transform .2s, fill .2s; }
 .tripped .brk-lever { transform: translateY(46px); fill: #dc2626; }
-.brk:hover .brk-body, .brk:focus-visible .brk-body { stroke: #f59e0b; stroke-width: 3; }
+.brk:hover .brk-body, .brk:focus-visible .brk-body { stroke: #0ea5e9; stroke-width: 3; }
 .rail { transition: stroke .3s; }
-.hot .rail { stroke: #ea580c; animation: ex-hot .4s ease-in-out infinite alternate; }
+.hot .rail { stroke: #dc2626; animation: ex-hot .4s ease-in-out infinite alternate; }
 .app { cursor: pointer; outline: none; }
 .app .rung { stroke: #cbd5e1; stroke-width: 4; stroke-dasharray: 6 6; }
-.app.on .rung { stroke: #f59e0b; stroke-dasharray: none; }
+.app.on .rung { stroke: #0ea5e9; stroke-dasharray: none; }
 .tripped .app.on .rung { stroke: #94a3b8; }
 .app .app-box { fill: #fff; stroke: #cbd5e1; stroke-width: 2; transition: fill .2s; }
-.app.on .app-box { fill: #fef9c3; stroke: #f59e0b; }
+.app.on .app-box { fill: #e0f2fe; stroke: #0ea5e9; }
 .tripped .app.on .app-box { fill: #f1f5f9; stroke: #94a3b8; }
 .app.bad .app-box { stroke: #dc2626; stroke-dasharray: 5 3; }
 .app.bad.on .app-box { fill: #fee2e2; }
@@ -283,7 +283,7 @@
 .m-item.ok { cursor: default; animation: ex-pop .35s ease; }
 .m-item.c1 { background: #dbeafe; border-color: #3b82f6; }
 .m-item.c2 { background: #dcfce7; border-color: #22c55e; }
-.m-item.c3 { background: #fef3c7; border-color: #f59e0b; }
+.m-item.c3 { background: #ede9fe; border-color: #8b5cf6; }
 .m-item.c4 { background: #fce7f3; border-color: #ec4899; }
 .ex-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .93rem; }
 .ex-table th, .ex-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }

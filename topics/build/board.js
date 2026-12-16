@@ -36,7 +36,7 @@
   const TOP = ["V5", "CMD", "SD3", "SD2", "G13", "GND", "G12", "G14", "G27", "G26", "G25", "G33", "G32", "G35", "G34", "VN", "VP", "EN", "3V3"];
 
   const CAT = {
-    used:    { color: "#f59e0b", name: "בשימוש בשיעור הזה" },
+    used:    { color: "#0ea5e9", name: "בשימוש בשיעור הזה" },
     power:   { color: "#dc2626", name: "חשמל" },
     gnd:     { color: "#111827", name: "אדמה (GND)" },
     gpio:    { color: "#16a34a", name: "רגל רגילה (GPIO)" },
@@ -614,11 +614,11 @@
       [[120, 40], [200, 40], [120, 230], [200, 230]].forEach(([x, y]) => { s += `<rect x="${x - 8}" y="${y - 15}" width="16" height="30" rx="3" fill="#94a3b8"/>`; });
       s += `<rect x="85" y="55" width="150" height="160" rx="10" fill="#374151" stroke="#111827" stroke-width="3"/>`;
       // שני פסי המתכת
-      const on = pressed ? "#f59e0b" : "#cbd5e1";
+      const on = pressed ? "#0ea5e9" : "#cbd5e1";
       s += `<rect x="112" y="40" width="16" height="190" rx="4" fill="${on}" opacity=".95"/>`;
       s += `<rect x="192" y="40" width="16" height="190" rx="4" fill="${on}" opacity=".95"/>`;
       s += `<circle class="plunger" cx="160" cy="135" r="${pressed ? 40 : 44}" fill="${pressed ? "#1f2937" : "#111827"}" stroke="#6b7280" stroke-width="4"/>`;
-      if (pressed) s += `<rect x="120" y="125" width="80" height="20" rx="5" fill="#f59e0b"/>`;
+      if (pressed) s += `<rect x="120" y="125" width="80" height="20" rx="5" fill="#0ea5e9"/>`;
       s += `</g>`;
       svg.innerHTML = s;
       const both = rotated;   // בסיבוב, כל פס מחבר את שתי העמודות
@@ -663,7 +663,7 @@
     function draw() {
       let s = `<rect x="${u(x1 - 0.5)}" y="0" width="${u(x19 - x1 + 1)}" height="${u(1)}" fill="#111827"/>`;
       for (let c = 1; c <= 19; c++) s += `<rect x="${u(COL_X(c) - 0.13)}" y="${u(1)}" width="${u(0.26)}" height="${u(2.8)}" fill="#d4a017"/>`;
-      if (!onPin) s += `<circle class="ps-pulse" cx="${u(x19)}" cy="${u(2.4)}" r="${u(1.1)}" fill="none" stroke="#f59e0b" stroke-width="4"/>`;
+      if (!onPin) s += `<circle class="ps-pulse" cx="${u(x19)}" cy="${u(2.4)}" r="${u(1.1)}" fill="none" stroke="#0ea5e9" stroke-width="4"/>`;
       s += `<g class="tag"><rect x="${u(x19 - 3.6)}" y="${u(1.9)}" width="${u(2.2)}" height="${u(1)}" rx="4"/>${mtext(x19 - 2.5, 2.65, "3V3", "")}</g>`;
       s += `<g class="tag warn"><rect x="${u(x1 + 1.3)}" y="${u(1.9)}" width="${u(1.8)}" height="${u(1)}" rx="4"/>${mtext(x1 + 2.2, 2.65, "V5", "")}</g>`;
       const cb = conY + 2.4, d = `M${u(x19)} ${u(cb)} C${u(x19)} ${u(cb + 1.4)} ${u(x19 + 1.8)} ${u(cb + 1.4)} ${u(x19 + 1.8)} ${u(cb - 1)} S${u(ESP.x1 + 0.1)} ${u(1.2)} ${u(ESP.x1 + 0.1)} 0`;   // עולה מחוץ לכרטיס, לא דרכו
