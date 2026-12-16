@@ -1,0 +1,120 @@
+/* ===== עיצוב הרכיבים ביישום "חומרה, קושחה ותוכנה" ===== */
+/* הבסיס מגיע מ-../computer/computer.css ומ-../esp32-inside/esp.css */
+
+.pc-stage { align-items: start; }
+
+/* תוכניות */
+.prg-left { display: grid; grid-template-columns: minmax(150px, 280px) minmax(0, 1fr); gap: 10px; align-items: start; }
+.prg-card svg { max-height: 260px; }
+.prg-led { fill: #bfdbfe; stroke: #e2e8f0; stroke-width: 2; transition: fill .08s; }
+.prg-led.on { fill: #3b82f6; filter: drop-shadow(0 0 8px #60a5fa); }
+.prg-btn { cursor: pointer; outline: none; }
+.prg-btn .cap { fill: #3b82f6; stroke: #1e3a8a; stroke-width: 3; }
+.prg-btn.down .cap { r: 11; fill: #1d4ed8; }
+.prg-code { font-size: .8rem; }
+.prg-list { display: flex; flex-direction: column; gap: 6px; }
+.prg-list .btn.on { background: var(--topic); color: #fff; border-color: var(--topic); }
+
+/* כרטיסים */
+.cp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cp-card { font: inherit; background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cp-card:hover { border-color: #93c5fd; }
+.cp-card.seen { border-color: #93c5fd; }
+.cp-card.sel { border-color: var(--topic); background: var(--topic-soft); }
+.cp-icon { font-size: 2.2rem; line-height: 1.1; }
+.cp-name { font-weight: 700; font-size: .95rem; }
+
+/* עדכון קושחה */
+.fw { display: flex; flex-direction: column; gap: 12px; align-items: center; background: #fff; border-radius: 14px; padding: 14px; }
+.fw-dev { display: flex; align-items: center; gap: 12px; }
+.fw-chip { width: 90px; height: 90px; border-radius: 8px; background: #cbd5e1; border: 4px solid #475569; display: grid; place-items: center; font-weight: 800; transition: background .3s; }
+.fw-dev.ok .fw-chip { background: #bbf7d0; border-color: var(--success); }
+.fw-dev.broken .fw-chip { background: var(--error-soft); border-color: var(--error); }
+.fw-state { font-weight: 700; font-size: 1.1rem; }
+.fw-dev.broken .fw-state { color: var(--error); }
+.fw-dev.ok .fw-state { color: var(--success); }
+.fw-bar { position: relative; width: 100%; max-width: 360px; height: 26px; background: #e2e8f0; border-radius: 13px; overflow: hidden; direction: ltr; }
+.fw-fill { height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #2563eb); }
+.fw-pct { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.fw-rom { padding: 6px 12px; border-radius: 10px; background: #ede9fe; color: #5b21b6; font-weight: 700; }
+.fw-rom.busy { box-shadow: 0 0 0 3px #a78bfa; }
+.fw-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* שכבות */
+.lay-stack { display: flex; flex-direction: column; gap: 6px; }
+.lay { font: inherit; border: 2px solid transparent; border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: #fff; text-align: start; transition: transform .2s, box-shadow .2s; }
+.lay b { font-size: 1.1rem; }
+.lay span { font-size: .9rem; opacity: .95; }
+.lay-apps { background: #0ea5e9; }
+.lay-os { background: #2563eb; }
+.lay-fw { background: #7c3aed; }
+.lay-hw { background: #334155; }
+.lay.sel { transform: scale(1.03); box-shadow: 0 0 0 3px #fff, 0 0 0 6px #38bdf8; }
+
+/* חלוקת זמן */
+.ts { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 12px; }
+.ts-core { width: 92px; height: 92px; flex: none; border-radius: 10px; background: #cbd5e1; border: 4px solid #475569; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; }
+.ts-now { font-size: 2rem; }
+.ts-apps { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ts-app { display: grid; grid-template-columns: auto 5em 1fr; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; opacity: .55; transition: opacity .1s, background .1s; }
+.ts-app.run { opacity: 1; background: var(--info-soft); }
+.ts-icon { font-size: 1.5rem; }
+.ts-bar { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; direction: ltr; }
+.ts-fill { height: 100%; width: 0; background: #2563eb; }
+
+/* הדלקת מחשב */
+.pcb { display: grid; grid-template-columns: 180px 1fr; gap: 12px; align-items: start; }
+.pcb-screen { aspect-ratio: 4 / 3; border-radius: 10px; background: #0f172a; border: 6px solid #334155; display: grid; place-items: center; color: #e2e8f0; font: 700 1rem ui-monospace, Consolas, monospace; text-align: center; padding: 6px; direction: ltr; }
+.pcb-screen.win { background: #2563eb; color: #fff; }
+.pcb-screen.err .pcb-msg { color: #fca5a5; }
+.pcb-steps { margin: 0; padding: 8px 10px; padding-inline-start: 28px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
+.pcb-steps li { color: var(--muted); padding: 2px 6px; border-radius: 6px; }
+.pcb-steps li.cur { color: var(--info); background: var(--info-soft); font-weight: 700; }
+.pcb-steps li.ok { color: var(--text); }
+.pcb-steps li.ok::marker { color: var(--success); }
+.pcb-steps li.bad { color: var(--error); background: var(--error-soft); font-weight: 700; }
+
+/* סידור */
+.ord { display: flex; flex-direction: column; gap: 10px; }
+.ord-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ord-col ol { margin: 0; padding: 8px 10px; padding-inline-start: 28px; background: #fff; border-radius: 12px; min-height: 3em; display: flex; flex-direction: column; gap: 4px; }
+.ord-done li { animation: rise .3s; font-weight: 600; }
+.ord-side ol { background: var(--info-soft); }
+.ord-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ord-pool .mitem { flex: 0 1 auto; }
+
+/* מנהלי התקן */
+.drv { display: flex; gap: 12px; align-items: stretch; background: #fff; border-radius: 14px; padding: 12px; }
+.drv-os { flex: none; width: 96px; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 800; display: grid; place-items: center; text-align: center; }
+.drv-rows { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.drv-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.drv-slot { min-width: 7em; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; font-weight: 700; font-size: .9rem; text-align: center; }
+.drv-row.ok .drv-slot { background: #ccfbf1; color: #0f766e; }
+.drv-slot .btn { margin: 0; padding: 4px 10px; font-size: .85rem; }
+.drv-line { height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, #cbd5e1 0 8px, transparent 8px 14px); }
+.drv-row.ok .drv-line { background: repeating-linear-gradient(90deg, #38bdf8 0 8px, transparent 8px 14px); }
+.drv-row.flow .drv-line { animation: drv-flow .5s linear 3; }
+@keyframes drv-flow { to { background-position: -28px 0; } }
+.drv-row.fail .drv-dev { animation: pc-shake .35s; color: var(--error); }
+.drv-dev { font-weight: 700; white-space: nowrap; }
+.drv-btns { display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 560px) {
+  .prg-left { grid-template-columns: 120px minmax(0, 1fr); }
+  .prg-code { font-size: .68rem; padding: 6px; }
+  .prg-list { flex-direction: row; flex-wrap: wrap; }
+  .prg-list .btn { flex: 1 1 30%; padding: 6px 4px; }
+  .cp-icon { font-size: 1.8rem; }
+  .cp-name { font-size: .85rem; }
+  .lay { padding: 8px 10px; }
+  .lay b { font-size: 1rem; }
+  .ts-core { width: 70px; height: 70px; font-size: .7rem; }
+  .ts-app { grid-template-columns: auto 4.2em 1fr; padding: 4px; }
+  .pcb { grid-template-columns: 1fr; gap: 6px; }
+  .pcb-screen { aspect-ratio: auto; height: 54px; font-size: .85rem; border-width: 4px; }
+  .pcb-steps { font-size: .85rem; }
+  .drv { flex-direction: column; }
+  .drv-os { width: auto; padding: 6px; }
+  .drv-dev { white-space: normal; font-size: .9rem; }
+  .drv-btns { flex-direction: row; flex-wrap: wrap; }
+}
