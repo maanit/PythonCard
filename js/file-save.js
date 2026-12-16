@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/file-save.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3e40eed225df
+// ⚠ נוצר אוטומטית מ-dev/engine/js/file-save.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:3524f16cba2c
 // ===== שמירת קובץ של האתר מתוך הדפדפן (למורה בלבד) =====
 // משמש את דף הניהול (site.js) ואת סימוני האישור (approvals.json).
 // כרום חוסם שמירה מדף אינטרנט לקבצי .js ("Aborted due to security policy"), ובניסיון כזה הקובץ המקורי נמחק.
@@ -29,6 +29,7 @@ const FileSave = (() => {
   const keyOf = name => name.replace(/\.js$/, "");
   const loadHandle = name => idb("readonly", st => st.get(keyOf(name))).catch(() => null);
   const saveHandle = (name, h) => idb("readwrite", st => st.put(h, keyOf(name))).catch(() => {});
+  const forgetHandle = name => { handles[name] = null; return idb("readwrite", st => st.delete(keyOf(name))).catch(() => {}); };
 
   async function getFile(name, forceChoose) {
     if (!forceChoose) {
@@ -40,7 +41,7 @@ const FileSave = (() => {
       }
     }
     const [h] = await window.showOpenFilePicker({
-      id: "pycard-" + keyOf(name),
+      id: ("pycard-" + keyOf(name)).replace(/[^\w-]/g, "_").slice(0, 32),   // כרום: רק אותיות, ספרות, - ו-_, עד 32 תווים (נקודה = TypeError)
       types: [{ description: name, accept: { "application/json": [".json"] } }]
     });
     if (h.name !== name) throw new Error("wrong-file");
@@ -74,6 +75,12 @@ const FileSave = (() => {
         if (err && err.name === "AbortError") { status("השמירה בוטלה."); return false; }
         if (err && err.message === "wrong-file") { status(`נבחר קובץ אחר. צריך לבחור את הקובץ <b>${name}</b> בתיקייה PythonCard.`); handles[name] = null; return false; }
         if (err && err.message === "no-permission") { status("לא ניתנה הרשאה לשמור בקובץ."); return false; }
+        // הקובץ שהדפדפן זכר כבר לא זמין (למשל הוחלף או הועבר): שוכחים אותו ומבקשים לבחור שוב.
+        // לא עוברים להורדה: הורדה יוצרת עותק חדש (למשל "approvals (1).json") במקום לשמור בקובץ של האתר.
+        await forgetHandle(name);
+        if (!forceChoose) return save(name, text, status, true);
+        status(`לא הצלחתי לשמור בקובץ <b>${name}</b> (${(err && (err.name || err.message)) || "שגיאה"}). נסו שוב, ובחרו את הקובץ בתיקייה PythonCard.`);
+        return false;
       }
     }
     // גיבוי: הורדת הקובץ
