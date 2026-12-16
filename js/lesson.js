@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:37fda7c55e53
+// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:4ed2f0c08c7c
 // ===== מנוע השיעור =====
 // כל שלב הוא עמוד נפרד וקצר. עוברים בין עמודים בכפתורים "הקודם" / "הבא",
 // וכל עמוד נפתח מלמעלה.
@@ -155,6 +155,7 @@
       ${step.footnotes ? `<aside class="footnotes"><ol>${step.footnotes.map(f => `<li><b>${f.term}</b>: ${f.html}</li>`).join("")}</ol></aside>` : ""}`;
     stage.appendChild(card);
     renderMath(card.querySelector(".step-title"));
+    if (step.footnotes) renderMath(card.querySelector(".footnotes"));
     if (typeof Site !== "undefined") Site.approve(card.querySelector(".step-kicker"), {
       key: `step:${topicId}/${step.id}`, label: `${lesson.title}, שלב ${i + 1}`, hash: () => Approvals.hash(step), place: "append" });
     if (preview) Notes.attach(card.querySelector(".step-title"), {
