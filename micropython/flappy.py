@@ -22,13 +22,15 @@ buzzer = PWM(Pin(23))
 buzzer.duty_u16(0)
 
 # --- אפשר לשנות ---
-GRAVITY = 0.35     # כמה מהר הציפור נופלת
-FLAP = -2.6        # כמה חזק הציפור קופצת (מספר שלילי = למעלה)
-SPEED = 2          # כמה נקודות זזים הצינורות בכל תמונה
-GAP = 26           # גובה הפתח בין הצינורות
+# המהירויות בנקודות (פיקסלים) לשנייה. במסך 128 נקודות לרוחב ו-64 לגובה.
+GRAVITY = 220      # כמה מהר הציפור מאיצה כלפי מטה
+FLAP = -75         # מהירות הקפיצה (מספר שלילי = למעלה)
+MAX_FALL = 80      # המהירות הכי גדולה בנפילה
+SPEED = 35         # המהירות של הצינורות
+GAP = 28           # גובה הפתח בין הצינורות
 PIPE_W = 10        # רוחב צינור
 SPACE = 64         # המרחק בין צינור לצינור
-FRAME_MS = 35      # כמה זמן נמשכת כל תמונה (אלפיות שנייה)
+FRAME_MS = 30      # כמה זמן נמשכת כל תמונה, לכל הפחות (אלפיות שנייה)
 
 BIRD_X = 24
 BIRD = [            # הציפור: 1 = נקודה דולקת
@@ -95,11 +97,16 @@ def screen(lines):
 def play():
     y = 28.0
     vy = 0.0
+    last = time.ticks_ms()
     pipes = [new_pipe(128), new_pipe(128 + SPACE)]
     score = 0
     was_pressed = False
     while True:
         start = time.ticks_ms()
+        dt = time.ticks_diff(start, last) / 1000      # כמה שניות עברו מהתמונה הקודמת
+        last = start
+        if dt > 0.1:
+            dt = 0.1
 
         # הלחצן: קופצים רק ברגע הלחיצה, לא כל עוד מחזיקים
         pressed = button.value() == 0
@@ -109,10 +116,10 @@ def play():
         was_pressed = pressed
 
         # תנועה
-        vy += GRAVITY
-        y += vy
+        vy = min(vy + GRAVITY * dt, MAX_FALL)
+        y += vy * dt
         for p in pipes:
-            p[0] -= SPEED
+            p[0] -= SPEED * dt
             if not p[2] and p[0] + PIPE_W < BIRD_X:       # עברנו את הצינור
                 p[2] = True
                 score += 1
@@ -127,8 +134,8 @@ def play():
         # ציור
         oled.fill(0)
         for x, top, _ in pipes:
-            oled.fill_rect(x, 0, PIPE_W, top, 1)
-            oled.fill_rect(x, top + GAP, PIPE_W, 64 - top - GAP, 1)
+            oled.fill_rect(int(x), 0, PIPE_W, top, 1)
+            oled.fill_rect(int(x), top + GAP, PIPE_W, 64 - top - GAP, 1)
         draw_bird(y)
         oled.fill_rect(104, 0, 24, 9, 0)
         oled.text(str(score), 106, 1)
