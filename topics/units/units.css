@@ -1,0 +1,77 @@
+/* ===== עיצוב הרכיבים ביישום "יחידות" ===== */
+/* הבסיס (pc-stage, pc-panel, pc-info, pc-task, seg) מגיע מ-../computer/computer.css ו-../esp32-inside/esp.css */
+
+.un-box { background: #fff; border-radius: 14px; padding: 14px; display: grid; gap: 12px; align-content: center; min-height: 240px; }
+.un-lbl { font-weight: 700; font-size: .9rem; color: var(--muted); margin-bottom: -4px; }
+.un-btns { display: flex; gap: 8px; }
+.pc-panel .seg .btn small { display: block; font-size: .75rem; opacity: .8; }
+.pc-panel .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pc-panel .seg2 .btn { flex-direction: column; padding: 4px 6px; min-height: 0; line-height: 1.25; font-size: .85rem; }
+.hz-jumps .btn small { display: block; font-size: .7rem; }
+
+/* 1. שמות של מספרים */
+.pf-grid rect, .pf-single rect { fill: #dbeafe; }
+.pf-grid rect.one, .pf-single rect.one { fill: #1d4ed8; }
+.pf-grid { transform-box: view-box; transform-origin: 20px 14px; }
+.pf-grid.in { animation: un-zoom .6s ease-out; }
+@keyframes un-zoom { from { transform: scale(12); opacity: .3; } }
+.un-ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.un-ladder li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 10px; border-radius: 8px; color: var(--muted); }
+.un-ladder li.on { background: var(--topic); color: #fff; }
+.un-ladder span { font-variant-numeric: tabular-nums; }
+
+/* 2. ביט ובית */
+.un-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 52px)); gap: 6px; justify-content: center; }
+.un-bit { aspect-ratio: 1; border-radius: 50%; border: 3px solid #334155; background: #e2e8f0; cursor: pointer; padding: 0; }
+.un-bit.on { background: #38bdf8; box-shadow: 0 0 14px #38bdf8; }
+.un-eq { text-align: center; }
+.un-word { font: 700 1.4rem "Rubik", sans-serif; padding: 6px 12px; border: 2px solid var(--topic); border-radius: 12px; width: 100%; box-sizing: border-box; }
+.un-wordbytes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 2.6em; }
+.un-ch { display: grid; justify-items: center; padding: 4px 8px; border-radius: 10px; background: #e0f2fe; }
+.un-ch b { font-size: 1.3rem; }
+.un-ch i { font-style: normal; color: #0369a1; letter-spacing: 2px; }
+.un-ch.multi { background: #ede9fe; }
+.un-ch.multi i { color: #6d28d9; }
+
+/* 3. כמה נכנס */
+.st-out { text-align: center; }
+.st-icons { font-size: 1.5rem; line-height: 1.3; word-break: break-all; min-height: 2.6em; }
+.st-big { font-size: 1.15rem; }
+.st-big b { font-size: 1.6rem; color: var(--topic); }
+.st-calc { color: #1e3a8a; font-size: 1.05rem; }
+
+/* 4. הרץ, ו-7. מילי ומיקרו: נורה כחולה */
+.hz-led { fill: #e2e8f0; stroke: #334155; stroke-width: 5; }
+.hz-led.on { fill: #38bdf8; }
+.hz-glow { fill: #38bdf8; opacity: 0; }
+.hz-glow.on { opacity: .35; }
+.hz-led.steady.on { fill: #7dd3fc; }
+.hz-count { font-size: 22px; }
+.un-range { display: flex; align-items: center; gap: 8px; }
+.un-range input { flex: 1; }
+.sm-out { font-size: 40px; fill: var(--topic); }
+.un-cmds { display: grid; gap: 6px; }
+.un-cmds .btn { margin: 0; justify-content: flex-start; }
+
+/* 5. מהירות העברה */
+.br-track { position: relative; height: 54px; border-radius: 27px; background: #e2e8f0; overflow: hidden; }
+.br-fill { height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #2563eb); }
+.br-file { position: absolute; top: 8px; font-size: 1.8rem; }
+.br-time { font-size: 1.3rem; text-align: center; }
+.br-time b { color: var(--topic); }
+.br-calc { line-height: 1.7; }
+
+/* 6. מפת החיבורים */
+.pc-svg .dev { fill: #e0f2fe; stroke: #0369a1; stroke-width: 2; }
+.pc-svg .dev.in { fill: #334155; stroke: #94a3b8; }
+.pc-svg .lk { fill: none; stroke: #64748b; stroke-width: 8; stroke-linecap: round; pointer-events: none; }
+.pc-svg .lk.air { stroke-dasharray: 4 12; }
+.pc-svg .lk-hit { fill: none; stroke: transparent; stroke-width: 30; cursor: pointer; }
+.pc-svg .part:hover .lk, .pc-svg .part:focus-visible .lk { stroke: #38bdf8; }
+.pc-svg .part.sel .lk { stroke: #2563eb; stroke-width: 11; }
+.lm-ruler { display: grid; gap: 4px; }
+.lm-row { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: .85rem; }
+.lm-row i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #2563eb, #38bdf8); }
+
+@media (max-width: 760px) { .un-box { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .pf-grid.in { animation: none; } }

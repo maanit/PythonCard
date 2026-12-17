@@ -71,14 +71,14 @@
 
   // ---------- 1. סיור בכרטיס ----------
   const TOUR = {
-    module: { name: "המודול (ESP32-WROOM-32)", text: "זה המחשב עצמו. מתחת למכסה המתכת יש השבב ESP32 (המעבד והזיכרון), זיכרון פלאש וגביש. בקצה יש אנטנה. בעמוד הבא נציץ מתחת למכסה." },
-    usb: { name: "שקע USB", text: "מכאן מגיעים לכרטיס החשמל (5 וולט) והתוכניות מהמחשב. במחשב אלה שני חיבורים נפרדים: חשמל ו-USB." },
-    usbchip: { name: "שבב ה-USB (CP2102 או CH340)", text: "מתרגם בין ה-USB של המחשב לבין השבב ESP32, שלא מדבר USB. בכל כרטיס אחד מהשניים, תלוי ביצרן." },
-    reg: { name: "מוריד המתח", text: "מקבל 5 וולט מה-USB ומוציא 3.3 וולט, המתח שהשבב עובד בו. במחשב ספק הכוח עושה עבודה דומה." },
-    en: { name: "לחצן EN", text: "מאתחל את הכרטיס (Reset): התוכנית מתחילה לרוץ מההתחלה." },
-    boot: { name: "לחצן BOOT", text: "מי שמחזיק אותו כשהכרטיס מתאתחל, מכניס אותו למצב שבו הוא מקבל תוכנה חדשה מהמחשב. בשימוש רגיל לא צריך אותו." },
-    led: { name: "נורות קטנות", text: "האדומה נדלקת כשיש חשמל. בהרבה כרטיסים יש גם נורה כחולה שמחוברת לרגל 2, ותוכנית יכולה להדליק אותה." },
-    pins: { name: "רגליים", text: "38 רגליים, 19 בכל צד. דרכן מחברים לכרטיס רכיבים: לחצן, זמזם, מסך." }
+    module: { name: "המודול (Module): ESP32-WROOM-32", text: "זה המחשב עצמו. מתחת למכסה המתכת יש השבב ESP32 (המעבד והזיכרון), זיכרון פלאש וגביש. בקצה יש אנטנה. בעמוד הבא נציץ מתחת למכסה." },
+    usb: { name: "שקע USB (USB Port)", text: "מכאן מגיעים לכרטיס החשמל (5 וולט) והתוכניות מהמחשב. במחשב אלה שני חיבורים נפרדים: חשמל ו-USB." },
+    usbchip: { name: "שבב ה-USB (USB Chip)", text: "מתרגם בין ה-USB של המחשב לבין השבב ESP32, שלא מדבר USB." },
+    reg: { name: "מוריד המתח (Voltage Regulator)", text: "מקבל 5 וולט מה-USB ומוציא 3.3 וולט, המתח שהשבב עובד בו. במחשב ספק הכוח עושה עבודה דומה." },
+    en: { name: "לחצן EN: איפוס (Reset)", text: "מאתחל את הכרטיס, כמו ניתוק וחיבור של החשמל: התוכנית מתחילה לרוץ מההתחלה. מתי לוחצים עליו? למשל:<br>• התוכנית נתקעה ולא מגיבה.<br>• העליתם <code>main.py</code> חדש, ורוצים שירוץ מההתחלה.<br>• Thonny לא מצליח להתחבר לכרטיס." },
+    boot: { name: "לחצן BOOT: מצב התקנה", text: "צריך אותו רק כשמתקינים מחדש את MicroPython על הכרטיס, ורק אם ההתקנה לא מצליחה לבד: מחזיקים את BOOT, לוחצים על EN ומשחררים, ואז משחררים את BOOT. כך הכרטיס מוכן לקבל תוכנה חדשה. כשכותבים ומריצים תוכניות בפייתון, לא צריך אותו." },
+    led: { name: "נורות קטנות (LED)", text: "האדומה נדלקת כשיש חשמל. בהרבה כרטיסים יש גם נורה כחולה שמחוברת לרגל 2, ותוכנית יכולה להדליק אותה." },
+    pins: { name: "רגליים (Pins)", text: "38 רגליים, 19 בכל צד. דרכן מחברים לכרטיס רכיבים: לחצן, זמזם, מסך." }
   };
   function boardSvg() {
     const holes = y => Array.from({ length: 19 }, (_, i) => `<circle cx="${92 + i * 26.5}" cy="${y}" r="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`).join("");
@@ -99,19 +99,34 @@
       ${part("boot", `<rect x="526" y="152" width="40" height="34" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="546" cy="169" r="9" fill="#334155"/><text x="508" y="175" class="lbl small light" text-anchor="end">BOOT</text>`, "לחצן BOOT")}
       ${part("led", `<rect x="416" y="72" width="18" height="11" rx="2" fill="#ef4444"/><rect x="416" y="182" width="18" height="11" rx="2" fill="#3b82f6"/>`, "נורות")}`;
   }
+  // קודם סיור מודרך: כפתור "החלק הבא" עובר על כל החלקים לפי הסדר. רק אחרי שראו את כולם — משימות "מצאו את..."
   Widgets["esp-tour"] = (container, cfg, done, alreadyDone) => {
-    const { show } = picker(container, svgWrap("0 26 640 208", boardSvg(), "כרטיס ESP32", "pick-svg"), cfg, done, alreadyDone, TOUR,
-      "לחצו על חלק בכרטיס.");
-    onPick(container, k => show(k));
+    const ORDER = ["module", "usb", "usbchip", "reg", "en", "boot", "led", "pins"];
+    const tourTask = { text: "סיור: לחצו על \"החלק הבא\" עד שתראו את כל החלקים", k: "all" };
+    const tc = Object.assign({}, cfg, { tasks: [tourTask, ...(cfg.tasks || [])] });
+    const { show, info, update } = picker(container, svgWrap("0 26 640 208", boardSvg(), "כרטיס ESP32", "pick-svg"), tc, done, alreadyDone, TOUR,
+      "לחצו על \"החלק הבא\", ונעבור יחד על כל החלקים בכרטיס.",
+      `<button type="button" class="btn small next-part">▶ החלק הבא</button>`);
+    const btn = container.querySelector(".next-part"), seen = new Set();
+    let at = -1;
+    const visit = k => {
+      seen.add(k); show(k);
+      const all = seen.size === ORDER.length;
+      btn.textContent = all ? "▶ שוב מההתחלה" : `▶ החלק הבא (${seen.size} מתוך ${ORDER.length})`;
+      if (update) update(t => t.k === "all" ? all : t.k === k);
+      if (all && seen.size === ORDER.length && !visit.told) { visit.told = true; info.insertAdjacentHTML("beforeend", "<br><br>✓ ראיתם את כל החלקים. עכשיו בואו נבדוק מה זכרתם."); }
+    };
+    btn.addEventListener("click", () => { at = (at + 1) % ORDER.length; visit(ORDER[at]); });
+    onPick(container, k => { at = ORDER.indexOf(k); visit(k); });
   };
 
   // ---------- 2. מתחת למכסה ----------
   const LID = {
-    lid: { name: "מכסה מתכת", text: "מגן על הרכיבים מהפרעות של גלי רדיו. בכרטיס אמיתי הוא מולחם, ואין לפתוח אותו. לחצו על הכפתור כדי להרים אותו בשרטוט." },
-    chip: { name: "השבב ESP32", text: "בתוכו: מעבד עם שתי ליבות, זיכרון עבודה (RAM), זיכרון ROM, ורדיו ל-WiFi ול-Bluetooth. במחשב אלה חלקים נפרדים." },
-    flash: { name: "זיכרון פלאש", text: "בדרך כלל 4MB. שומר את MicroPython ואת הקבצים שלכם, גם כשאין חשמל. כמו הדיסק (SSD) במחשב." },
-    xtal: { name: "גביש (40MHz)", text: "רוטט 40 מיליון פעמים בשנייה, בקצב קבוע מאוד. לפיו השבב קובע את הקצב שבו הוא עובד, כמו מטרונום. גם במחשב יש גבישים." },
-    antenna: { name: "אנטנה", text: "הקו המתפתל משדר וקולט גלי רדיו של WiFi ו-Bluetooth. היא בקצה, מחוץ למכסה, כי מתכת חוסמת גלי רדיו." }
+    lid: { name: "מכסה מתכת (Shield)", text: "מגן על הרכיבים מהפרעות של גלי רדיו. בכרטיס אמיתי הוא מולחם, ואין לפתוח אותו. לחצו על הכפתור כדי להרים אותו בשרטוט." },
+    chip: { name: "השבב (Chip) ESP32", text: "בתוכו:<br>• מעבד (Processor) עם שתי ליבות.<br>• זיכרון עבודה: RAM, ראשי תיבות של Random Access Memory, זיכרון גישה אקראית. המעבד יכול לקרוא ולכתוב בכל מקום בו.<br>• ROM, ראשי תיבות של Read-Only Memory, זיכרון לקריאה בלבד. בו התוכנה שמפעילה את השבב כשהוא נדלק, ואי אפשר לשנות אותה.<br>• רדיו ל-WiFi ול-Bluetooth.<br>במחשב אלה חלקים נפרדים." },
+    flash: { name: "זיכרון פלאש (Flash)", text: "בדרך כלל 4MB. שומר את MicroPython ואת הקבצים שלכם, גם כשאין חשמל. כמו הדיסק (SSD) במחשב." },
+    xtal: { name: "גביש קוורץ (Crystal), 40MHz", text: "חתיכה קטנה של <b>קוורץ</b>, מינרל שנמצא גם בחול. כשמעבירים בה חשמל היא רוטטת 40 מיליון פעמים בשנייה, בקצב קבוע מאוד. לפיו השבב קובע את הקצב שבו הוא עובד, כמו מטרונום. גם במחשב יש גבישים." },
+    antenna: { name: "אנטנה (Antenna)", text: "הקו המתפתל משדר וקולט גלי רדיו של WiFi ו-Bluetooth. היא בקצה, מחוץ למכסה, כי מתכת חוסמת גלי רדיו." }
   };
   Widgets["esp-lid"] = (container, cfg, done, alreadyDone) => {
     const caps = [[180, 70], [180, 210], [430, 210], [520, 70], [520, 210], [260, 214]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="9" rx="1" fill="#94a3b8"/>`).join("");
@@ -153,14 +168,14 @@
   Widgets["cores"] = (container, cfg, done, alreadyDone) => {
     container.innerHTML = `<div class="cores">
       <div class="cores-ctrl">
-        <div class="seg" role="group" aria-label="מספר ליבות"><button type="button" class="btn ghost small on" data-n="1">ליבה אחת</button><button type="button" class="btn ghost small" data-n="2">שתי ליבות</button></div>
+        <div class="seg" role="group" aria-label="מספר ליבות"><button type="button" class="btn ghost small on" data-n="1">ליבה אחת (1 Core)</button><button type="button" class="btn ghost small" data-n="2">שתי ליבות (2 Cores)</button></div>
         <button type="button" class="btn small go">▶ הפעלה</button>
         <div class="cores-time">זמן: <b>0</b></div>
       </div>
       <div class="cores-lanes"></div>
       <div class="cores-legend">${JOBS.map(j => `<span><i style="background:${j.c}"></i>${j.icon} ${j.n} (${j.t})</span>`).join("")}</div>
       <div class="pc-task"></div>
-      <div class="pc-info" aria-live="polite">ארבע משימות. המספר ליד כל משימה: כמה זמן היא לוקחת. בחרו כמה ליבות, ולחצו "הפעלה".</div></div>`;
+      <div class="pc-info" aria-live="polite">ארבע משימות (Tasks). המספר ליד כל משימה: כמה יחידות זמן היא לוקחת. בחרו כמה ליבות, ולחצו "הפעלה".</div></div>`;
     const tasks = [{ text: "הפעילו עם ליבה אחת", k: 1 }, { text: "עכשיו הפעילו עם שתי ליבות", k: 2 }];
     const update = taskLine(container.querySelector(".pc-task"), tasks, done, alreadyDone);
     const lanes = container.querySelector(".cores-lanes"), time = container.querySelector(".cores-time b");
@@ -168,7 +183,7 @@
     let n = 1, running = false;
     const plan = () => n === 1 ? [[0, 1, 2, 3]] : [[0, 3], [1, 2]];
     function draw() {
-      lanes.innerHTML = plan().map((lane, li) => `<div class="lane"><span class="lane-name">ליבה ${li + 1}</span><div class="lane-track">${lane.map(j =>
+      lanes.innerHTML = plan().map((lane, li) => `<div class="lane"><span class="lane-name">ליבה ${li + 1} (Core ${li + 1})</span><div class="lane-track">${lane.map(j =>
         `<div class="job" style="flex:${JOBS[j].t}"><div class="job-fill" style="background:${JOBS[j].c}"></div><span>${JOBS[j].icon} ${JOBS[j].t}</span></div>`).join("")}</div></div>`).join("");
       time.textContent = 0;
     }
@@ -194,7 +209,7 @@
       time.textContent = total;
       info.innerHTML = n === 1
         ? "ליבה אחת מבצעת את המשימות אחת אחרי השנייה: <b>10</b> יחידות זמן."
-        : "שתי ליבות עובדות באותו זמן, וכל אחת לוקחת חצי מהמשימות: <b>5</b> יחידות זמן, פי 2 מהר יותר. ב-ESP32 יש שתי ליבות. במחשב נייד יש בדרך כלל 4 עד 16.";
+        : "שתי ליבות עובדות באותו זמן, וכל אחת לוקחת חצי מהמשימות: <b>5</b> יחידות זמן, פי 2 מהר יותר. זה עובד כי המשימות האלה לא מחכות זו לזו. ב-ESP32 יש שתי ליבות. במחשב נייד יש בדרך כלל 4 עד 16.";
       update(t => t.k === n);
       running = false; go.disabled = false;
     });
@@ -204,7 +219,7 @@
   const PROGRAM = ["קרא את הלחצן", "אם לא לחוץ: קפוץ לשורה 1", "הוסף 1 למונה", "הדלק את הנורה", "חכה רגע", "כבה את הנורה"];
   Widgets["clock"] = (container, cfg, done, alreadyDone) => {
     container.innerHTML = stage(`<div class="clock-main">
-        <div class="tick-box"><div class="tick-led"></div><div class="tick-n">פעימות: <b class="ticks">0</b></div></div>
+        <div class="tick-box"><div class="tick-led"></div><div class="tick-n">פעימות (Ticks): <b class="ticks">0</b></div></div>
         <ol class="prog" dir="rtl">${PROGRAM.map(l => `<li>${l}</li>`).join("")}</ol>
       </div>`,
       `<div class="pc-task"></div>

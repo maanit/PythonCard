@@ -1,16 +1,42 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:653226e55449
+// ⚠ נוצר אוטומטית מ-dev/engine/js/practice.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:72ebf1b5e0fc
 // ===== שאלות בקיאות ועזרי תצוגה =====
 // createQuestion(q, onPass) בונה כרטיס שאלה: הקלדת מספר או בחירה מתוך אפשרויות,
 // עם רמז, משוב מיידי, והצגת פתרון אחרי שני ניסיונות שגויים.
 
-// הצגת נוסחאות KaTeX בתוך אלמנט
+// הצגת נוסחאות KaTeX בתוך אלמנט.
+// בפרויקט בלי KaTeX (למשל PythonCard ו-SWonHW): חישוב פשוט (\times, \div, \approx, {,} ...) מוצג כטקסט רגיל, משמאל לימין,
+// כדי שלא יופיעו על המסך סימני הקוד \( \times \).
 function renderMath(node) {
-  if (node && window.renderMathInElement) {
+  if (!node) return;
+  if (window.renderMathInElement) {
     renderMathInElement(node, {
       delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
       throwOnError: false
     });
-  }
+  } else renderMathLite(node);
+}
+const MATH_LITE = [
+  [/\\times/g, "×"], [/\\div/g, "÷"], [/\\cdot/g, "·"], [/\\approx/g, "≈"], [/\\neq/g, "≠"],
+  [/\\leq?/g, "≤"], [/\\geq?/g, "≥"], [/\\pm/g, "±"], [/\\%/g, "%"], [/\{,\}/g, ","],
+  [/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2"], [/\\sqrt\{([^{}]*)\}/g, "√$1"], [/\\text\{([^{}]*)\}/g, "$1"],
+  [/\\[,;:! ]/g, " "], [/\^\{([^{}]*)\}/g, "^$1"], [/[{}]/g, ""], [/(^|[\s(=])-(?=\d)/g, "$1−"]
+];
+function renderMathLite(node) {
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const found = [];
+  while (walker.nextNode()) if (/\\[(\[]/.test(walker.currentNode.nodeValue)) found.push(walker.currentNode);
+  found.forEach(t => {
+    const frag = document.createDocumentFragment();
+    t.nodeValue.split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/).forEach((part, i) => {
+      if (i % 2 === 0) { if (part) frag.appendChild(document.createTextNode(part)); return; }
+      const span = document.createElement("span");
+      span.className = "math-lite";
+      span.dir = "ltr";
+      span.textContent = MATH_LITE.reduce((s, [re, to]) => s.replace(re, to), part.slice(2, -2)).replace(/\s+/g, " ").trim();
+      frag.appendChild(span);
+    });
+    t.replaceWith(frag);
+  });
 }
 
 // calcLines (פתרון שלב אחר שלב) נמצא ב-js/data-source.js: השיעורים משתמשים בו כבר כשהם נטענים, גם בדפים שאין בהם את הקובץ הזה (חיפוש, ניהול).

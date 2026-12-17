@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:aab0b43945d4 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:6717283db652 */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -1121,6 +1121,8 @@ svg [role="button"]:focus-visible { outline: 3px solid #2563eb; outline-offset: 
 .calc-lines { display: grid; gap: 4px; margin: 6px 0; line-height: 1.6; }
 .calc-lines .calc-math { direction: ltr; text-align: center; font-size: 1.12em; color: #1e3a8a; margin-bottom: 8px; }
 .calc-lines .calc-math:last-child { margin-bottom: 0; }
+/* נוסחה בפרויקט בלי KaTeX (renderMathLite): טקסט רגיל, משמאל לימין, בלי להתהפך בתוך משפט בעברית */
+.math-lite { unicode-bidi: isolate; }
 
 /* יחידה ליד שדה התשובה (unit: "%") */
 .answer-unit-wrap { display: inline-flex; align-items: center; gap: 6px; }
