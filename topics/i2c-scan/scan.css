@@ -1,0 +1,46 @@
+/* ===== עיצוב היישום "איך הכרטיס יודע מה מחובר אליו?" ===== */
+/* הבסיס: ../computer/computer.css (pc-stage, pc-panel), ../esp32-inside/esp.css, ../led-button/sim.css (sim-*) */
+
+/* ----- החוטים והרכיבים ----- */
+.bus-svg .dev-mark .lbl { font-size: 18px; }
+.bus-svg .part.hit { filter: drop-shadow(0 0 4px #16a34a) drop-shadow(0 0 10px #16a34a); }
+.bus-svg .esp-say { font-size: 16px; fill: #0369a1; }
+.bus-svg .pkt .lbl { font-size: 17px; fill: #0369a1; }
+.send-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; }
+.send-row .send { min-width: 3.2em; font-size: 1.05rem; }
+.scan-more { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.scan-more input { width: 1.3em; height: 1.3em; accent-color: var(--topic); }
+.scan-box { background: #1e293b; color: #e2e8f0; border-radius: 12px; padding: .5rem .8rem; font: 1rem/1.6 Consolas, "Courier New", monospace; text-align: left; }
+.scan-box b { color: #7dd3fc; }
+
+/* ----- ההדמיה ----- */
+.sim-tile[data-t="screen"] .sim-pic { width: 200px; height: 115px; }
+.sim-tile[data-t="wire"] .sim-pic { width: 110px; height: 74px; }
+@media (max-width: 480px) { .sim-tile[data-t="screen"] .sim-pic { width: 126px; height: 72px; } .sim-tile[data-t="wire"] .sim-pic { width: 92px; height: 62px; } }
+.sim-tiles { flex-wrap: wrap; align-items: flex-end; }
+.oled-t { font: 9px Consolas, "Courier New", monospace; fill: #bae6fd; white-space: pre; }
+.oled-ok { font: 700 14px "Rubik", sans-serif; fill: #fff; text-anchor: middle; }
+.bz-plus { font: 700 14px "Rubik", sans-serif; fill: #e2e8f0; text-anchor: middle; }
+.beep-wave { animation: bz-wave .3s ease-in-out infinite alternate; }
+@keyframes bz-wave { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .beep-wave { animation: none; } }
+.wire-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.wire-btn:focus-visible { outline: 3px solid var(--topic); }
+.wire-pin { font: 700 11px "Rubik", sans-serif; fill: #fff; text-anchor: middle; }
+.pin-check { margin-top: 8px; display: grid; gap: 4px; font-size: .95rem; text-align: center; }
+.pin-check .ok { color: #16a34a; font-weight: 700; }
+.pin-check .bad { color: #dc2626; font-weight: 700; }
+.sw { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 4px; vertical-align: -.18em; border: 1px solid #94a3b8; }
+.name-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; }
+.name-in input { font: 1.05rem Consolas, "Courier New", monospace; padding: .3rem .5rem; border: 2px solid #7dd3fc; border-radius: 8px; width: 12em; }
+.name-note { color: #dc2626; font-size: .9rem; margin-top: 4px; }
+
+/* כיתובים גדולים בשרטוט החוטים (גם בטלפון) */
+.bus-svg .lbl { font-size: 18px; }
+.bus-svg .dev-name { font-size: 19px; }
+.bus-svg .wire-name { font-size: 20px; }
+.bus-svg .addr { font-size: 19px; }
+.bus-svg .pin-no { font-size: 17px; }
+.bus-svg .chip-t { font-size: 15px; }
+.send-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.oled-t { direction: ltr; }

@@ -53,5 +53,9 @@ const TOPICS = [
   { id: "led-button", title: "נורה ולחצן", color: "#0ea5e9", steps: 17, ready: true,
     description: "מדליקים נורות ומהבהבים, מחברים ללוח נורה כחולה ואדומה עם נגדים, וקוראים את הלחצן.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34h12M20 40h8M24 6a11 11 0 0 0-7 19.5c1.3 1.1 2 2.6 2 4.5h10c0-1.9.7-3.4 2-4.5A11 11 0 0 0 24 6z"/></svg>`,
-    prev: ["build", "thonny-modes"], keywords: ["LED", "נורה", "לחצן", "Pin", "machine", "time", "sleep", "while", "if", "else", "PULL_UP", "נגד", "value"] }
+    prev: ["build", "thonny-modes"], next: "i2c-scan", keywords: ["LED", "נורה", "לחצן", "Pin", "machine", "time", "sleep", "while", "if", "else", "PULL_UP", "נגד", "value"] },
+  { id: "i2c-scan", title: "איך הכרטיס יודע מה מחובר אליו?", color: "#0891b2", steps: 7, ready: true,
+    description: "לכל רכיב על החוטים SDA ו-SCL יש כתובת. סורקים, מוצאים את המסך, כותבים עליו, ומגלים למה את הלחצן אי אפשר למצוא.",
+    icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h26M4 20h20M10 12v10M18 20v8"/><circle cx="31" cy="30" r="9"/><path d="M38 37l6 6"/></svg>`,
+    prev: ["led-button"], keywords: ["I2C", "SDA", "SCL", "כתובת", "סריקה", "scan", "SoftI2C", "ssd1306", "oled", "מסך", "זמזם", "PWM", "hex", "0x3C"] }
 ];
