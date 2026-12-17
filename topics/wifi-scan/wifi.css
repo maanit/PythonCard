@@ -1,0 +1,45 @@
+/* ===== עיצוב היישום "גלאי WiFi: חם-קר" ===== */
+/* הבסיס: ../computer/computer.css (pc-stage), ../led-button/sim.css (sim-*), ../i2c-scan/scan.css (המסך והזמזם) */
+
+/* ----- המפה ----- */
+.wf-svg .lbl { font-size: 15px; }
+.wf-svg .wf-card { cursor: grab; outline: none; touch-action: none; }
+.wf-svg .wf-card:focus-visible rect:first-child { stroke: #38bdf8; stroke-width: 4; }
+.wf-svg .wf-card:active { cursor: grabbing; }
+.wf-waves circle { animation: wf-pulse 2s ease-out infinite; transform-origin: 70px 70px; }
+.wf-waves circle:nth-child(2) { animation-delay: .4s; }
+.wf-waves circle:nth-child(3) { animation-delay: .8s; }
+@keyframes wf-pulse { from { opacity: .9; } to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .wf-waves circle { animation: none; } }
+.wf-read { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 12px; padding: 10px 12px; }
+.wf-dist { color: #475569; font-weight: 600; }
+
+/* מד האות: 4 פסים, ומספר */
+.wf-meter { direction: ltr; display: inline-flex; align-items: flex-end; gap: 3px; height: 30px; }
+.wf-meter i { width: 8px; background: #cbd5e1; border-radius: 2px; }
+.wf-meter i.on { background: #2563eb; }
+.wf-rssi { font: 700 1.6rem/1 Consolas, "Courier New", monospace; color: #1e3a8a; }
+
+/* ----- הסידור ----- */
+.wf-sort { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.wf-cards { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.wf-net { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; padding: 10px 14px; border-radius: 12px;
+  border: 2px solid #7dd3fc; background: #f0f9ff; cursor: pointer; font: inherit; font-weight: 600; }
+.wf-net b { font: 700 1.5rem Consolas, "Courier New", monospace; color: #1e3a8a; }
+.wf-net:disabled { opacity: .35; cursor: default; }
+.wf-net.shake { animation: wf-shake .35s; border-color: #dc2626; }
+@keyframes wf-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.wf-order-title { font-weight: 700; }
+.wf-order { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 6px; min-height: 2em; }
+.wf-order li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.wf-order .wf-meter { height: 22px; }
+.wf-order .wf-rssi { font-size: 1.15rem; }
+
+/* ----- ההדמיה ----- */
+.wf-shell { max-height: 12.5em; overflow-y: auto; }
+.wf-dist-slider { margin-top: 10px; }
+.wf-fold { display: block; width: 100%; text-align: left; background: #334155; color: #cbd5e1; border: 0; border-radius: 6px; padding: 2px 6px; margin-bottom: 4px;
+  font: .85rem/1.5 Consolas, "Courier New", monospace; cursor: pointer; }
+.wf-fold:hover { background: #475569; }
+.wf-fold-body .ln, .wf-fold-body { display: block; }
+.wf-fold-body[hidden] { display: none; }

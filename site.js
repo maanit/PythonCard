@@ -4,7 +4,7 @@
 
 const SITE = {
   "pages": [
-    { "id": "start", "title": "צעדים ראשונים", "topics": ["computer", "units", "esp32-inside", "hw-sw", "electricity", "build", "build-center", "thonny-install", "thonny-board", "thonny-modes", "led-button", "i2c-scan"] }
+    { "id": "start", "title": "צעדים ראשונים", "topics": ["computer", "units", "esp32-inside", "hw-sw", "electricity", "build", "build-center", "thonny-install", "thonny-board", "thonny-modes", "led-button", "i2c-scan", "wifi-scan"] }
   ],
   "hidden": ["board-map"],
   "external": { "swonhw": "../SWonHW/" }

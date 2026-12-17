@@ -57,5 +57,9 @@ const TOPICS = [
   { id: "i2c-scan", title: "איך הכרטיס יודע מה מחובר אליו?", color: "#0891b2", steps: 7, ready: true,
     description: "לכל רכיב על החוטים SDA ו-SCL יש כתובת. סורקים, מוצאים את המסך, כותבים עליו, ומגלים למה את הלחצן אי אפשר למצוא.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h26M4 20h20M10 12v10M18 20v8"/><circle cx="31" cy="30" r="9"/><path d="M38 37l6 6"/></svg>`,
-    prev: ["led-button"], keywords: ["I2C", "SDA", "SCL", "כתובת", "סריקה", "scan", "SoftI2C", "ssd1306", "oled", "מסך", "זמזם", "PWM", "hex", "0x3C"] }
+    prev: ["led-button"], next: "wifi-scan", keywords: ["I2C", "SDA", "SCL", "כתובת", "סריקה", "scan", "SoftI2C", "ssd1306", "oled", "מסך", "זמזם", "PWM", "hex", "0x3C"] },
+  { id: "wifi-scan", title: "גלאי WiFi: חם-קר", color: "#2563eb", steps: 7, ready: true,
+    description: "הכרטיס שומע רשתות WiFi ומודד את עוצמת האות. סורקים, מציגים את הרשתות על המסך, ובונים גלאי שמצפצף יותר ככל שמתקרבים לנתב.",
+    icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a26 26 0 0 1 36 0M12 25a17 17 0 0 1 24 0M18 32a8 8 0 0 1 12 0"/><circle cx="24" cy="38" r="2"/></svg>`,
+    prev: ["i2c-scan"], keywords: ["WiFi", "RSSI", "network", "WLAN", "scan", "נתב", "Router", "עוצמת אות", "רשת", "for", "range", "decode", "חם-קר"] }
 ];
