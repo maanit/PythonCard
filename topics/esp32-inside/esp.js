@@ -75,8 +75,8 @@
     usb: { name: "שקע USB (USB Port)", text: "מכאן מגיעים לכרטיס החשמל (5 וולט) והתוכניות מהמחשב. במחשב אלה שני חיבורים נפרדים: חשמל ו-USB." },
     usbchip: { name: "שבב ה-USB (USB Chip)", text: "מתרגם בין ה-USB של המחשב לבין השבב ESP32, שלא מדבר USB." },
     reg: { name: "מוריד המתח (Voltage Regulator)", text: "מקבל 5 וולט מה-USB ומוציא 3.3 וולט, המתח שהשבב עובד בו. במחשב ספק הכוח עושה עבודה דומה." },
-    en: { name: "לחצן EN: איפוס (Reset)", text: "מאתחל את הכרטיס, כמו ניתוק וחיבור של החשמל: התוכנית מתחילה לרוץ מההתחלה. מתי לוחצים עליו? למשל:<br>• התוכנית נתקעה ולא מגיבה.<br>• העליתם <code>main.py</code> חדש, ורוצים שירוץ מההתחלה.<br>• Thonny לא מצליח להתחבר לכרטיס." },
-    boot: { name: "לחצן BOOT: מצב התקנה", text: "צריך אותו רק כשמתקינים מחדש את MicroPython על הכרטיס, ורק אם ההתקנה לא מצליחה לבד: מחזיקים את BOOT, לוחצים על EN ומשחררים, ואז משחררים את BOOT. כך הכרטיס מוכן לקבל תוכנה חדשה. כשכותבים ומריצים תוכניות בפייתון, לא צריך אותו." },
+    en: { name: "לחצן EN / RST: איפוס (Reset)", text: "בחלק מהכרטיסים כתוב עליו EN, ובחלק RST. הוא מאתחל את הכרטיס, כמו ניתוק וחיבור של החשמל: התוכנית מתחילה לרוץ מההתחלה. מתי לוחצים עליו? למשל:<br>• התוכנית נתקעה ולא מגיבה.<br>• העליתם <code>main.py</code> חדש, ורוצים שירוץ מההתחלה.<br>• Thonny לא מצליח להתחבר לכרטיס." },
+    boot: { name: "לחצן BOOT: מצב התקנה", text: "צריך אותו רק כשמתקינים מחדש את MicroPython על הכרטיס, ורק אם ההתקנה לא מצליחה לבד: מחזיקים את BOOT, לוחצים על EN / RST ומשחררים, ואז משחררים את BOOT. כך הכרטיס מוכן לקבל תוכנה חדשה. כשכותבים ומריצים תוכניות בפייתון, לא צריך אותו." },
     led: { name: "נורות קטנות (LED)", text: "האדומה נדלקת כשיש חשמל. בהרבה כרטיסים יש גם נורה כחולה שמחוברת לרגל 2, ותוכנית יכולה להדליק אותה." },
     pins: { name: "רגליים (Pins)", text: "38 רגליים, 19 בכל צד. דרכן מחברים לכרטיס רכיבים: לחצן, זמזם, מסך." }
   };
@@ -95,7 +95,7 @@
       ${part("reg", `<rect x="360" y="150" width="46" height="30" rx="2" fill="#111827"/><rect x="368" y="138" width="30" height="12" fill="#94a3b8"/>
         <path d="M368 180v8M383 180v8M398 180v8" stroke="#94a3b8" stroke-width="3"/>`, "מוריד המתח")}
       ${part("usb", `<rect x="590" y="108" width="44" height="44" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="600" y="122" width="26" height="16" rx="3" fill="#475569"/>`, "שקע USB")}
-      ${part("en", `<rect x="526" y="74" width="40" height="34" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="546" cy="91" r="9" fill="#334155"/><text x="508" y="97" class="lbl small light" text-anchor="end">EN</text>`, "לחצן EN")}
+      ${part("en", `<rect x="526" y="74" width="40" height="34" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="546" cy="91" r="9" fill="#334155"/><text x="546" y="127" class="lbl small light" text-anchor="middle">EN / RST</text>`, "לחצן EN / RST")}
       ${part("boot", `<rect x="526" y="152" width="40" height="34" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="546" cy="169" r="9" fill="#334155"/><text x="508" y="175" class="lbl small light" text-anchor="end">BOOT</text>`, "לחצן BOOT")}
       ${part("led", `<rect x="416" y="72" width="18" height="11" rx="2" fill="#ef4444"/><rect x="416" y="182" width="18" height="11" rx="2" fill="#3b82f6"/>`, "נורות")}`;
   }
