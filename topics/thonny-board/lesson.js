@@ -86,10 +86,10 @@ LESSONS["thonny-board"] = {
     { id: "firmware", title: "התקנת MicroPython על הכרטיס", footnotes: [
         { term: "MicroPython <img class=\"inline-icon\" src=\"images/micropython-logo.png\" alt=\"הסמליל של MicroPython\">", html: "גרסה של פייתון לכרטיסים קטנים. כשהיא מותקנת על הכרטיס, הוא יודע להריץ קוד בפייתון." }
       ], blocks: [
-      { type: "text", html: "אם על הכרטיס עוד אין MicroPython<sup class=\"fn\">1</sup>, מתקינים אותו מאותו חלון: לחצו למטה על <b>Install or update MicroPython (esptool)</b>, בחרו כמו בתמונה, ולחצו <b>Install</b>." },
+      { type: "text", html: "על הכרטיס שבערכה מותקן המשחק Flappy, ולא MicroPython<sup class=\"fn\">1</sup>. בלי MicroPython, Thonny לא יכול לדבר עם הכרטיס: ב-Shell מופיעות שורות שמתחילות ב-<code dir=ltr>ets</code>, ואחריהן ההודעה <code dir=ltr>Device is busy</code>. לכן מתקינים MicroPython, מאותו חלון: לחצו למטה על <b>Install or update MicroPython (esptool)</b>, בחרו כמו בתמונה, ולחצו <b>Install</b>." },
       { type: "image", src: "images/esptool.png", width: 400, alt: "חלון Install MicroPython (esptool)",
         caption: "ב-Target port בוחרים את היציאה שלכם. אם ההתקנה לא מתחילה, החזיקו את כפתור <b>BOOT</b> שעל הכרטיס ולחצו Install שוב." },
-      { type: "tip", warn: true, html: "ההתקנה מוחקת את כל מה שיש על הכרטיס. אל תנתקו את הכבל עד שההתקנה מסתיימת." }
+      { type: "tip", warn: true, html: "ההתקנה מוחקת את כל מה שיש על הכרטיס, גם את המשחק Flappy. אל תנתקו את הכבל עד שההתקנה מסתיימת." }
     ]},
 
     { id: "hello-board", title: "שלום מהכרטיס", blocks: [

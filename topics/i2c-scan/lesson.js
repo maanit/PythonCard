@@ -33,7 +33,7 @@
         { term: "<code dir=ltr>SoftI2C</code>", html: "הכלי של MicroPython לחיבור I2C. <code dir=ltr>sda=Pin(21)</code>: חוט הנתונים ברגל 21. <code dir=ltr>scl=Pin(22)</code>: השעון ברגל 22." },
         { term: "<code dir=ltr>0x3c</code>", html: "אותו מספר, 60, כתוב בבסיס 16 (הקסדצימלי, Hexadecimal). כך כתובות מופיעות בהרבה הוראות של רכיבים." }
       ], blocks: [
-        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם המשחק Flappy רץ, לחצו <b>STOP</b>." },
+        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
         { type: "text", html: "ב-Shell של Thonny כתבו את שתי השורות שבחלון השחור. השנייה אומרת באילו רגליים נמצאים SDA ו-SCL<sup class=\"fn\">1</sup>. אחר כך כתבו <code dir=ltr>i2c.scan()</code>, ואחריה <code dir=ltr>hex(60)</code><sup class=\"fn\">2</sup>. אפשר לנסות גם כאן:" },
         { type: "widget", name: "scan-sim", gate: true, config: { prog: "shell-scan" } },
         { type: "question", id: "code-q1", kind: "choice", question: "מה מחזירה <code dir=ltr>i2c.scan()</code>?",
