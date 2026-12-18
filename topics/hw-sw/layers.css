@@ -97,7 +97,8 @@
 @keyframes drv-flow { to { background-position: -28px 0; } }
 .drv-row.fail .drv-dev { animation: pc-shake .35s; color: var(--error); }
 .drv-dev { font-weight: 700; white-space: nowrap; }
-.drv-btns { display: flex; flex-direction: column; gap: 6px; }
+.drv-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.drv-btns .btn { flex: 1 1 auto; margin: 0; }
 
 @media (max-width: 560px) {
   .prg-left { grid-template-columns: 120px minmax(0, 1fr); }

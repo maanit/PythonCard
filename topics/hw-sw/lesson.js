@@ -23,7 +23,7 @@
           { name: "Windows", icon: "🪟", ans: ["תוכנה"] },
           { name: "כבל USB", icon: "🔌", ans: ["חומרה"] }
         ]}},
-        { type: "question", id: "hw-sw-q1", kind: "choice", question: "הורדתם משחק חדש לטלפון. מה השתנה בטלפון?",
+        { type: "question", into: ".sorter", id: "hw-sw-q1", kind: "choice", question: "הורדתם משחק חדש לטלפון. מה השתנה בטלפון?",
           choices: ["החומרה", "התוכנה", "גם החומרה וגם התוכנה"], answer: "התוכנה",
           explanation: "הטלפון נשאר אותו טלפון. נוספו לו הוראות חדשות, כלומר תוכנה." }
       ]},
@@ -31,7 +31,7 @@
       { id: "same-hw", title: "אותה חומרה, תוכנה אחרת", blocks: [
         { type: "text", html: "על אותו כרטיס, עם אותה נורה ואותו לחצן, אפשר להריץ תוכניות שונות. נסו שלוש:" },
         { type: "widget", name: "programs", gate: true },
-        { type: "question", id: "same-hw-q1", kind: "choice", question: "מה השתנה בין שלוש הפעמים?",
+        { type: "question", into: ".pc-panel", id: "same-hw-q1", kind: "choice", question: "מה השתנה בין שלוש הפעמים?",
           choices: ["הכרטיס", "החוטים", "התוכנית"], answer: "התוכנית",
           explanation: "החומרה נשארה אותה חומרה. רק ההוראות השתנו, וההתנהגות של הכרטיס השתנתה איתן." }
       ]},
@@ -46,7 +46,7 @@
           { k: "pc", icon: "🖥️", name: "לוח אם של מחשב", text: "הקושחה של לוח האם נקראת UEFI (פעם: BIOS). היא רצה ראשונה כשמדליקים את המחשב. נכיר אותה בהמשך." },
           { k: "esp", icon: CHIP, name: "ESP32", text: "MicroPython, שמתקינים על הכרטיס, הוא הקושחה שלו. היא שמורה בפלאש, ומריצה את התוכניות שאתם כותבים." }
         ]}},
-        { type: "question", id: "firmware-q1", kind: "choice", question: "מה ההבדל בין קושחה לבין תוכנית כמו <code>main.py</code>?",
+        { type: "question", into: ".pc-panel", id: "firmware-q1", kind: "choice", question: "מה ההבדל בין קושחה לבין תוכנית כמו <code>main.py</code>?",
           choices: ["קושחה מפעילה את המכשיר עצמו, ומעדכנים אותה רק לפעמים", "קושחה היא חומרה", "אין הבדל"], answer: "קושחה מפעילה את המכשיר עצמו, ומעדכנים אותה רק לפעמים",
           explanation: "שתיהן תוכנה. MicroPython (הקושחה) מתקינים פעם אחת, והוא מריץ את <code>main.py</code>, שאותו משנים כל הזמן." }
       ]},
@@ -54,7 +54,7 @@
       { id: "fw-update", title: "עדכון קושחה", blocks: [
         { type: "text", html: "מה קורה כשמעדכנים קושחה, ומה קורה אם העדכון נקטע באמצע?" },
         { type: "widget", name: "fw-update", gate: true },
-        { type: "question", id: "fw-update-q1", kind: "choice", question: "למה כשמעדכנים טלפון כתוב \"אל תכבו את המכשיר\"?",
+        { type: "question", into: ".pc-panel", id: "fw-update-q1", kind: "choice", question: "למה כשמעדכנים טלפון כתוב \"אל תכבו את המכשיר\"?",
           choices: ["כי העדכון ימחק את התמונות", "כי המסך עלול להישרף", "כי עדכון שנקטע עלול להשאיר את המכשיר בלי תוכנה שמפעילה אותו"], answer: "כי עדכון שנקטע עלול להשאיר את המכשיר בלי תוכנה שמפעילה אותו",
           explanation: "הקושחה הישנה נמחקת, והחדשה עוד לא נכתבה עד הסוף. ב-ESP32 תוכנית ההתקנה שב-ROM מצילה את המצב, אבל לא בכל מכשיר יש דרך כזו." }
       ]},
@@ -62,7 +62,7 @@
       { id: "os", title: "מערכת הפעלה", blocks: [
         { type: "text", html: "<b>מערכת הפעלה</b> היא התוכנה שמנהלת את המחשב, ומריצה את כל התוכנות האחרות." },
         { type: "widget", name: "layers", gate: true },
-        { type: "question", id: "os-q1", kind: "choice", question: "מה מהבאים הוא מערכת הפעלה?",
+        { type: "question", into: ".pc-panel", id: "os-q1", kind: "choice", question: "מה מהבאים הוא מערכת הפעלה?",
           choices: ["Android", "Thonny", "Chrome"], answer: "Android",
           explanation: "Android היא מערכת ההפעלה של הרבה טלפונים. Thonny ו-Chrome הן תוכנות שרצות על מערכת הפעלה." }
       ]},
@@ -70,7 +70,7 @@
       { id: "time", title: "מערכת ההפעלה מחלקת את הזמן", blocks: [
         { type: "text", html: "במחשב פתוחות הרבה תוכנות, וליבות יש רק כמה. איך כולן רצות? נניח שיש ליבה אחת:" },
         { type: "widget", name: "timeslice", gate: true },
-        { type: "question", id: "time-q1", kind: "choice", question: "למה נראה שכל התוכנות רצות יחד, גם כשיש ליבה אחת?",
+        { type: "question", into: ".pc-panel", id: "time-q1", kind: "choice", question: "למה נראה שכל התוכנות רצות יחד, גם כשיש ליבה אחת?",
           choices: ["כי כל תוכנה רצה על מסך אחר", "כי מערכת ההפעלה מחליפה ביניהן מהר מאוד", "כי הן לא צריכות את הליבה"], answer: "כי מערכת ההפעלה מחליפה ביניהן מהר מאוד",
           explanation: "כל תוכנה מקבלת את הליבה לזמן קצר מאוד. ההחלפות מהירות כל כך, שלא רואים את העצירות. כשיש כמה ליבות, כמה תוכנות באמת רצות באותו רגע." }
       ]},
@@ -80,7 +80,7 @@
       ], blocks: [
         { type: "text", html: "מי מפעיל את מערכת ההפעלה? הקושחה של לוח האם: <b>UEFI</b> (פעם: BIOS<sup class=\"fn\">1</sup>)." },
         { type: "widget", name: "pc-boot", gate: true },
-        { type: "question", id: "uefi-q1", kind: "choice", question: "איפה שמורה קושחת ה-UEFI?",
+        { type: "question", into: ".pc-panel", id: "uefi-q1", kind: "choice", question: "איפה שמורה קושחת ה-UEFI?",
           choices: ["בדיסק, יחד עם Windows", "ב-RAM", "בשבב זיכרון על לוח האם"], answer: "בשבב זיכרון על לוח האם",
           explanation: "ה-UEFI עבד גם בלי הדיסק, כי הוא שמור בשבב על לוח האם. ב-RAM הוא לא יכול להיות: ה-RAM ריק כשמדליקים את המחשב." }
       ]},
@@ -95,16 +95,16 @@
           side: { title: "מחשב", items: ["מגיע חשמל מספק הכוח", "ה-UEFI רץ משבב על לוח האם", "הוא טוען מהדיסק את Windows", "Windows עולה", "התוכנות שלכם רצות"] },
           done: "✓ זה הסדר. בפשטות: ב-ESP32 יש עוד שלב קטן באמצע, וזה דומה מאוד למחשב."
         }},
-        { type: "question", id: "esp-boot-q1", kind: "choice", question: "מה קורה כשמחזיקים את לחצן BOOT בזמן שהכרטיס מתאתחל?",
-          choices: ["main.py נמחק", "התוכנית שב-ROM מחכה לקושחה חדשה מהמחשב, במקום להפעיל את MicroPython", "ה-WiFi נדלק"], answer: "התוכנית שב-ROM מחכה לקושחה חדשה מהמחשב, במקום להפעיל את MicroPython",
-          explanation: "כך מתקינים קושחה, גם כשהקושחה שבפלאש לא עובדת. בהרבה כרטיסים Thonny עושה את זה לבד, בלי ללחוץ." }
+        { type: "question", into: ".ord-cols", id: "esp-boot-q1", kind: "choice", question: "מה קורה כשמחזיקים את לחצן BOOT בזמן שהכרטיס מתאתחל?",
+          choices: ["main.py נמחק", "התוכנית שב-ROM מחכה לקושחה חדשה", "ה-WiFi נדלק"], answer: "התוכנית שב-ROM מחכה לקושחה חדשה",
+          explanation: "התוכנית שב-ROM לא מפעילה את MicroPython, אלא מחכה שהמחשב ישלח קושחה חדשה. כך מתקינים קושחה, גם כשהקושחה שבפלאש לא עובדת. בהרבה כרטיסים Thonny עושה את זה לבד, בלי ללחוץ." }
       ]},
 
       { id: "driver", title: "מנהלי התקן", blocks: [
         { type: "text", html: "כדי ש-Thonny ידבר עם הכרטיס, מתקינים מנהל התקן לשבב ה-USB (ביישום <a href=\"../thonny-board/index.html\">חיבור הכרטיס</a>). אבל לא רק הכרטיס צריך מנהל התקן:" },
         { type: "widget", name: "driver", gate: true },
-        { type: "question", id: "driver-q1", kind: "choice", question: "באיזו שכבה נמצא מנהל ההתקן?",
-          choices: ["הוא חלק ממערכת ההפעלה: תוכנה שמדברת עם רכיב חומרה מסוים", "הוא רכיב חומרה בתוך המכשיר", "הוא חלק מהתוכנה Thonny"], answer: "הוא חלק ממערכת ההפעלה: תוכנה שמדברת עם רכיב חומרה מסוים",
+        { type: "question", into: ".pc-panel", id: "driver-q1", kind: "choice", question: "באיזו שכבה נמצא מנהל ההתקן?",
+          choices: ["בחומרה: הוא רכיב בתוך המכשיר", "במערכת ההפעלה", "בתוכנות: הוא חלק מ-Thonny"], answer: "במערכת ההפעלה",
           explanation: "מנהל ההתקן מותקן במערכת ההפעלה. כך כל התוכנות יכולות להשתמש במכשיר, בלי לדעת איך בדיוק הוא בנוי. לפעמים Windows מתקין אותו לבד, ולפעמים צריך להתקין אותו." }
       ]},
 

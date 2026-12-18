@@ -295,6 +295,7 @@
       if (cur >= items.length) {
         card.innerHTML = `<div class="sort-icon">✓</div><div class="sort-name">סיימתם!</div>`;
         card.classList.add("ok");
+        container.querySelector(".sorter").classList.add("all-done");
         q.textContent = "מיינתם את כל הכרטיסים.";
         btns.forEach(b => b.disabled = true);
         return;

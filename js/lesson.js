@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:4ed2f0c08c7c
+// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:506f919128dc
 // ===== מנוע השיעור =====
 // כל שלב הוא עמוד נפרד וקצר. עוברים בין עמודים בכפתורים "הקודם" / "הבא",
 // וכל עמוד נפתח מלמעלה.
@@ -193,7 +193,11 @@
         const { el, gate } = renderBlock(block, stepDone, revealMore);
         idx++;
         el.classList.add("appear");
-        blocksEl.appendChild(el);
+        // into: בורר CSS של מקום בתוך בלוק קודם בעמוד (למשל ".pc-panel": שאלה בלוח הצד של הרכיב, כדי שלא צריך לגלול).
+        // אם אין מקום כזה — הבלוק נכנס כרגיל, מתחת לקודם
+        const host = block.into && [...blocksEl.querySelectorAll(block.into)].pop();
+        if (host) el.classList.add("in-host");
+        (host || blocksEl).appendChild(el);
         if (el._build) el._build();
         renderMath(el);
         if (preview) Notes.attach(el, {

@@ -15,7 +15,7 @@
           { text: "מצאו מאיפה מגיע החשמל", k: "usb" },
           { text: "מצאו את החלק שמוריד את המתח", k: "reg" }
         ]}},
-        { type: "question", id: "tour-q1", kind: "choice", question: "איפה נמצא המעבד של הכרטיס?",
+        { type: "question", into: ".pc-panel", id: "tour-q1", kind: "choice", question: "איפה נמצא המעבד של הכרטיס?",
           choices: ["בשבב ה-USB", "בתוך המודול, מתחת למכסה המתכת", "בלחצן EN / RST"], answer: "בתוך המודול, מתחת למכסה המתכת",
           explanation: "המעבד נמצא בשבב ESP32, שבתוך המודול. שבב ה-USB רק מתרגם בין המחשב לבין השבב." }
       ]},
@@ -28,7 +28,7 @@
           { text: "מצאו את החלק שקובע את הקצב", k: "xtal" },
           { text: "מצאו את האנטנה", k: "antenna" }
         ]}},
-        { type: "question", id: "lid-q1", kind: "multi", question: "השבב ESP32 עושה את העבודה של כמה חלקים במחשב. של אילו? (אפשר לסמן כמה)",
+        { type: "question", into: ".pc-panel", id: "lid-q1", kind: "multi", question: "השבב ESP32 עושה את העבודה של כמה חלקים במחשב. של אילו? (אפשר לסמן כמה)",
           choices: ["מעבד", "ספק כוח", "זיכרון (RAM)", "כרטיס רשת אלחוטית (WiFi)"], answer: ["מעבד", "זיכרון (RAM)", "כרטיס רשת אלחוטית (WiFi)"],
           explanation: "בשבב ESP32 יש מעבד, RAM ורדיו ל-WiFi. לכן הוא מיקרו-בקר. את החשמל הוא מקבל ממוריד המתח שעל הכרטיס." }
       ]},
@@ -38,7 +38,7 @@
       ], blocks: [
         { type: "text", html: "במעבד (Processor) של ה-ESP32 יש שתי ליבות (Cores)<sup class=\"fn\">1</sup>. מה זה משנה? נסו:" },
         { type: "widget", name: "cores", gate: true },
-        { type: "question", id: "cores-q1", kind: "number", question: "יש 4 משימות, וכל אחת לוקחת 3 יחידות זמן. כמה זמן ייקח לבצע את כולן בשתי ליבות?",
+        { type: "question", into: ".cores", id: "cores-q1", kind: "number", question: "יש 4 משימות, וכל אחת לוקחת 3 יחידות זמן. כמה זמן ייקח לבצע את כולן בשתי ליבות?",
           answer: 6, hint: "כל ליבה מקבלת שתי משימות.",
           explanation: calcLines("כל ליבה מקבלת 2 משימות, של 3 יחידות זמן כל אחת", "\\(2 \\times 3 = 6\\)", "שתי הליבות עובדות באותו זמן, ולכן הכול נגמר אחרי 6 יחידות זמן.", "שימו לב: זה עובד רק כשהמשימות לא תלויות זו בזו. משימה שצריכה את התוצאה של משימה אחרת חייבת לחכות לה, ולכן לא כל עבודה אפשר לחלק בין ליבות.") }
       ]},
@@ -48,7 +48,7 @@
       ], blocks: [
         { type: "text", html: "המעבד עובד לפי <b>שעון (Clock)</b>: בכל פעימה הוא עושה עוד צעד. בפשטות: הוראה אחת בכל פעימה." },
         { type: "widget", name: "clock", gate: true },
-        { type: "question", id: "clock-q1", kind: "number", question: "השעון של ה-ESP32 נותן 240 מיליון פעימות בשנייה (240MHz<sup class=\"fn\">1</sup>). השעון של מחשב נייד נותן 2,400 מיליון (2.4GHz). פי כמה השעון של המחשב מהיר יותר?",
+        { type: "question", into: ".pc-panel", id: "clock-q1", kind: "number", question: "השעון של ה-ESP32 נותן 240 מיליון פעימות בשנייה (240MHz<sup class=\"fn\">1</sup>). השעון של מחשב נייד נותן 2,400 מיליון (2.4GHz). פי כמה השעון של המחשב מהיר יותר?",
           answer: 10, hint: "כמה פעמים 240 נכנס ב-2,400? אפשר לחלק.", explanation: calcLines("מחלקים את הקצב של המחשב בקצב של ה-ESP32", "\\(2400 \\div 240 = 10\\)", "המהירות תלויה גם בדברים אחרים, למשל במספר הליבות, ולכן המחשב מהיר בפועל עוד יותר.") }
       ]},
 
@@ -57,7 +57,7 @@
       ], blocks: [
         { type: "text", html: "ב-<b>זיכרון העבודה (RAM)</b> המעבד שומר את מה שהוא עובד עליו עכשיו. כמה RAM יש ב-ESP32, לעומת מחשב נייד<sup class=\"fn\">1</sup>?" },
         { type: "widget", name: "ram-zoom", gate: true },
-        { type: "question", id: "ram-q1", kind: "choice", question: "בערך כמה זיכרונות כמו של ה-ESP32 נכנסים ב-8GB של מחשב נייד?",
+        { type: "question", into: ".pc-panel", id: "ram-q1", kind: "choice", question: "בערך כמה זיכרונות כמו של ה-ESP32 נכנסים ב-8GB של מחשב נייד?",
           choices: ["בערך 160", "בערך 1,600", "בערך 16,000"], answer: "בערך 16,000",
           explanation: calcLines("ב-GB יש 1,024 MB, וב-MB יש 1,024 KB. כמה KB יש ב-8GB?", "\\(8 \\times 1024 \\times 1024 = 8{,}388{,}608\\)", "מחלקים ב-520 KB של ה-ESP32", "\\(8{,}388{,}608 \\div 520 \\approx 16{,}000\\)") }
       ]},
@@ -65,7 +65,7 @@
       { id: "flash", title: "פלאש: הדיסק של הכרטיס", blocks: [
         { type: "text", html: "בכרטיס יש עוד זיכרון: <b>פלאש (Flash)</b>. מה ההבדל בינו לבין ה-RAM? חברו ונתקו את החשמל." },
         { type: "widget", name: "mem-power", gate: true },
-        { type: "question", id: "flash-q1", kind: "choice", question: "תוכנית סופרת לחיצות במשתנה <code>count</code>. ניתקו את החשמל וחיברו שוב. מה יהיה ב-<code>count</code>?",
+        { type: "question", into: ".pc-panel", id: "flash-q1", kind: "choice", question: "תוכנית סופרת לחיצות במשתנה <code>count</code>. ניתקו את החשמל וחיברו שוב. מה יהיה ב-<code>count</code>?",
           choices: ["המספר שהיה בו לפני הניתוק", "התוכנית תתחיל לספור מההתחלה", "הכרטיס לא יעבוד יותר"], answer: "התוכנית תתחיל לספור מההתחלה",
           explanation: "המשתנה היה ב-RAM, שנמחק כשאין חשמל. התוכנית עצמה שמורה בפלאש, ולכן היא רצה שוב, מההתחלה. כדי לשמור מספר גם אחרי ניתוק, צריך לכתוב אותו לקובץ בפלאש. גם בדיסק SSD של מחשב יש זיכרון פלאש." }
       ]},
@@ -75,7 +75,7 @@
       ], blocks: [
         { type: "text", html: "במחשב לכל חיבור יש תפקיד קבוע. ברוב הרגליים (Pins) של ה-ESP32<sup class=\"fn\">1</sup> התוכנית קובעת את התפקיד. כאן: נורה ברגל 2 (כמו בהרבה כרטיסים), ולחצן ברגל 4." },
         { type: "widget", name: "pin-modes", gate: true },
-        { type: "question", id: "pins-q1", kind: "choice", question: "רוצים לחבר זמזם לרגל 23, ולצפצף. איך מגדירים את הרגל?",
+        { type: "question", into: ".pc-panel", id: "pins-q1", kind: "choice", question: "רוצים לחבר זמזם לרגל 23, ולצפצף. איך מגדירים את הרגל?",
           choices: ["קלט (Pin.IN)", "פלט (Pin.OUT)"], answer: "פלט (Pin.OUT)",
           explanation: "התוכנית שולחת אות לזמזם, ולכן הרגל היא פלט." }
       ]},
@@ -86,7 +86,7 @@
         { type: "text", html: "חלק מהרגליים לא רק בודקות \"יש או אין\", אלא <b>מודדות</b> כמה מתח (Voltage) יש בהן. רכיב בשבב<sup class=\"fn\">1</sup> הופך את המתח למספר." },
         { type: "widget", name: "adc", gate: true },
         { type: "tip", warn: true, html: "לא לחבר לרגל יותר מ-3.3 וולט. 5 וולט עלולים לשרוף את השבב." },
-        { type: "question", id: "adc-q1", kind: "choice", question: "מחברים לרגל כזו חיישן אור. באור מלא הוא מוציא 3.3 וולט. בערך איזה מספר התוכנית תקרא כשהחיישן מוציא חצי מזה?",
+        { type: "question", into: ".pc-panel", id: "adc-q1", kind: "choice", question: "מחברים לרגל כזו חיישן אור. באור מלא הוא מוציא 3.3 וולט. בערך איזה מספר התוכנית תקרא כשהחיישן מוציא חצי מזה?",
           choices: ["בערך 2048", "בערך 1650", "בערך 4095"], answer: "בערך 2048",
           explanation: calcLines("חצי מהמתח נותן בערך חצי מהמספר הגדול ביותר", "\\(4095 \\div 2 \\approx 2048\\)", "1650 נראה כמו 1.65 וולט, אבל התוכנית לא קוראת וולטים, אלא מספר בין 0 ל-4095.") }
       ]},
@@ -94,7 +94,7 @@
       { id: "radio", title: "WiFi ו-Bluetooth", blocks: [
         { type: "text", html: "בתוך השבב יש רדיו (Radio), כמו כרטיס הרשת האלחוטית במחשב. הוא עובד בתדר של 2.4GHz, כמו WiFi בבית." },
         { type: "widget", name: "radio", gate: true },
-        { type: "question", id: "radio-q1", kind: "choice", question: "למה האנטנה בקצה המודול, מחוץ למכסה המתכת?",
+        { type: "question", into: ".pc-panel", id: "radio-q1", kind: "choice", question: "למה האנטנה בקצה המודול, מחוץ למכסה המתכת?",
           choices: ["כדי שיהיה קל להחליף אותה", "כדי שהכרטיס ייראה ארוך יותר", "כי מתכת חוסמת גלי רדיו"], answer: "כי מתכת חוסמת גלי רדיו",
           explanation: "מתחת למכסה המתכת האנטנה כמעט לא הייתה משדרת. לכן גם לא כדאי לשים את הכרטיס בקופסת מתכת." }
       ]},
@@ -104,7 +104,7 @@
       ], blocks: [
         { type: "text", html: "השבב ESP32 לא מדבר USB. איך Thonny מדבר איתו? שלחו פקודה ועקבו אחריה." },
         { type: "widget", name: "usb-bridge", gate: true },
-        { type: "question", id: "usb-q1", kind: "choice", question: "אם שבב ה-USB לא היה עובד, מה עוד היה עובד?",
+        { type: "question", into: ".pc-panel", id: "usb-q1", kind: "choice", question: "אם שבב ה-USB לא היה עובד, מה עוד היה עובד?",
           choices: ["Thonny היה מדבר עם ה-ESP32 כרגיל", "הכרטיס היה מקבל חשמל ומריץ את main.py שכבר שמור בו", "שום דבר"], answer: "הכרטיס היה מקבל חשמל ומריץ את main.py שכבר שמור בו",
           explanation: "החשמל מגיע בכבל בלי לעבור בשבב ה-USB, והתוכנית שמורה בפלאש. רק הדיבור עם Thonny היה נפסק." }
       ]},
@@ -112,7 +112,7 @@
       { id: "sleep", title: "שינה עמוקה", blocks: [
         { type: "text", html: "כרטיס שעובד על סוללה צריך לחסוך בחשמל. לשם כך יש לו <b>שינה עמוקה (Deep Sleep)</b>." },
         { type: "widget", name: "deep-sleep", gate: true },
-        { type: "question", id: "sleep-q1", kind: "choice", question: "הכרטיס התעורר משינה עמוקה. מה קורה לתוכנית?",
+        { type: "question", into: ".sleep-side", id: "sleep-q1", kind: "choice", question: "הכרטיס התעורר משינה עמוקה. מה קורה לתוכנית?",
           choices: ["מתחילה מההתחלה", "ממשיכה מהשורה שבה עצרה", "נמחקת מהכרטיס"], answer: "מתחילה מההתחלה",
           explanation: "בשינה עמוקה ה-RAM כבוי, ולכן הכרטיס לא זוכר איפה עצר. התוכנית בפלאש לא נמחקת, והיא רצה שוב מהשורה הראשונה." }
       ]},

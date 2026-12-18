@@ -150,3 +150,23 @@
   .lid-svg .lid, .radio-svg .rd-phone { transition: none; }
   .tick-led.on { animation: none; background: #38bdf8; }
 }
+
+/* שאלה בתוך הרכיב (בשיעור: into: ".pc-panel" וכו'), כדי שהכול ייכנס במסך אחד בלי גלילה:
+   הלוח מתרחב, מה שכבר לא צריך (שורת המשימות שהושלמו, הכרטיס "סיימתם!") מוסתר, והשאלה צפופה יותר */
+@media (min-width: 761px) {
+  .pc-stage:has(> .pc-panel > .in-host) { grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); align-items: start; }
+  .cores:has(> .in-host) { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .cores:has(> .in-host) > :not(.pc-info, .in-host) { grid-column: 1 / -1; }
+}
+:has(> .in-host) > .pc-task:has(.tl-done), .sorter.all-done:has(> .in-host) > .sort-now { display: none; }
+.pc-panel:has(> .in-host) { gap: 8px; }
+.pc-panel:has(> .in-host) .pc-info { min-height: 0; }
+.in-host .question { padding: 8px 12px; background: #fff; }
+.in-host .q-label { display: none; }
+.in-host .q-text { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+.in-host .answer-row { gap: 6px; }
+.in-host .choices { gap: 5px; width: auto; flex: 1 1 60%; }
+.in-host .q-buttons { margin-inline-start: auto; align-self: flex-end; }
+.in-host .choice { min-height: 38px; padding: 4px 12px; text-align: start; line-height: 1.4; }
+.in-host .q-buttons .btn { min-height: 38px; padding-block: 4px; }
+.in-host .feedback { margin-top: 8px; padding: 8px 12px; line-height: 1.6; }

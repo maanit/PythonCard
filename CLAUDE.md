@@ -14,7 +14,7 @@
 - `admin.html` — דף הניהול (כמו ב-SWonHW). **חסר:** כפתור בו ליצירת הקובץ לגוגל סייט.
 
 ## בלוקים בשיעור
-`text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`), `widget`, ו-`code`:
+`text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`; `into: ".pc-panel"` — השאלה נכנסת ללוח הצד של הרכיב שלפניה, כדי שלא צריך לגלול), `widget`, ו-`code`:
 ```js
 { type: "code", title: "לא חובה", code: `
 from machine import Pin
