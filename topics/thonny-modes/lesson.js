@@ -87,9 +87,10 @@ from machine import Pin` },
     ]},
 
     { id: "hello-oled", title: "HELLO WORLD על המסך של הכרטיס", footnotes: [
-        { term: "<code dir=ltr>oled.text</code>", html: "כותבת טקסט, ואחריו שני מספרים: כמה נקודות מהשמאל (0 עד 127), וכמה מלמעלה (0 עד 63). המסך כותב רק אותיות באנגלית, מספרים וסימנים." }
+        { term: "<code dir=ltr>oled.text</code>", html: "כותבת טקסט, ואחריו שני מספרים: כמה נקודות מהשמאל (0 עד 127), וכמה מלמעלה (0 עד 63). המסך כותב רק אותיות באנגלית, מספרים וסימנים." },
+        { term: "ארבע השורות הראשונות", html: "הן אומרות לכרטיס איפה המסך מחובר ואיך מדברים איתו: מביאים את הכלים לרגליים (<code dir=ltr>machine</code>) ואת החבילה של המסך (<code dir=ltr>ssd1306</code>), המסך מחובר לרגליים 21 ו-22, והוא בגודל 128 על 64 נקודות. הן חוזרות בכל תוכנית שכותבת על המסך, ומעתיקים אותן כמו שהן. בתוכנית בלי מסך לא צריך אותן." }
       ], blocks: [
-      { type: "text", html: "<code dir=ltr>print</code> כותבת ב-Shell של Thonny. כדי לכתוב על המסך הקטן של הכרטיס צריך <code dir=ltr>oled.text</code><sup class=\"fn\">1</sup>. נסו כאן, ואחר כך העתיקו ל-Thonny והריצו על הכרטיס:" },
+      { type: "text", html: "<code dir=ltr>print</code> כותבת ב-Shell של Thonny. כדי לכתוב על המסך הקטן של הכרטיס צריך <code dir=ltr>oled.text</code><sup class=\"fn\">1</sup>. ארבע השורות הראשונות<sup class=\"fn\">2</sup> חוזרות בכל תוכנית עם מסך. נסו כאן, ואחר כך העתיקו ל-Thonny והריצו על הכרטיס:" },
       { type: "widget", name: "scan-sim", gate: true, config: { prog: "hello-world", noshow: true } },
       { type: "tip", html: "מופיעה השגיאה <code dir=ltr>no module named 'ssd1306'</code>? מתקינים את החבילה ssd1306 על הכרטיס, כמו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
       { type: "question", id: "hello-oled-q1", kind: "choice", question: "למה המסך נשאר ריק בלי <code dir=ltr>oled.show()</code>?",
