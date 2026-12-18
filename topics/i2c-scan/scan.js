@@ -222,6 +222,18 @@
       },
       tasks: [{ id: "run", text: "לחצו ▶ כדי להריץ" }, { id: "name", text: "כתבו בתיבה את השם שלכם באנגלית, והריצו שוב" }]
     },
+    // התוכנית המינימלית (ביישום "עבודה עם הכרטיס ובלעדיו"). config.noshow: כפתור שמוחק את oled.show()
+    "hello-world": {
+      show: ["screen"], name: true, defName: "HELLO WORLD", nameLabel: "הטקסט על המסך (באנגלית):",
+      code: v => `from machine import Pin, SoftI2C\nfrom ssd1306 import SSD1306_I2C\n\ni2c = SoftI2C(sda=Pin(21), scl=Pin(22))\noled = SSD1306_I2C(128, 64, i2c)\n\noled.text("${v.name}", 0, 0)` + (v.noshow ? "" : "\noled.show()"),
+      *run(S, v) {
+        yield [0, 0.2]; yield [1, 0.2]; yield [3, STEP]; yield [4, STEP];
+        S.buf = [[v.name, 0, 0]]; yield [6, STEP];
+        if (!v.noshow) { S.disp = S.buf.slice(); yield [7, 0.3]; }
+      },
+      tasks: [{ id: "run", text: "לחצו ▶ כדי להריץ" }, { id: "name", text: "כתבו בתיבה טקסט אחר באנגלית, והריצו שוב" },
+              { id: "noshow", text: "לחצו ✂ כדי למחוק את <code dir=ltr>oled.show()</code>, והריצו. מה מופיע על המסך?" }]
+    },
     "button": {
       show: ["screen", "button", "wire"],
       code: () => `from machine import Pin, SoftI2C\nfrom ssd1306 import SSD1306_I2C\nimport time\n\ni2c = SoftI2C(sda=Pin(21), scl=Pin(22))\noled = SSD1306_I2C(128, 64, i2c)\nbutton = Pin(4, Pin.IN, Pin.PULL_UP)\nwhile True:\n    oled.fill(0)\n    oled.text("Button:", 0, 0)\n    oled.text(str(button.value()), 0, 16)\n    oled.show()\n    time.sleep(0.1)`,
@@ -266,7 +278,7 @@
 
   Widgets["scan-sim"] = (container, cfg, done, alreadyDone) => {
     const P = PROGS[cfg.prog];
-    const v = { sda: 21, scl: 22, name: "Hi Python" };
+    const v = { sda: 21, scl: 22, name: P.defName || "Hi Python", noshow: false };
     const S = { disp: [], buf: [], beep: false, pressed: false, wire: true, answered: false, out: [],
       print: x => { S.out.push(String(x)); if (S.out.length > 20) S.out.shift(); drawShell(); } };
     const show = P.show;
@@ -285,10 +297,11 @@
           <button type="button" class="btn small sim-run">▶ הרצה</button>
           <button type="button" class="btn ghost small sim-stop" disabled>■ STOP</button>
           <button type="button" class="btn ghost small sim-copy">📋 העתקה</button>
-          ${cfg.swap ? `<button type="button" class="btn ghost small sim-swap">⇄ החלפה בין 21 ל-22</button>` : ""}</div>`}
+          ${cfg.swap ? `<button type="button" class="btn ghost small sim-swap">⇄ החלפה בין 21 ל-22</button>` : ""}
+          ${cfg.noshow ? `<button type="button" class="btn ghost small sim-noshow" dir="ltr">✂ oled.show()</button>` : ""}</div>`}
         <pre class="sim-code" dir="ltr"></pre>
         ${isShell ? `<div class="sim-cmds">${Object.keys(P.cmds).map(c => `<button type="button" class="btn ghost small sim-cmd" dir="ltr" data-c="${esc(c)}"><code>${esc(c)}</code></button>`).join("")}</div>` : ""}
-        ${P.name ? `<label class="name-in"><span>השם על המסך (באנגלית):</span> <input type="text" maxlength="16" dir="ltr" value="${esc(v.name)}" spellcheck="false"></label><div class="name-note" hidden>המסך כותב רק אותיות באנגלית, מספרים וסימנים.</div>` : ""}
+        ${P.name ? `<label class="name-in"><span>${P.nameLabel || "השם על המסך (באנגלית):"}</span> <input type="text" maxlength="16" dir="ltr" value="${esc(v.name)}" spellcheck="false"></label><div class="name-note" hidden>המסך כותב רק אותיות באנגלית, מספרים וסימנים.</div>` : ""}
         ${P.code && /print\(/.test(P.code(v)) ? `<div class="sim-shell-title">Shell</div><pre class="sim-out" dir="ltr"></pre>` : ""}
       </div></div>`;
 
@@ -347,10 +360,12 @@
       if (cfg.prog === "beep" && v.sda === 21) tick("beeped");
       if (cfg.prog === "beep" && v.sda === 22) tick("run-swapped");
       if (cfg.prog === "hello" && ranName !== "Hi Python" && ranName.trim()) tick("name");
+      if (cfg.prog === "hello-world" && !v.noshow && ranName !== P.defName && ranName.trim()) tick("name");
+      if (cfg.prog === "hello-world" && v.noshow) tick("noshow");
     }
     if (!isShell) {
       container.querySelector(".sim-run").addEventListener("click", () => {
-        stop(); S.out = []; S.answered = false; S.disp = cfg.prog === "button" || cfg.prog === "hello" ? [] : S.disp; drawShell();
+        stop(); S.out = []; S.answered = false; S.disp = ["button", "hello", "hello-world"].includes(cfg.prog) ? [] : S.disp; drawShell();
         ranName = v.name;
         gen = P.run(S, v);
         container.querySelector(".sim-run").disabled = true;
@@ -363,6 +378,11 @@
         navigator.clipboard.writeText(P.code(v)).then(() => { e.target.textContent = "✓ הועתק"; setTimeout(() => { e.target.textContent = "📋 העתקה"; }, 1500); }).catch(() => {});
       });
     }
+    const cut = container.querySelector(".sim-noshow");
+    if (cut) cut.addEventListener("click", () => {
+      stop(); v.noshow = !v.noshow; drawCode();
+      cut.textContent = v.noshow ? "↺ oled.show()" : "✂ oled.show()";
+    });
     const swap = container.querySelector(".sim-swap");
     if (swap) swap.addEventListener("click", () => {
       stop(); [v.sda, v.scl] = [v.scl, v.sda]; S.answered = false; S.out = []; drawShell(); drawCode(); paint();

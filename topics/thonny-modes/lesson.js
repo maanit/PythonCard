@@ -86,6 +86,35 @@ from machine import Pin` },
         explanation: "STOP מפעיל מחדש את החיבור לכרטיס. זה הצעד הראשון כשמשהו נתקע." }
     ]},
 
+    { id: "hello-oled", title: "HELLO WORLD על המסך של הכרטיס", footnotes: [
+        { term: "<code dir=ltr>oled.text</code>", html: "כותבת טקסט, ואחריו שני מספרים: כמה נקודות מהשמאל (0 עד 127), וכמה מלמעלה (0 עד 63). המסך כותב רק אותיות באנגלית, מספרים וסימנים." }
+      ], blocks: [
+      { type: "text", html: "<code dir=ltr>print</code> כותבת ב-Shell של Thonny. כדי לכתוב על המסך הקטן של הכרטיס צריך <code dir=ltr>oled.text</code><sup class=\"fn\">1</sup>. נסו כאן, ואחר כך העתיקו ל-Thonny והריצו על הכרטיס:" },
+      { type: "widget", name: "scan-sim", gate: true, config: { prog: "hello-world", noshow: true } },
+      { type: "tip", html: "מופיעה השגיאה <code dir=ltr>no module named 'ssd1306'</code>? מתקינים את החבילה ssd1306 על הכרטיס, כמו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
+      { type: "question", id: "hello-oled-q1", kind: "choice", question: "למה המסך נשאר ריק בלי <code dir=ltr>oled.show()</code>?",
+        choices: ["כי יש שגיאה בקוד", "כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך", "כי צריך ללחוץ על הלחצן"],
+        answer: "כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך",
+        explanation: "<code dir=ltr>oled.text</code> כותבת בזיכרון של הכרטיס. רק <code dir=ltr>oled.show()</code> מעבירה את הציור למסך, ולכן היא תמיד בסוף." }
+    ]},
+
+    { id: "compare", title: "פייתון במחשב ופייתון על הכרטיס", blocks: [
+      { type: "question", id: "compare-q1", kind: "choice", question: "המפרש הוא MicroPython (ESP32), ומריצים <code dir=ltr>print(\"Hi\")</code>. איפה יופיע <code dir=ltr>Hi</code>?",
+        choices: ["על המסך הקטן של הכרטיס", "ב-Shell של Thonny, במחשב", "בשום מקום"], answer: "ב-Shell של Thonny, במחשב",
+        explanation: "התוכנית רצה על הכרטיס, והכרטיס שולח בחזרה ל-Thonny את מה ש-<code dir=ltr>print</code> כותבת. כדי לכתוב על המסך שלו צריך <code dir=ltr>oled.text</code>." },
+      { type: "text", html: `<table class="cmp-table">
+        <tr><th></th><th>במחשב<small>Local Python 3</small></th><th>על הכרטיס<small>MicroPython (ESP32)</small></th></tr>
+        <tr><td>איפה רץ הקוד</td><td>במחשב</td><td>על הכרטיס. Thonny שולחת אליו את הקוד</td></tr>
+        <tr><td><code dir=ltr>print("Hi")</code></td><td>ב-Shell</td><td>ב-Shell (הכרטיס שולח למחשב)</td></tr>
+        <tr><td>כתיבה על המסך הקטן</td><td>אין</td><td><code dir=ltr>oled.text</code> ואחריה <code dir=ltr>oled.show()</code></td></tr>
+        <tr><td>מסך, לחצן, זמזם</td><td>אין: <code dir=ltr>machine</code> לא קיים</td><td><code dir=ltr>from machine import Pin</code></td></tr>
+        <tr><td>התקנת חבילה</td><td><code dir=ltr>pip install</code></td><td>Tools ← Manage packages</td></tr>
+        <tr><td><code dir=ltr>time.sleep(1)</code></td><td colspan="2">אותו דבר בשניהם</td></tr>
+        <tr><td>עצירת תוכנית</td><td colspan="2">STOP (או Ctrl+C כשהמקלדת באנגלית)</td></tr>
+        <tr><td>תוכנית שרצה כשמדליקים</td><td>אין</td><td>שומרים על הכרטיס בשם <code dir=ltr>main.py</code></td></tr>
+      </table>` }
+    ]},
+
     { id: "summary", title: "סיכום", blocks: [
       { type: "question", id: "summary-q1", kind: "multi", question: "אילו תוכניות ירוצו רק כשהמפרש הוא MicroPython (ESP32)? סמנו את כל התשובות הנכונות.",
         choices: ["תוכנית שמדליקה נורה ברגל 2", "תוכנית שמציירת ריבוע עם turtle", "תוכנית שכותבת על המסך הקטן של הכרטיס", "<code>print(\"שלום\")</code>"],

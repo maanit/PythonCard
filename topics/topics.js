@@ -46,7 +46,7 @@ const TOPICS = [
     description: "מנהל התקן, בחירת הכרטיס ב-Thonny, התקנת MicroPython וחבילות על הכרטיס, והעלאת קבצים.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="20" height="28" rx="2"/><path d="M28 24h8M36 18v12h4V18z"/></svg>`,
     prev: ["thonny-install"], next: "thonny-modes", keywords: ["driver", "מנהל התקן", "COM", "CP2102", "CH340", "interpreter", "מפרש", "esptool", "חבילה", "ssd1306", "Manage packages", "lib", "Upload"] },
-  { id: "thonny-modes", title: "עבודה עם הכרטיס ובלעדיו", color: "#14b8a6", steps: 8, ready: true,
+  { id: "thonny-modes", title: "עבודה עם הכרטיס ובלעדיו", color: "#14b8a6", steps: 10, ready: true,
     description: "מעבירים את Thonny בין עבודה על המחשב (Local Python 3) לעבודה על הכרטיס, ומה עושים כשהכרטיס לא מזוהה.",
     icon: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18h24l-6-6M38 30H14l6 6"/></svg>`,
     prev: ["thonny-board"], next: "led-button", keywords: ["Local Python 3", "MicroPython", "מפרש", "interpreter", "port not found", "STOP", "turtle", "machine"] },
