@@ -33,7 +33,7 @@
         { term: "<code dir=ltr>SoftI2C</code>", html: "הכלי של MicroPython לחיבור I2C. <code dir=ltr>sda=Pin(21)</code>: חוט הנתונים ברגל 21. <code dir=ltr>scl=Pin(22)</code>: השעון ברגל 22." },
         { term: "<code dir=ltr>0x3c</code>", html: "אותו מספר, 60, כתוב בבסיס 16 (הקסדצימלי, Hexadecimal). כך כתובות מופיעות בהרבה הוראות של רכיבים." }
       ], blocks: [
-        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
+        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס למחשב\"." },
         { type: "text", html: "ב-Shell של Thonny כתבו את שתי השורות שבחלון השחור. השנייה אומרת באילו רגליים נמצאים SDA ו-SCL<sup class=\"fn\">1</sup>. אחר כך כתבו <code dir=ltr>i2c.scan()</code>, ואחריה <code dir=ltr>hex(60)</code><sup class=\"fn\">2</sup>. אפשר לנסות גם כאן:" },
         { type: "widget", name: "scan-sim", gate: true, config: { prog: "shell-scan" } },
         { type: "question", id: "code-q1", kind: "choice", question: "מה מחזירה <code dir=ltr>i2c.scan()</code>?",
@@ -67,7 +67,7 @@
       ]},
 
       { id: "hello", title: "כותבים על המסך", footnotes: [
-        { term: "<code dir=ltr>SSD1306_I2C</code>", html: "מהחבילה <code dir=ltr>ssd1306</code>, שהתקנתם ביישום \"חיבור הכרטיס והתקנת חבילות\". <code dir=ltr>128, 64</code>: גודל המסך בנקודות. <code dir=ltr>found[0]</code>: הכתובת הראשונה ברשימה, 60." },
+        { term: "<code dir=ltr>SSD1306_I2C</code>", html: "מהחבילה <code dir=ltr>ssd1306</code>, שהתקנתם ביישום \"חבילות ושמירה על הכרטיס\". <code dir=ltr>128, 64</code>: גודל המסך בנקודות. <code dir=ltr>found[0]</code>: הכתובת הראשונה ברשימה, 60." },
         { term: "<code dir=ltr>oled.text</code>", html: "כותבת טקסט, ואחריו שני מספרים: כמה נקודות מהשמאל, וכמה מלמעלה. <code dir=ltr>oled.show()</code> שולחת את כל מה שנכתב אל המסך." }
       ], blocks: [
         { type: "text", html: "עכשיו אנחנו יודעים איפה המסך ומה הכתובת שלו, ואפשר לכתוב עליו<sup class=\"fn\">1</sup> בעזרת <code dir=ltr>oled.text</code><sup class=\"fn\">2</sup>. המסך כותב רק אותיות באנגלית, מספרים וסימנים." },

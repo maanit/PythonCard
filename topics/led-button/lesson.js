@@ -29,7 +29,7 @@
       { id: "on", title: "מדליקים את הנורה", footnotes: [
         { term: "<code>Pin.OUT</code>", html: "רגל של יציאה (Output): התוכנית שולחת דרכה חשמל החוצה, אל הנורה." }
       ], blocks: [
-        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
+        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס למחשב\"." },
         { type: "text", html: "ב-Shell של Thonny כתבו את שתי השורות שבחלון השחור (Enter אחרי כל שורה). השורה השנייה מגדירה את רגל 2 כרגל של יציאה<sup class=\"fn\">1</sup>. אחר כך כתבו <code>led.on()</code>, ואחר כך <code>led.off()</code>. אפשר לנסות גם כאן, בלחיצה על הפקודות:" },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "shell-led", show: ["board"] } },
         { type: "question", id: "on-q1", kind: "choice", question: "חיברתם נורה אחרת, לרגל 5. איזו שורה צריך לשנות?", choices: ["led.on()", "led = Pin(2, Pin.OUT)", "from machine import Pin"].map(c => `<code dir="ltr">${c}</code>`), answer: `<code dir="ltr">led = Pin(2, Pin.OUT)</code>`,

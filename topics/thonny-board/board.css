@@ -1,9 +1,9 @@
-/* ===== עיצוב היישום "חיבור הכרטיס והתקנת חבילות" ===== */
-/* במחשב: התמונה בצד, והטקסט והשאלה לידה, כדי שהעמוד ייכנס במסך אחד בלי גלילה */
+/* ===== עיצוב היישומים "חיבור הכרטיס למחשב" ו"חבילות ושמירה על הכרטיס". גם thonny-install ו-thonny-modes משתמשים בו ===== */
+/* במחשב: התמונה בצד, והטקסט והשאלה לידה, כדי שהעמוד ייכנס במסך אחד בלי גלילה. רק בעמוד שיש בו תמונה אחת */
 @media (min-width: 900px) {
-  .blocks:has(> .block-image) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: start; }
-  .blocks:has(> .block-image) > .block { grid-column: 1; min-width: 0; }
-  .blocks:has(> .block-image) > .block-image { grid-column: 2; grid-row: 1 / span 12; }
+  .blocks:has(> .block-image):not(:has(> .block-image ~ .block-image)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: start; }
+  .blocks:has(> .block-image):not(:has(> .block-image ~ .block-image)) > .block { grid-column: 1; min-width: 0; }
+  .blocks:has(> .block-image):not(:has(> .block-image ~ .block-image)) > .block-image { grid-column: 2; grid-row: 1 / span 12; }
   .block-image .figure img { max-height: 450px; width: auto; }
   .blocks > .block { margin-top: 0; margin-bottom: 10px; }
 }
@@ -24,3 +24,20 @@
 @media (max-width: 720px) { .block-row { grid-template-columns: minmax(0, 1fr); } }
 /* בלי התווית הוורודה "שאלה" והסימן האדום: אדום רק לשגיאות, וכך גם נחסך גובה */
 .block-question .q-label { display: none; }
+
+/* המושג שבכותרת, והתוכנה שעובדים בה */
+.step-title .term, .step-pill .term { color: var(--topic); }
+.step-title .title-note { white-space: normal; }
+.step-title .place { display: inline-block; background: var(--topic-soft); border-radius: 999px; padding: 2px 12px; font-size: 1.1em; }
+
+/* במחשב: עמוד רחב ונמוך יותר, כדי לחסוך גלילה */
+@media (min-width: 900px) {
+  #stage.container { max-width: 1240px; }
+  .step-card { padding: 8px 22px 14px; margin-top: 8px; }
+  .step-kicker { float: inline-end; }
+  .step-title { margin-bottom: 4px; }
+  .block-image:has(> .block-question) .figure img { max-height: 190px; }
+  .block-question .q-text { margin: 0 0 2px; }
+  .block-question .choices { margin: 2px 0; }
+}
+img.inline-icon.inf-icon { height: 2.6em; }

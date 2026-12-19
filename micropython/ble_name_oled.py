@@ -1,10 +1,10 @@
-# ble_name_oled.py: כמו ble_name.py, ועל המסך כתוב DISCOVER ME והשם.
-# צריך את החבילה ssd1306 על הכרטיס (Tools > Manage packages).
+# ble_name_oled.py: like ble_name.py, and the screen shows DISCOVER ME and the name.
+# Needs the ssd1306 package on the card (Tools > Manage packages).
 import bluetooth
 from machine import Pin, SoftI2C
 from ssd1306 import SSD1306_I2C
 
-NAME = "YourName"                    # כתבו כאן שם באנגלית
+NAME = "YourName"                    # write a name here, in English
 print(NAME)
 
 i2c = SoftI2C(sda=Pin(21), scl=Pin(22))

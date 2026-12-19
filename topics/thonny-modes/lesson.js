@@ -52,7 +52,7 @@ for _ in range(4):
 turtle.done()` },
       { type: "image", src: "images/turtle.svg", width: 320, alt: "איור: חלון Python Turtle Graphics עם ריבוע ירוק" }
       ]},
-      { type: "question", id: "turtle-q1", kind: "choice", question: "איפה הופיע הציור?",
+      { type: "question", into: ".block-image", id: "turtle-q1", kind: "choice", question: "איפה הופיע הציור?",
         choices: ["על המסך של המחשב", "על המסך הקטן של הכרטיס"], answer: "על המסך של המחשב",
         explanation: "בחרנו Local Python 3, ולכן התוכנית רצה על המחשב. החבילה <code>turtle</code> קיימת רק בפייתון של המחשב." }
     ]},
@@ -92,7 +92,7 @@ from machine import Pin` },
       ], blocks: [
       { type: "text", html: "<code dir=ltr>print</code> כותבת ב-Shell של Thonny. כדי לכתוב על המסך הקטן של הכרטיס צריך <code dir=ltr>oled.text</code><sup class=\"fn\">1</sup>. ארבע השורות הראשונות<sup class=\"fn\">2</sup> חוזרות בכל תוכנית עם מסך. נסו כאן, ואחר כך העתיקו ל-Thonny והריצו על הכרטיס:" },
       { type: "widget", name: "scan-sim", gate: true, config: { prog: "hello-world", noshow: true } },
-      { type: "tip", html: "מופיעה השגיאה <code dir=ltr>no module named 'ssd1306'</code>? מתקינים את החבילה ssd1306 על הכרטיס, כמו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
+      { type: "tip", html: "מופיעה השגיאה <code dir=ltr>no module named 'ssd1306'</code>? מתקינים את החבילה ssd1306 על הכרטיס, כמו ביישום \"חבילות ושמירה על הכרטיס\"." },
       { type: "question", id: "hello-oled-q1", kind: "choice", question: "למה המסך נשאר ריק בלי <code dir=ltr>oled.show()</code>?",
         choices: ["כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך", "כי יש שגיאה בקוד", "כי צריך ללחוץ על הלחצן"],
         answer: "כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך",

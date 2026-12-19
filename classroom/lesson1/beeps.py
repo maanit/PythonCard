@@ -1,5 +1,5 @@
-# beeps.py: הזמזם (רגל 23) מצפצף שוב ושוב
-# לעצור: כפתור STOP ב-Thonny. אם הצפצוף נמשך: הלחצן EN שעל הכרטיס
+# beeps.py: the buzzer (pin 23) beeps again and again
+# To stop: the STOP button in Thonny. Still beeping? Press EN on the card
 
 from machine import Pin, PWM
 import time

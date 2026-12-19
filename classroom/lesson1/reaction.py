@@ -1,5 +1,5 @@
-# reaction.py: משחק תגובה. כששומעים צפצוף, לוחצים על הלחצן כמה שיותר מהר
-# הלחצן ברגל 4, הזמזם ברגל 23. הזמן מופיע ב-Shell
+# reaction.py: a reaction game. Hear the beep? Press the button, fast!
+# Button: pin 4. Buzzer: pin 23. The time is printed in the Shell
 
 from machine import Pin, PWM
 import time, random

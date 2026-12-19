@@ -1,6 +1,6 @@
 import bluetooth
 
-NAME = "YourName"                    # כתבו כאן שם באנגלית
+NAME = "YourName"                    # write a name here, in English
 print(NAME)
  
 ble = bluetooth.BLE()

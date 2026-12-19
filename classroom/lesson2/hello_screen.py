@@ -1,6 +1,6 @@
-# hello_screen.py: כותבים על המסך
-# צריך על הכרטיס: ssd1306.py
-# על המסך אפשר לכתוב רק באנגלית, עד 16 תווים בשורה
+# hello_screen.py: write on the screen
+# Needed on the card: ssd1306.py
+# The screen shows English letters only, up to 16 in a line
 
 from machine import Pin, SoftI2C
 from ssd1306 import SSD1306_I2C

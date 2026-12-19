@@ -1,4 +1,4 @@
-# ssd1306.py: הספרייה של המסך. מעלים אותה לכרטיס (Upload to /), ולא מריצים אותה.
+# ssd1306.py: the screen library. Upload it to the card (Upload to /). Do not run it.
 # Source: https://github.com/micropython/micropython-lib (MIT License)
 # Copyright (c) 2013, 2014 micropython-lib contributors
 #

@@ -1,5 +1,5 @@
-# button.py: פעמון דלת. הזמזם מצפצף כל עוד הלחצן לחוץ
-# הלחצן ברגל 4, הזמזם ברגל 23
+# button.py: a doorbell. The buzzer beeps while the button is pressed
+# Button: pin 4. Buzzer: pin 23
 
 from machine import Pin, PWM
 import time

@@ -105,13 +105,6 @@ const files = {
     t(380, 216, "📄 slabvcp.cat", { size: 13 }) + t(380, 240, "⚙ slabvcp.inf", { size: 13, bold: true }) + t(380, 264, "📄 SLAB_License.txt", { size: 13 }) +
     hi(372, 224, 140, 24) + tag(340, 242, "הקובץ שמחפשים")),
 
-  "thonny-board/images/inf-install.svg": svg(560, 290, defs + win(10, 10, 540, 270, "סייר הקבצים · File Explorer", { rtl: true }) +
-    t(40, 70, "⚙ slabvcp.inf", { size: 13, bold: true }) + `<rect x="32" y="54" width="130" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
-    rect(130, 80, 340, 150, { fill: "#fff", stroke: "#94a3b8" }) +
-    bi(456, 146, 108, "פתח", "Open") + bi(456, 146, 138, "התקן", "Install", true) + bi(456, 146, 168, "העתק", "Copy") +
-    `<line x1="140" y1="182" x2="460" y2="182" stroke="#e2e8f0"/>` + bi(456, 146, 208, "הצג אפשרויות נוספות", "Show more options") +
-    hi(136, 120, 328, 26) + tag(470, 262, "קליק ימני ← התקן")),
-
   "thonny-board/images/devmgr-other.svg": svg(600, 300, defs + win(10, 10, 580, 280, "מנהל ההתקנים · Device Manager", { rtl: true }) +
     bi(566, 30, 60, "▸ מקלדות", "Keyboards") + bi(566, 30, 86, "▸ עכברים והתקני הצבעה אחרים", "Mice and other pointing devices") +
     bi(566, 30, 112, "▸ סוללות", "Batteries") + bi(566, 30, 138, "▾ התקנים אחרים", "Other devices", true) +
@@ -127,13 +120,6 @@ const files = {
     bi(516, 214, 128, "עדכן מנהל התקן", "Update driver", true) + bi(516, 214, 158, "השבת התקן", "Disable device") +
     bi(516, 214, 188, "הסר התקן", "Uninstall device") + `<line x1="210" y1="202" x2="520" y2="202" stroke="#e2e8f0"/>` + bi(516, 214, 232, "מאפיינים", "Properties") +
     hi(206, 110, 318, 26) + tag(190, 128, "קליק ימני")),
-
-  "thonny-board/images/devmgr-ports.svg": svg(600, 260, defs + win(10, 10, 580, 240, "מנהל ההתקנים · Device Manager", { rtl: true }) +
-    bi(566, 30, 60, "▸ עכברים והתקני הצבעה אחרים", "Mice and other pointing devices") + bi(566, 30, 86, "▸ צגים", "Monitors") +
-    bi(566, 30, 112, "▾ יציאות (COM ו-LPT)", "Ports (COM & LPT)", true) +
-    t(530, 140, "Silicon Labs CP210x USB to UART Bridge (COM4)", { size: 13, anchor: "end" }) +
-    hi(476, 122, 60, 26) + bi(566, 30, 174, "▸ מתאמי רשת", "Network adapters") +
-    tag(560, 222, "מספר היציאה של הכרטיס")),
 
   "thonny-board/images/shell-board.svg": svg(600, 190, defs + win(10, 10, 580, 170, "Shell") +
     t(24, 60, "MicroPython v1.29.0 on ESP32", { size: 13, mono: true, fill: "#475569" }) +
@@ -179,8 +165,8 @@ const files = {
 
 // ----- צילום חלון Files עם מסגרות: הקובץ במחשב, ומה שיש על הכרטיס -----
 {
-  const png = fs.readFileSync(path.join(ROOT, "topics/thonny-board/images/files-panes.png")).toString("base64");
-  files["thonny-board/images/files-framed.svg"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 324" width="278" height="324" font-family="${F}">
+  const png = fs.readFileSync(path.join(ROOT, "topics/thonny-files/images/files-panes.png")).toString("base64");
+  files["thonny-files/images/files-framed.svg"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 324" width="278" height="324" font-family="${F}">
 <image href="data:image/png;base64,${png}" width="278" height="324"/>
 <rect x="14" y="168" width="106" height="20" rx="5" fill="none" stroke="${HI}" stroke-width="2.5"/>
 <rect x="4" y="246" width="196" height="50" rx="5" fill="none" stroke="${HI}" stroke-width="2.5"/>
@@ -191,7 +177,7 @@ const files = {
 }
 
 // ----- המסך הקטן של הכרטיס -----
-files["thonny-board/images/oled-hello.svg"] = svg(320, 210, defs +
+files["thonny-files/images/oled-hello.svg"] = svg(320, 210, defs +
   `<rect x="20" y="15" width="280" height="180" rx="12" fill="#1e3a8a"/><rect x="36" y="44" width="248" height="130" rx="4" fill="#020617"/>` +
   [100, 140, 180, 220].map(x => `<circle cx="${x}" cy="29" r="5" fill="#cbd5e1"/>`).join("") +
   t(46, 70, "HELLO WORLD", { size: 24, mono: true, bold: true, fill: "#7dd3fc" }));

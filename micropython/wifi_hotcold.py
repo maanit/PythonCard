@@ -1,15 +1,15 @@
-# wifi_hotcold.py: גלאי WiFi "חם-קר" לכרטיס לפי "הרכבת הכרטיס"
-# מסך ב-SDA=21, SCL=22. לחצן ב-4 (הצד השני ל-GND). זמזם ב-23.
-# צריך את החבילה ssd1306 על הכרטיס (Tools > Manage packages).
-# לא צריך סיסמה: הכרטיס רק מקשיב לרשתות, ולא מתחבר אליהן.
+# wifi_hotcold.py: a "hot and cold" WiFi detector, for our card
+# Screen: SDA=21, SCL=22. Button: 4 (other side to GND). Buzzer: 23.
+# Needs the ssd1306 package on the card (Tools > Manage packages).
+# No password needed: the card only listens to networks, and does not join them.
 #
-# איך משחקים:
-# 1. הכרטיס סורק ומציג את הרשתות, מהחזקה לחלשה.
-#    לחיצה קצרה: הרשת הבאה. לחיצה ארוכה (שנייה): בוחרים את הרשת.
-# 2. חם-קר: הכרטיס סורק שוב ושוב. ככל שהנתב קרוב יותר, הפס ארוך
-#    יותר והזמזם מצפצף יותר פעמים. לחיצה ארוכה: חזרה לרשימה.
+# How to play:
+# 1. The card scans and shows the networks, from strong to weak.
+#    Short press: next network. Long press (one second): choose the network.
+# 2. Hot and cold: the card scans again and again. Closer to the router = a longer
+#    bar and more beeps. Long press: back to the list.
 #
-# דלת יציאה: מחזיקים את הלחצן כשהכרטיס נדלק, והתוכנית לא מתחילה.
+# Exit door: hold the button while the card turns on, and the program does not start.
 
 import network
 from machine import Pin, PWM, SoftI2C
@@ -17,8 +17,8 @@ from ssd1306 import SSD1306_I2C
 import time
 import sys
 
-button = Pin(4, Pin.IN, Pin.PULL_UP)      # לחוץ = 0
-if button.value() == 0:                    # דלת היציאה
+button = Pin(4, Pin.IN, Pin.PULL_UP)      # pressed = 0
+if button.value() == 0:                    # the exit door
     print("WiFi: the button is pressed, not starting")
     sys.exit()
 
@@ -33,7 +33,7 @@ wlan.active(True)
 
 
 def show(lines, rssi=None):
-    # כותבת עד 3 שורות, ומתחתן פס לפי עוצמת האות
+    # Writes up to 3 lines, and below them a signal bar
     oled.fill(0)
     y = 0
     for s in lines:
@@ -45,15 +45,15 @@ def show(lines, rssi=None):
 
 
 def scan():
-    # מחזירה רשימה של [שם, עוצמה], בלי כפילויות, מהחזקה לחלשה
+    # Returns a list of [name, signal], without duplicates, from strong to weak
     best = {}
     for net in wlan.scan():
         try:
             name = net[0].decode()
         except Exception:
-            continue                       # שם שאי אפשר לקרוא
+            continue                       # a name that cannot be read
         if name == "":
-            continue                       # רשת מוסתרת
+            continue                       # a hidden network
         rssi = net[3]
         if name not in best or rssi > best[name]:
             best[name] = rssi
@@ -63,7 +63,7 @@ def scan():
 
 
 def press():
-    # מחכה שהלחצן ישתחרר. מחזירה 0 אם לא לחצו, 1 לקצרה, 2 לארוכה
+    # Waits until the button is released. Returns 0 for no press, 1 for short, 2 for long
     if button.value() == 1:
         return 0
     start = time.ticks_ms()
@@ -86,7 +86,7 @@ def beep(times):
 
 
 def choose():
-    # שלב 1: הרשימה. מחזירה את שם הרשת שבחרו
+    # Step 1: the list. Returns the name of the chosen network
     show(["Scanning..."])
     nets = scan()
     while len(nets) == 0:
@@ -105,14 +105,14 @@ def choose():
 
 
 def hot_cold(name):
-    # שלב 2: חם-קר, עד לחיצה ארוכה
+    # Step 2: hot and cold, until a long press
     while True:
-        rssi = -100                        # אם הרשת לא נמצאה
+        rssi = -100                        # if the network was not found
         for n, r in scan():
             if n == name:
                 rssi = r
         show([name[:16], str(rssi)], rssi)
-        beeps = (rssi + 90) // 10          # 0 רחוק, עד 6 צמוד לנתב
+        beeps = (rssi + 90) // 10          # 0 = far, up to 6 = next to the router
         beep(max(0, beeps))
         if press() == 2:
             return

@@ -1,5 +1,5 @@
-# reaction_screen.py: משחק התגובה, עם מסך, צפצוף ושיא
-# צריך על הכרטיס: ssd1306.py, pins.py ו-card.py
+# reaction_screen.py: the reaction game, with screen, beep and best time
+# Needed on the card: ssd1306.py, pins.py, card.py
 
 from card import *
 import random

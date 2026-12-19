@@ -1,8 +1,8 @@
-# ble_names.py: אילו מכשירי בלוטות' יש סביבנו?
-# הכרטיס מקשיב 5 שניות, ואז מדפיס ב-Shell רשימה: שם המכשיר, פס לפי עוצמת האות, וכמה הוא קרוב.
-# רוב המכשירים לא משדרים את השם שלהם (טלפונים, ושעונים שמחוברים לטלפון). אז כתוב "בלי שם".
-# את עוצמת האות מציגים כפס ולא כמספר, כי ליד עברית Thonny מציג -46 כ-46-.
-# כל שורה מתחילה בעברית, כדי שכל השורות ייקראו מימין לשמאל, גם כשהשם באנגלית.
+# ble_names.py: which Bluetooth devices are around us?
+# The card listens for 5 seconds, then prints a list in the Shell: device name, signal bar, and how close it is.
+# Most devices do not send their name (phones, and watches connected to a phone). Then the list says "no name" in Hebrew.
+# The signal is shown as a bar and not as a number, because next to Hebrew Thonny shows -46 as 46-.
+# Every printed line starts in Hebrew, so that all lines read from right to left, even when the name is in English.
 
 import bluetooth
 import time
@@ -10,18 +10,18 @@ import time
 ble = bluetooth.BLE()
 ble.active(True)
 
-devices = {}                                # כתובת -> [עוצמה, שם]
+devices = {}                                # address -> [signal, name]
 
 
 def get_name(adv):
-    # השם מסתתר בתוך ההודעה שהמכשיר משדר
+    # The name is hidden inside the message that the device sends
     i = 0
     while i + 1 < len(adv):
         size = adv[i]
         kind = adv[i + 1]
         if size == 0:
             break
-        if kind == 8 or kind == 9:          # 8, 9 = כאן כתוב השם
+        if kind == 8 or kind == 9:          # 8, 9 = the name is here
             try:
                 return bytes(adv[i + 2:i + 1 + size]).decode()
             except Exception:
@@ -31,7 +31,7 @@ def get_name(adv):
 
 
 def found(event, data):
-    if event == 5:                          # 5 = שמענו מכשיר
+    if event == 5:                          # 5 = heard a device
         addr = bytes(data[1])
         rssi = data[3]
         name = get_name(bytes(data[4]))
@@ -54,15 +54,15 @@ def how_close(rssi):
 
 ble.irq(found)
 print("מקשיבים 5 שניות...")
-ble.gap_scan(5000, 30000, 30000, True)      # True = מבקשים מכל מכשיר גם את השם שלו
+ble.gap_scan(5000, 30000, 30000, True)      # True = also ask each device for its name
 time.sleep(6)
 
-items = sorted(devices.values(), reverse=True)   # מהקרוב לרחוק
+items = sorted(devices.values(), reverse=True)   # from near to far
 print("נמצאו", len(items), "מכשירים:")
 n = 1
 for rssi, name in items:
     if name == "":
         name = "בלי שם"
-    bar = "#" * max(1, (rssi + 105) // 5)        # פס: ככל שהאות חזק יותר, הפס ארוך יותר
+    bar = "#" * max(1, (rssi + 105) // 5)        # bar: a stronger signal makes a longer bar
     print("מכשיר", str(n) + ":", how_close(rssi), "|", bar, "|", name)
     n = n + 1

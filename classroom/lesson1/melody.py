@@ -1,5 +1,5 @@
-# melody.py: הזמזם (רגל 23) מנגן רשימה של צלילים
-# כל מספר ברשימה הוא צליל. מספר גדול יותר = צליל גבוה יותר
+# melody.py: the buzzer (pin 23) plays a list of notes
+# Each number in the list is a note. Bigger number = higher note
 
 from machine import Pin, PWM
 import time

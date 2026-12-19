@@ -1,5 +1,5 @@
-# counter.py: כמה פעמים לחצו על הלחצן?
-# צריך על הכרטיס: ssd1306.py, pins.py ו-card.py
+# counter.py: how many times was the button pressed?
+# Needed on the card: ssd1306.py, pins.py, card.py
 
 from card import *
 

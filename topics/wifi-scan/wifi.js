@@ -166,7 +166,7 @@
     },
     "hotcold": {
       show: ["screen", "buzzer", "dist"],
-      code: () => SETUP + `buzzer = PWM(Pin(23))\nbuzzer.freq(1000)\nbuzzer.duty_u16(0)\n\nNAME = "Classroom"     # כתבו כאן את שם הרשת שלכם\nwhile True:\n    rssi = -100\n    for net in wlan.scan():\n        if net[0].decode() == NAME:\n            rssi = net[3]\n    oled.fill(0)\n    oled.text(NAME, 0, 0)\n    oled.text(str(rssi), 0, 16)\n    oled.fill_rect(0, 32, (rssi + 100) * 2, 12, 1)\n    oled.show()\n    beeps = (rssi + 90) // 10\n    for b in range(beeps):\n        buzzer.duty_u16(32768)\n        time.sleep(0.05)\n        buzzer.duty_u16(0)\n        time.sleep(0.1)`.replace("from machine import Pin, SoftI2C", "from machine import Pin, SoftI2C, PWM"),
+      code: () => SETUP + `buzzer = PWM(Pin(23))\nbuzzer.freq(1000)\nbuzzer.duty_u16(0)\n\nNAME = "Classroom"     # write the name of your network here\nwhile True:\n    rssi = -100\n    for net in wlan.scan():\n        if net[0].decode() == NAME:\n            rssi = net[3]\n    oled.fill(0)\n    oled.text(NAME, 0, 0)\n    oled.text(str(rssi), 0, 16)\n    oled.fill_rect(0, 32, (rssi + 100) * 2, 12, 1)\n    oled.show()\n    beeps = (rssi + 90) // 10\n    for b in range(beeps):\n        buzzer.duty_u16(32768)\n        time.sleep(0.05)\n        buzzer.duty_u16(0)\n        time.sleep(0.1)`.replace("from machine import Pin, SoftI2C", "from machine import Pin, SoftI2C, PWM"),
       *run(S, v, P) {
         const L = s => line(P, v, s);
         yield [L("i2c ="), STEP]; yield [L("oled ="), 0.2]; S.disp = []; yield [L("wlan ="), STEP]; yield [L("wlan.active"), 0.3];
