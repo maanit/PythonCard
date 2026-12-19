@@ -1,15 +1,10 @@
-# card.py: הכרטיס לפי "הרכבת הכרטיס"
-# שומרים על הכרטיס (MicroPython device), ליד ssd1306.py
+# card.py: הכנת הרכיבים של הכרטיס, ופקודות קצרות
+# שומרים על הכרטיס (MicroPython device), ליד pins.py ו-ssd1306.py
 # בכל תוכנית: from card import *
 
 from machine import Pin, PWM, SoftI2C
 import time
-
-# --- הרגליים ---
-BUTTON_PIN = 4     # G4, חוט כחול (הצד השני של הלחצן ל-GND)
-BUZZER_PIN = 23    # G23, חוט אדום, לפלוס של הזמזם
-SDA_PIN    = 21    # G21, חוט ירוק, ל-SDA של המסך
-SCL_PIN    = 22    # G22, חוט צהוב, ל-SCL של המסך
+from pins import *     # המספרים של הרגליים
 
 # --- הרכיבים ---
 button = Pin(BUTTON_PIN, Pin.IN, Pin.PULL_UP)   # לחוץ = 0

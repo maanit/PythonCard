@@ -25,9 +25,9 @@
     upload: [
       { img: "../first-programs/images/hello.png", size: WIN, at: [[142, 62, 62, 34]], say: "לחצו על View" },
       { img: "../first-programs/images/view-menu.png", size: WIN, at: [[138, 174, 384, 36]], say: "לחצו על Files: נפתח חלון הקבצים" },
-      { img: "../first-programs/images/files-sel.png", size: WIN, at: [[12, 293, 264, 40], [12, 368, 264, 40]], say: "סמנו את card.py ואת ssd1306.py (עם Ctrl), ואז קליק ימני", info: "למעלה הקבצים שבמחשב (This computer). למטה הקבצים שעל הכרטיס (MicroPython device)." },
+      { img: "../first-programs/images/files-sel.png", size: WIN, at: [[12, 293, 264, 40], [12, 368, 264, 40]], say: "סמנו את card.py, pins.py ו-ssd1306.py (עם Ctrl), ואז קליק ימני", info: "בצילום אין pins.py, אבל אצלכם הוא ברשימה: סמנו גם אותו. למעלה הקבצים שבמחשב (This computer). למטה הקבצים שעל הכרטיס (MicroPython device)." },
       { img: "../first-programs/images/upload-menu.png", size: WIN, at: [[108, 550, 370, 36]], say: "לחצו על Upload to /" },
-      { img: "../first-programs/images/files-done.png", size: WIN, at: [[12, 490, 264, 114]], say: "בודקים: שני הקבצים מופיעים גם למטה, על הכרטיס" }
+      { img: "../first-programs/images/files-done.png", size: WIN, at: [[12, 490, 264, 114]], say: "בודקים: הקבצים מופיעים גם למטה, על הכרטיס", info: "אצלכם צריכים להיות שלושה: card.py, pins.py ו-ssd1306.py." }
     ]
   };
 

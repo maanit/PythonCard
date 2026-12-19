@@ -1,0 +1,16 @@
+/* ===== עיצוב היישום "ספריות" ===== */
+/* טבלה: מה צריך להיות על הכרטיס לכל תוכנית */
+.need-table { width: 100%; max-width: 760px; border-collapse: separate; border-spacing: 0 4px; font-size: 1.05rem; }
+.need-table th { background: var(--topic); color: #fff; padding: 6px 12px; text-align: start; }
+.need-table td { background: #e0f2fe; padding: 7px 12px; vertical-align: middle; }
+.need-table code { display: inline-block; }
+/* במחשב: השאלה לצד הטבלה, כדי שהעמוד ייכנס במסך אחד */
+@media (min-width: 900px) {
+  .blocks:has(.need-table) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px 20px; align-items: start; }
+  .blocks:has(.need-table) > .block { margin: 0; }
+  .blocks:has(.need-table) > .block:first-child { grid-column: 1 / -1; }
+}
+.need-table th sup.fn { color: #fff; }
+/* פקודה או הודעת שגיאה לא נשברת באמצע בין שורות */
+.blocks:has(.need-table) code, .blocks:has(.need-table) span[dir="ltr"] { white-space: nowrap; }
+@media (min-width: 900px) { .blocks:has(.need-table) .choice { padding: 5px 12px; min-height: 36px; } .blocks:has(.need-table) .block-question { padding: 8px 14px 10px; } }

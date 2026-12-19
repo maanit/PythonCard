@@ -25,11 +25,12 @@ LESSONS["libraries"] = {
         { name: "machine", icon: "🔌", ans: ["כבר ב-MicroPython"], why: "הרגליים של הכרטיס." },
         { name: "ssd1306", icon: "📺", ans: ["קובץ שמעלים"], why: "הספרייה של המסך. ssd1306 הוא שם השבב שבמסך." },
         { name: "random", icon: "🎲", ans: ["כבר ב-MicroPython"], why: "מספרים אקראיים." },
-        { name: "card", icon: "🧰", ans: ["קובץ שמעלים"], why: "הספרייה שנכתבה במיוחד לכרטיס שלנו." }
+        { name: "card", icon: "🧰", ans: ["קובץ שמעלים"], why: "הפקודות הקצרות של הכרטיס שלנו." },
+        { name: "pins", icon: "📍", ans: ["קובץ שמעלים"], why: "לאיזו רגל מחובר כל רכיב." }
       ] } },
       { type: "question", into: ".sorter", id: "where-q1", kind: "choice", question: "למה <code dir=\"ltr\">card</code> לא מגיעה עם MicroPython?",
         choices: ["היא נכתבה במיוחד לכרטיס שבנינו", "היא גדולה מדי", "היא לא כתובה בפייתון"], answer: "היא נכתבה במיוחד לכרטיס שבנינו",
-        explanation: "ב-<code dir=\"ltr\">card.py</code> כתוב לאילו רגליים חיברנו את הלחצן, הזמזם והמסך. בכרטיסים אחרים החיבורים שונים." }
+        explanation: "היא מכינה את הלחצן, הזמזם והמסך של הכרטיס שלנו. לאיזו רגל מחובר כל אחד מהם כתוב בקובץ <code dir=\"ltr\">pins.py</code>. בכרטיסים אחרים הרכיבים והחיבורים שונים." }
     ]},
 
     { id: "error", title: "מה קורה כשהספרייה חסרה?", footnotes: [
@@ -44,11 +45,27 @@ LESSONS["libraries"] = {
     ]},
 
     { id: "upload", title: "מעלים את הספריות לכרטיס", blocks: [
-      { type: "text", html: "הספריות צריכות להיות <b>על הכרטיס</b>, כי שם הקוד רץ. אם תוכנית רצה, קודם לוחצים STOP. עשו כל צעד גם ב-Thonny שלכם:" },
+      { type: "text", html: "שלושת הקבצים <code dir=\"ltr\">card.py</code>, <code dir=\"ltr\">pins.py</code> ו-<code dir=\"ltr\">ssd1306.py</code> צריכים להיות <b>על הכרטיס</b>, כי שם הקוד רץ. אם תוכנית רצה, קודם לוחצים STOP. עשו כל צעד גם ב-Thonny שלכם:" },
       { type: "widget", name: "thonny", gate: true, config: { id: "upload" } },
       { type: "question", into: ".pc-panel", id: "upload-q1", kind: "choice", question: "ניתקתם את הכרטיס, ומחר תחברו אותו שוב. צריך להעלות את הספריות מחדש?",
         choices: ["כן, בכל פעם", "לא, הן שמורות על הכרטיס", "רק אם מחליפים כבל"], answer: "לא, הן שמורות על הכרטיס",
         explanation: "קבצים נשמרים בפלאש (Flash), גם בלי חשמל. רק התקנה מחדש של MicroPython מוחקת אותם." }
+    ]},
+
+    { id: "needs", title: "מה צריך להיות על הכרטיס?", footnotes: [
+        { term: "התוכנית עצמה", html: "אותה לא חייבים להעלות: פותחים אותה מהמחשב ולוחצים ▶." },
+        { term: "<code dir=\"ltr\">ssd1306.py</code>", html: "התקנתם את ssd1306 דרך <b>Manage packages</b>? היא כבר על הכרטיס, ולא צריך להעלות גם את הקובץ." }
+      ], blocks: [
+      { type: "text", html: "לא כל תוכנית צריכה ספריות. מסתכלים על שורות ה-<code dir=\"ltr\">import</code> שבראש התוכנית: אם כתוב <code dir=\"ltr\">from card import *</code>, על הכרטיס חייבים להיות <code dir=\"ltr\">card.py</code> והקבצים שהיא משתמשת בהם." },
+      { type: "text", html: `<table class="need-table">
+        <tr><th>התוכנית<sup class="fn">1</sup></th><th>מה צריך על הכרטיס</th></tr>
+        <tr><td><b>שיעור 1:</b> <code dir="ltr">beeps.py</code>, <code dir="ltr">button.py</code>, <code dir="ltr">melody.py</code>, <code dir="ltr">reaction.py</code></td><td>שום קובץ</td></tr>
+        <tr><td><b>שיעור 2:</b> <code dir="ltr">hello_screen.py</code></td><td><code dir="ltr">ssd1306.py</code><sup class="fn">2</sup></td></tr>
+        <tr><td><b>שיעור 2:</b> <code dir="ltr">counter.py</code>, <code dir="ltr">reaction_screen.py</code></td><td><code dir="ltr">card.py</code>, <code dir="ltr">pins.py</code>, <code dir="ltr">ssd1306.py</code></td></tr>
+      </table>` },
+      { type: "question", id: "needs-q1", kind: "choice", question: "<code dir=\"ltr\">button.py</code> עובדת, אבל <code dir=\"ltr\">counter.py</code> נעצרת: <span dir=\"ltr\">no module named 'card'</span>. הקובץ <code dir=\"ltr\">card.py</code> נמצא במחשב. מה עושים?",
+        choices: ["מעלים לכרטיס את counter.py", "מתקינים מחדש את MicroPython", "מעלים לכרטיס את card.py"], answer: "מעלים לכרטיס את card.py",
+        explanation: "הקוד רץ על הכרטיס, ושם הוא מחפש את הספרייה. <code dir=\"ltr\">button.py</code> לא משתמשת ב-card, ולכן היא עובדת בלעדיה." }
     ]},
 
     { id: "screen", title: "hello_screen.py: כותבים על המסך", footnotes: [
@@ -71,6 +88,20 @@ LESSONS["libraries"] = {
       { type: "question", into: ".pc-panel", id: "card-q1", kind: "choice", question: "מה מקבלים מ-<code dir=\"ltr\">pressed()</code> כשהלחצן לחוץ?",
         choices: ["0", "880", "True"], answer: "True",
         explanation: "True פירושו \"נכון, לוחצים\". הרגל עצמה עדיין נותנת 0, והספרייה מתרגמת את זה בשבילנו." }
+    ]},
+
+    { id: "pins", title: "pins.py: מה מחובר לאן", footnotes: [
+        { term: "מיפוי (Mapping)", html: "רשימה שמתאימה בין שני דברים. כאן: בין רכיב לבין מספר הרגל שלו. SDA ו-SCL הן שתי הרגליים של המסך." }
+      ], blocks: [
+      { type: "text", html: "<code dir=\"ltr\">card.py</code> זהה בכל הכרטיסים. המיפוי<sup class=\"fn\">1</sup> של הרגליים נמצא בקובץ נפרד, <code dir=\"ltr\">pins.py</code>. פתחו אותו ב-Thonny, והשוו לחיבורים בכרטיס שלכם:" },
+      { type: "code", code: `
+BUTTON_PIN = 4
+BUZZER_PIN = 23
+SDA_PIN    = 21
+SCL_PIN    = 22` },
+      { type: "question", id: "pins-q1", kind: "choice", question: "חיברתם את הזמזם לרגל 25 במקום 23. מה משנים?",
+        choices: ["את המספר בכל אחת מהתוכניות", "את BUZZER_PIN בקובץ pins.py", "את הפקודה beep בקובץ card.py"], answer: "את BUZZER_PIN בקובץ pins.py",
+        explanation: "משנים מספר אחד במקום אחד, ומעלים שוב את <code dir=\"ltr\">pins.py</code> לכרטיס. כל התוכניות שמשתמשות ב-<code dir=\"ltr\">card</code> יעבדו עם הרגל החדשה." }
     ]},
 
     { id: "counter", title: "counter.py: סופרים לחיצות", blocks: [

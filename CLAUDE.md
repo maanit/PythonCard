@@ -13,7 +13,7 @@
 - `tools/thonny-illustrations.js` — האיורים של מסכי Thonny.
 - `admin.html` — דף הניהול (כמו ב-SWonHW). **חסר:** כפתור בו ליצירת הקובץ לגוגל סייט.
 
-- `classroom/lesson1`, `classroom/lesson2` — הקבצים שהמורה מעלה ל-Classroom (תוכניות, ספריות וטקסט לפרסום), ליישומים `first-programs` ו-`libraries`. הקוד ב-`topics/first-programs/prog.js` (PROGS) זהה לקבצים האלה, ו-`classroom/lesson2/card.py` זהה ל-`micropython/card.py`: משנים באחד — משנים גם בשני.
+- `classroom/lesson1`, `classroom/lesson2` — הקבצים שהמורה מעלה ל-Classroom (תוכניות, ספריות וטקסט לפרסום), ליישומים `first-programs` ו-`libraries`. הקוד ב-`topics/first-programs/prog.js` (PROGS) זהה לקבצים האלה, ו-`card.py` ו-`pins.py` שב-`classroom/lesson2/` זהים לאלה שב-`micropython/`: משנים באחד — משנים גם בשני. `pins.py` — רק המיפוי (איזה רכיב על איזו רגל); `card.py` מייבא אותו.
 
 ## בלוקים בשיעור
 `text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`; `into: ".pc-panel"` — השאלה נכנסת ללוח הצד של הרכיב שלפניה, כדי שלא צריך לגלול), `widget`, ו-`code`:

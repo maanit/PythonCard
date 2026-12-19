@@ -366,7 +366,7 @@ while True:
 
   // ---------- מה מסתתר מאחורי פקודה ----------
   const PEEK = [
-    { c: "from card import *", task: "לחצו על השורה הראשונה", t: "הכרטיס מחפש קובץ בשם <code>card.py</code>, ומכיר את כל הפקודות שבו.", src: "# card.py\nBUTTON_PIN = 4\nBUZZER_PIN = 23\n..." },
+    { c: "from card import *", task: "לחצו על השורה הראשונה", t: "הכרטיס מחפש קובץ בשם <code>card.py</code>, ומכיר את כל הפקודות שבו.", src: "# card.py\nfrom machine import Pin, PWM, SoftI2C\nimport time\nfrom pins import *\n..." },
     { c: 'show("Hi!")', task: "לחצו על <code>show</code>", t: "פקודה אחת שלנו מפעילה שלוש פקודות של המסך.", src: "def show(text, x=0, y=0):\n    if oled:\n        oled.fill(0)\n        oled.text(text, x, y)\n        oled.show()" },
     { c: "beep(880, 100)", task: "לחצו על <code>beep</code>", t: "פקודה אחת שלנו מפעילה ארבע פקודות: צליל, עוצמה, המתנה ושקט.", src: "def beep(freq=1000, ms=100):\n    buzzer.freq(freq)\n    buzzer.duty_u16(32768)\n    time.sleep_ms(ms)\n    buzzer.duty_u16(0)" }
   ];

@@ -1,5 +1,5 @@
 # reaction_screen.py: משחק התגובה, עם מסך, צפצוף ושיא
-# צריך על הכרטיס: ssd1306.py וגם card.py
+# צריך על הכרטיס: ssd1306.py, pins.py ו-card.py
 
 from card import *
 import random
