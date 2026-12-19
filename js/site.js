@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/site.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:ceed2bee8063
+// ⚠ נוצר אוטומטית מ-dev/engine/js/site.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:b6546303a714
 // ===== עזרים לדפי האתר =====
 // משתמש ב-SITE (site.js) וב-TOPICS (topics/topics.js).
 // Site.root — הנתיב לתיקייה הראשית של האתר מהדף הנוכחי (למשל "../../" מתוך יישום)
@@ -91,6 +91,9 @@ const Site = (() => {
     const links = (PROJECT.footerLinks || []).map(([href, title]) => `<a href="${root}${href}">${title}</a>`).join(" · ");
     if (foot && !foot.querySelector(".footer-copy")) foot.insertAdjacentHTML("beforeend",
       (links ? `<div class="footer-links">${links}</div>` : "") + `<div class="footer-copy">${PROJECT.footerCopy || ""}</div>`);
+    // יישום עצמאי במסגרת האתר (app.html ב-iframe): רק שורה קטנה, כדי לא לקחת מקום מהיישום
+    const app = document.querySelector(".app-frame-page iframe");
+    if (app && !foot) app.insertAdjacentHTML("afterend", `<footer class="app-foot">© PythonCard</footer>`);
   }
 
   // עבודה בלי אינטרנט: רק כשהאתר נטען מכתובת אינטרנט (ב-file:// אין Service Worker)

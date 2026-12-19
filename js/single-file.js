@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:2ce4b2af430b
+// ⚠ נוצר אוטומטית מ-dev/engine/js/single-file.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:cee0aecf45cc
 // ===== קובץ אחד להטמעה בגוגל סייט =====
 // בונה את כל האתר (או יישום אחד) כקובץ HTML אחד, שמדביקים בגוגל סייט: הוספה (Insert) ← הטמעה (Embed) ← הטמעת קוד (Embed code).
 // משתמשים בו מדף הניהול (admin.html, כפתור "קובץ לגוגל סייט"), או בטרמינל: node ../engine/build-single.js [id]
@@ -50,7 +50,7 @@ const SingleFile = (() => {
   // ----- חבילה: דף הפתיחה (מחליף את דף הבית) -----
   const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // ההודעה בתחתית של קובץ להטמעה (יישום אחד או חבילה)
-  const OWNERS = "כל יישום או קישור שייכים לבעליהם.";
+  const OWNERS = "© PythonCard. כל יישום או קישור שייכים לבעליהם.";
   function bundlePage(b) {
     const notes = String(b.notes || "").trim().split(/\n\s*\n/).filter(Boolean)
       .map(p => `<p>${escHtml(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");

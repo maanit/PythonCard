@@ -1,4 +1,4 @@
-// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:506f919128dc
+// ⚠ נוצר אוטומטית מ-dev/engine/js/lesson.js (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:c2e08f2887fd
 // ===== מנוע השיעור =====
 // כל שלב הוא עמוד נפרד וקצר. עוברים בין עמודים בכפתורים "הקודם" / "הבא",
 // וכל עמוד נפתח מלמעלה.
@@ -14,19 +14,21 @@
   const lesson = await DataSource.getLesson(topicId);
   const progress = await Progress.load(topicId);
 
-  const steps = lesson.steps;
+  let steps = lesson.steps;   // במצב הערות: עם העריכות של המורה (המקור, lesson.steps, לא משתנה)
+  let view = lesson;
   // מצב הערות: הכל מוצג בלי לענות, וההתקדמות לא נשמרת (ראו js/notes.js)
   const preview = typeof Notes !== "undefined" && Notes.enabled;
   if (typeof Notes !== "undefined") Notes.init(lesson.title);
+  if (preview) { view = Notes.applyEdits(topicId, lesson); steps = view.steps; }
   const completed = new Set(progress.steps);
   const answered = new Set(progress.questions);
 
   if (topic && topic.color) document.documentElement.style.setProperty("--topic", topic.color);
   document.title = lesson.title + " | PythonCard";
-  document.getElementById("lesson-title").innerHTML = lesson.title;
+  document.getElementById("lesson-title").innerHTML = view.title;
   if (typeof Site !== "undefined" && Site.teacherGuide) Site.teacherGuide(topicId, document.getElementById("stage"));
   if (typeof Site !== "undefined") Site.approve(document.getElementById("lesson-title"), { key: "topic:" + topicId, label: lesson.title, hash: () => Approvals.topicHash(topicId), place: "append" });
-  document.getElementById("crumb-title").innerHTML = lesson.title;
+  document.getElementById("crumb-title").innerHTML = view.title;
 
   const stepper = document.getElementById("stepper");
   const stage = document.getElementById("stage");
@@ -50,6 +52,14 @@
     if (b.type === "images" || b.type === "links") return b.items.map(x => plain(x.caption || x.title)).join(" | ");
     if (b.type === "row") return b.items.map(blockSnippet).join(" | ");
     return plain(b.html);
+  }
+
+  // ----- מצב הערות: כפתור ✏️ לעריכת הטקסט (js/notes.js) -----
+  // step: השלב (או null — השיעור עצמו). fields: [{ path, label, html }], path בתוך השלב
+  function editable(el, meta, step, fields) {
+    const src = step ? lesson.steps.find(s => s.id === step.id) : lesson;
+    Notes.attachEdit(el, { topic: topicId, ...meta }, fields.filter(f => f.html).map(f => ({
+      ...f, path: step ? `${step.id}:${f.path}` : f.path, source: Notes.readText(src, f.path) })));
   }
 
   // ----- פס השלבים -----
@@ -157,12 +167,20 @@
     renderMath(card.querySelector(".step-title"));
     if (step.footnotes) renderMath(card.querySelector(".footnotes"));
     if (typeof Site !== "undefined") Site.approve(card.querySelector(".step-kicker"), {
-      key: `step:${topicId}/${step.id}`, label: `${lesson.title}, שלב ${i + 1}`, hash: () => Approvals.hash(step), place: "append" });
-    if (preview) Notes.attach(card.querySelector(".step-title"), {
-      ref: step.id, where: `שלב ${i + 1} (${plain(step.title)}): כותרת השלב`, snippet: plain(step.title), order: i * 100 });
-    if (preview && step.footnotes) Notes.attach(card.querySelector(".footnotes"), {
-      ref: `${step.id} / הערות שוליים`, where: `שלב ${i + 1} (${plain(step.title)}): הערות שוליים`,
-      snippet: step.footnotes.map(f => plain(f.term)).join(", "), order: i * 100 + 99 });
+      key: `step:${topicId}/${step.id}`, label: `${lesson.title}, שלב ${i + 1}`, hash: () => Approvals.hash(lesson.steps[i]), place: "append" });
+    if (preview) {
+      const at = `שלב ${i + 1} (${plain(step.title)})`;
+      const title = card.querySelector(".step-title"), notes = card.querySelector(".footnotes");
+      const tMeta = { ref: step.id, where: `${at}: כותרת השלב`, snippet: plain(step.title), order: i * 100 };
+      Notes.attach(title, tMeta);
+      editable(title, tMeta, step, [{ path: "title", label: "כותרת השלב", html: step.title }, { path: "titleNote", label: "ההערה ליד הכותרת", html: step.titleNote },
+        { path: "chapter", label: "שם הפרק (מעל הכותרת, רק בעמוד הזה)", html: step.chapter }]);
+      if (notes) {
+        const nMeta = { ref: `${step.id} / הערות שוליים`, where: `${at}: הערות שוליים`, snippet: step.footnotes.map(f => plain(f.term)).join(", "), order: i * 100 + 99 };
+        Notes.attach(notes, nMeta);
+        editable(notes, nMeta, step, step.footnotes.flatMap((f, k) => [{ path: `footnotes.${k}.term`, label: `הערה ${k + 1}: המושג`, html: f.term }, { path: `footnotes.${k}.html`, label: `הערה ${k + 1}: ההסבר`, html: f.html }]));
+      }
+    }
 
     const blocksEl = card.querySelector(".blocks");
     // בתחילת השיעור: קישור לחומר קודם
@@ -200,10 +218,14 @@
         (host || blocksEl).appendChild(el);
         if (el._build) el._build();
         renderMath(el);
-        if (preview) Notes.attach(el, {
-          ref: `${step.id} / בלוק ${idx}${block.id ? " / " + block.id : ""}${block.name ? " / " + block.name : ""}`,
-          where: `שלב ${i + 1} (${plain(step.title)}), ${TYPE_NAMES[block.type] || block.type} (בלוק ${idx})`,
-          snippet: blockSnippet(block).slice(0, 60), order: i * 100 + idx });
+        if (preview) {
+          const meta = {
+            ref: `${step.id} / בלוק ${idx}${block.id ? " / " + block.id : ""}${block.name ? " / " + block.name : ""}`,
+            where: `שלב ${i + 1} (${plain(step.title)}), ${TYPE_NAMES[block.type] || block.type} (בלוק ${idx})`,
+            snippet: blockSnippet(block).slice(0, 60), order: i * 100 + idx };
+          Notes.attach(el, meta);
+          editable(el, meta, step, Notes.blockFields(block, `blocks.${idx - 1}`));
+        }
         if (gate && !preview) {
           gateMsg.textContent = "השלימו את המשימה או השאלה כדי להמשיך";
           if (idx > 1) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -226,6 +248,7 @@
 
   function go(i) {
     if (i < 0 || i >= steps.length || !unlocked(i)) return;
+    if (preview && !Notes.canLeave()) return;   // יש עריכת טקסט פתוחה שעוד לא נשמרה
     current = i;
     drawStepper();
     showStep(i);
@@ -275,12 +298,13 @@
   }
 
   function finish() {
+    if (preview && !Notes.canLeave()) return;
     stage.innerHTML = `
       <article class="step-card finish">
         <div class="confetti">${"<i></i>".repeat(24)}</div>
         <div class="finish-emoji">🏆</div>
         <h2>סיימתם את השיעור</h2>
-        <p>${lesson.summary || ""}</p>
+        <p>${view.summary || ""}</p>
         <div class="finish-actions">
           ${nextTopic ? `<a class="btn" href="../${nextTopic.id}/index.html">להמשך: ${nextTopic.title} ←</a>` : ""}
           <a class="btn ${nextTopic ? "ghost" : ""}" href="../../index.html${typeof Site !== "undefined" ? "?page=" + Site.pageOf(topicId) : ""}">חזרה לנושאים</a>
@@ -296,7 +320,9 @@
     renderMath(stage);
     if (preview) {
       Notes.attach(stage.querySelector(".finish h2"), { ref: "סיום", where: "עמוד הסיום: הכותרת", order: 1e6 });
-      Notes.attach(stage.querySelector(".finish p"), { ref: "סיום / סיכום", where: "עמוד הסיום: הסיכום", order: 1e6 + 1 });
+      const sum = { ref: "סיום / סיכום", where: "עמוד הסיום: הסיכום", order: 1e6 + 1 };
+      Notes.attach(stage.querySelector(".finish p"), sum);
+      editable(stage.querySelector(".finish p"), sum, null, [{ path: "summary", label: "הסיכום", html: view.summary }]);
       Notes.attach(stage.querySelector(".finish-actions"), { ref: "סיום / כפתורים", where: "עמוד הסיום: הכפתורים והקישורים", snippet: "", order: 1e6 + 2 });
     }
     stage.querySelector(".again").addEventListener("click", () => go(0));
@@ -318,6 +344,26 @@
     await Progress.reset(topicId);
     location.reload();
   });
+
+  if (preview) {
+    const head = document.getElementById("lesson-title");
+    const meta = { ref: "כותרת השיעור", where: "כותרת השיעור", order: -1 };
+    const editTitle = () => editable(head, meta, null, [{ path: "title", label: "כותרת השיעור", html: view.title }]);
+    editTitle();
+    // אחרי שמירה או ביטול של עריכה: מציגים מחדש את העמוד, באותו מקום בגלילה
+    Notes.onEdits = () => {
+      const y = window.scrollY, atEnd = !!stage.querySelector(".finish");
+      view = Notes.applyEdits(topicId, lesson); steps = view.steps;
+      const approve = head.querySelector(".ap-btn");
+      head.innerHTML = view.title;
+      if (approve) head.appendChild(approve);
+      document.getElementById("crumb-title").innerHTML = view.title;
+      editTitle();
+      drawStepper();
+      atEnd ? finish() : showStep(current);
+      window.scrollTo({ top: y, behavior: "instant" });
+    };
+  }
 
   go(current);
 })();

@@ -1,4 +1,4 @@
-/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:6717283db652 */
+/* ⚠ נוצר אוטומטית מ-dev/engine/css/style.css + css/project.css (node ../engine/sync.js). לא לערוך כאן: עורכים ב-dev/engine ומסנכרנים. engine:43f8b4ea6add */
 /* ===== MyMath: עיצוב כללי ===== */
 :root {
   --bg: #f5f6fc;
@@ -514,6 +514,24 @@ body.notes-on { padding-bottom: 90px; }
 .note-btn.has-note { background: #2563eb; opacity: 1; }
 .note-btn.has-note::after { content: "✓"; position: absolute; bottom: -4px; right: -4px; background: #16a34a; color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: grid; place-items: center; }
 .step-title.notable { display: inline-block; padding-left: 26px; }
+/* עריכת טקסט: ✏️ ליד 📝, והעורך במקום הטקסט */
+.edit-btn { left: 26px; }
+.edit-btn.has-edit { background: #0d9488; opacity: 1; }
+.edit-tag { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: #0f766e; color: #fff; border-radius: 8px; padding: 1px 6px; font-size: 11px; line-height: 1.3; white-space: nowrap; }
+/* מקום לשני הכפתורים, כדי שלא יסתירו את סוף השורה הראשונה */
+.block-text.editable::before, .block-big.editable::before { content: ""; float: left; width: 54px; height: 22px; }
+.step-title.editable { padding-left: 64px; }
+#lesson-title.editable { padding-left: 44px; }
+#lesson-title > .edit-btn { left: 0; top: 0; }
+.ed-hidden { display: none !important; }
+.ed-box { background: #f0f9ff; border: 2px solid #38bdf8; border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: start; color: var(--ink, #0f172a); }
+.ed-field { margin-top: 8px; }
+.ed-label { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .9rem; font-weight: 700; color: #0369a1; }
+.ed-text { background: #fff; border: 2px solid #bae6fd; border-radius: 10px; padding: 8px 10px; min-height: 2.4em; overflow-wrap: anywhere; cursor: text; }
+.ed-text:focus { outline: none; border-color: #0284c7; }
+.ed-text [data-formula] { background: #e0f2fe; border-radius: 5px; padding: 0 3px; font-family: Consolas, monospace; }
+.ed-box .nm-actions { align-items: center; }
+.ed-msg { color: #b91c1c; font-weight: 700; font-size: .9rem; }
 .notes-modal { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.45); display: grid; place-items: center; padding: 16px; }
 .nm-box { background: #fff; border-radius: 18px; padding: 20px; width: min(560px, 100%); box-shadow: var(--shadow); }
 .nm-where { font-weight: 700; color: var(--topic); }
@@ -795,6 +813,7 @@ body.notes-on { padding-bottom: 90px; }
 .app-frame-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 .app-frame-page .site-header { flex: none; }
 .app-frame-page iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; }
+.app-foot { flex: none; text-align: center; color: var(--muted); font-size: .75rem; line-height: 1; padding: 3px 0 4px; }
 /* סרגל ההערות מתחת ליישום, כדי שלא יכסה את כפתורי הניווט שלו */
 .app-frame-page.notes-on { padding-bottom: 0; }
 .app-frame-page .notes-bar { position: static; flex: none; transform: none; width: 100%; max-width: none; border-radius: 0; }
