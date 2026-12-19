@@ -36,7 +36,26 @@
 .wf-order .wf-rssi { font-size: 1.15rem; }
 
 /* ----- ההדמיה ----- */
-.wf-shell { max-height: 12.5em; overflow-y: auto; }
+.sim-tiles .sim-tile[data-t="screen"] { flex: 1 1 100%; }
+.sim-tiles .sim-tile[data-t="screen"] .sim-pic { width: min(100%, 300px); height: auto; }
+.oled-t { font: 700 11.5px Consolas, "Courier New", monospace; }
+.oled-t.inv { fill: #000; }
+.oled-pin { font: 700 5px Consolas, monospace; fill: #fff; text-anchor: middle; }
+
+/* ----- שדות הסריקה ----- */
+.pc-stage.wf-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+.wf-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wf-left .sim-code { margin: 0; padding: 6px 10px; font-size: .88rem; line-height: 1.35; }
+.wf-oled svg { display: block; width: min(100%, 350px); height: auto; margin: 0 auto; }
+.wf-pick { cursor: pointer; outline: none; }
+.wf-pick:hover, .wf-pick:focus-visible { stroke: #38bdf8; stroke-width: 1; }
+.wf-table { border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; width: 100%; font-size: .95rem; line-height: 1.35; }
+.wf-table td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; height: 2.2em; }
+.wf-table td[dir] { text-align: left; }
+.wf-table b { font: 700 .95rem Consolas, "Courier New", monospace; color: #1d4ed8; }
+.wf-table .key td { background: #dbeafe; font-weight: 700; }
+.wf-note { color: var(--muted); font-size: .88rem; min-height: 1.3em; }
+@media (max-width: 760px) { .pc-stage.wf-f { grid-template-columns: minmax(0, 1fr); } .wf-table td { padding: 5px 6px; font-size: .88rem; } }
 .wf-dist-slider { margin-top: 10px; }
 .wf-fold { display: block; width: 100%; text-align: left; background: #334155; color: #cbd5e1; border: 0; border-radius: 6px; padding: 2px 6px; margin-bottom: 4px;
   font: .85rem/1.5 Consolas, "Courier New", monospace; cursor: pointer; }

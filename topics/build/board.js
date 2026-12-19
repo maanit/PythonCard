@@ -165,6 +165,8 @@
     // שבבים קטנים ונורה
     s += `<rect x="${u(5.2)}" y="${u(midY - 1.0)}" width="${u(2.2)}" height="${u(2.0)}" fill="#111827" stroke="#4b5563"/>`;
     s += `<rect x="${u(8.2)}" y="${u(midY - 2.6)}" width="${u(1.4)}" height="${u(0.8)}" fill="#111827" stroke="#4b5563"/>`;
+    // כשהנורה דולקת: הקו שבתוך הכרטיס, מהנורה אל הרגל G2 (הנורה עצמה נמצאת מעל G4, וזה מבלבל)
+    if (lit) s += `<path d="M${u(8.8)} ${u(midY + 2.4)} V${u(ROW_Y.j - 1.85)} H${u(COL_X(5))} V${u(ROW_Y.j - 1.6)}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>`;
     if (lit) s += `<circle class="led-halo" cx="${u(8.8)}" cy="${u(midY + 2.4)}" r="${u(1.1)}" fill="#38bdf8" opacity=".45"/>`;
     s += `<circle cx="${u(8.8)}" cy="${u(midY + 2.4)}" r="${u(0.25)}" fill="${lit ? "#e0f2fe" : "#38bdf8"}"/>`;
     // המודול עם הכיסוי המתכתי והאנטנה

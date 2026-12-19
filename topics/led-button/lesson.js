@@ -19,7 +19,7 @@
         { type: "text", html: "בשיעור הזה נכתוב תוכניות לשני רכיבים: <b>נורה</b>, שהתוכנית מדליקה ומכבה, ו<b>לחצן</b>, שהתוכנית בודקת אם לוחצים עליו. נתחיל בנורה הקטנה שעל הכרטיס, ובהמשך נוסיף ללוח עוד שתי נורות." },
         { type: "row", items: [
         { type: "widget", name: "bb", gate: true, config: { parts: "all", view: VIEW, lit: ["board"], tasks: [
-          { text: `לחצו על הרגל ${H("G2")}: אליה מחוברת הנורה שעל הכרטיס (היא דולקת בשרטוט)`, pin: "G2" },
+          { text: `לחצו על הרגל ${H("G2")}: הנורה שעל הכרטיס מחוברת אליה, דרך הקו התכול`, pin: "G2" },
           { text: `לחצו על הרגל ${H("G4")}: אליה מחובר הלחצן`, pin: "G4" }] } },
         { type: "question", id: "intro-q1", kind: "choice", question: "מי מהם רכיב קלט, ומי רכיב פלט?",
           choices: ["הנורה: פלט. הלחצן: קלט", "הנורה: קלט. הלחצן: פלט", "שניהם רכיבי פלט"], answer: "הנורה: פלט. הלחצן: קלט",
@@ -32,8 +32,8 @@
         { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
         { type: "text", html: "ב-Shell של Thonny כתבו את שתי השורות שבחלון השחור (Enter אחרי כל שורה). השורה השנייה מגדירה את רגל 2 כרגל של יציאה<sup class=\"fn\">1</sup>. אחר כך כתבו <code>led.on()</code>, ואחר כך <code>led.off()</code>. אפשר לנסות גם כאן, בלחיצה על הפקודות:" },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "shell-led", show: ["board"] } },
-        { type: "question", id: "on-q1", kind: "choice", question: "איזו שורה מדליקה את הנורה?", choices: ["led.on()", "from machine import Pin", "led = Pin(2, Pin.OUT)"].map(c => `<code dir="ltr">${c}</code>`), answer: `<code dir="ltr">led.on()</code>`,
-          hint: "on באנגלית: דלוק.", explanation: "<code>led = Pin(2, Pin.OUT)</code> רק מגדירה את הרגל. <code>led.on()</code> מדליקה." }
+        { type: "question", id: "on-q1", kind: "choice", question: "חיברתם נורה אחרת, לרגל 5. איזו שורה צריך לשנות?", choices: ["led.on()", "led = Pin(2, Pin.OUT)", "from machine import Pin"].map(c => `<code dir="ltr">${c}</code>`), answer: `<code dir="ltr">led = Pin(2, Pin.OUT)</code>`,
+          hint: "באיזו שורה כתוב מספר הרגל?", explanation: "השורה הזו קובעת באיזו רגל <code>led</code> משתמשת. אחרי ששינינו בה את 2 ל-5, <code>led.on()</code> מדליקה את הנורה שברגל 5." }
       ]},
 
       { id: "value", title: "1 ו-0", blocks: [

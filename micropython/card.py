@@ -10,10 +10,8 @@ BUTTON_PIN = 4     # G4, חוט כחול (הצד השני של הלחצן ל-GND
 BUZZER_PIN = 23    # G23, חוט אדום, לפלוס של הזמזם
 SDA_PIN    = 21    # G21, חוט ירוק, ל-SDA של המסך
 SCL_PIN    = 22    # G22, חוט צהוב, ל-SCL של המסך
-LED_PIN    = 2     # הנורה המובנית בכרטיס
 
 # --- הרכיבים ---
-led = Pin(LED_PIN, Pin.OUT)
 button = Pin(BUTTON_PIN, Pin.IN, Pin.PULL_UP)   # לחוץ = 0
 
 buzzer = PWM(Pin(BUZZER_PIN))
@@ -27,7 +25,7 @@ try:
     oled.show()
 except ImportError:
     oled = None
-    print("ssd1306.py is missing: Tools > Manage packages > ssd1306")
+    print("ssd1306.py is missing: upload it to the card, or Tools > Manage packages > ssd1306")
 except OSError:
     oled = None
     print("Screen not found: check the green, yellow, 3V3 and GND wires")

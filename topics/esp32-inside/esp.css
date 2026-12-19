@@ -7,6 +7,27 @@
 .pc-panel .btn { margin: 0; }
 .pm-code { margin: 0; padding: 8px 10px; background: #0f172a; color: #e2e8f0; border-radius: 10px; font: 600 .85rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; text-align: left; min-height: 1.5em; }
 
+/* הסיור בכרטיס: החלק שמוצג עכשיו זוהר בזהב (בקשת המורה) */
+.tour-svg .part.sel, .tour-svg .part:focus-visible { filter: drop-shadow(0 0 2px #fff3b0) drop-shadow(0 0 4px #ffc61a) drop-shadow(0 0 10px #ffb700); }
+.tour-svg .part.sel { animation: tour-gold 1s ease-in-out infinite alternate; }
+@keyframes tour-gold { to { filter: drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 7px #ffc61a) drop-shadow(0 0 16px #ffb700); } }
+/* מתחת לסיור: מלבן אחד, ובו שתי שאלות זו ליד זו */
+.block-row:has(> .block-question + .block-question) { grid-template-columns: 1fr; gap: 10px; align-items: start; background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 16px; padding: 10px; }
+.block-row > .block-question .question { padding: 8px 12px; background: #fff; }
+.block-row > .block-question .q-label { display: none; }
+.block-row > .block-question .q-text { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+.block-row > .block-question .answer-row, .block-row > .block-question .choices { gap: 6px; }
+.block-row > .block-question .choices { width: auto; flex: 1 1 60%; }
+.block-row > .block-question .q-buttons { margin-inline-start: auto; align-self: flex-end; }
+.block-row > .block-question .choice { min-height: 38px; padding: 4px 12px; }
+.block-row > .block-question .q-buttons .btn { min-height: 38px; padding-block: 4px; }
+.block-row > .block-question .feedback { margin-top: 8px; padding: 6px 12px; }
+@media (min-width: 761px) {
+  .block-row:has(> .block-question + .block-question) { grid-template-columns: 1fr 1fr; }
+  .blocks:has(> .block-row .question) > .block-widget .pc-task { display: none; }
+  .blocks:has(> .block-row .question) > .block-widget .tour-svg svg { max-height: 180px; }
+}
+
 /* מכסה המודול */
 .lid-svg .lid { transition: transform .7s ease, opacity .7s ease; }
 .lid-svg .lid.up { transform: translateY(-190px); opacity: 0; pointer-events: none; }
@@ -149,6 +170,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lid-svg .lid, .radio-svg .rd-phone { transition: none; }
   .tick-led.on { animation: none; background: #38bdf8; }
+  .tour-svg .part.sel { animation: none; }
 }
 
 /* שאלה בתוך הרכיב (בשיעור: into: ".pc-panel" וכו'), כדי שהכול ייכנס במסך אחד בלי גלילה:

@@ -2,6 +2,7 @@
 //   Widgets["wifi-map"]  — מפה של כיתה עם נתב. גוררים את הכרטיס ורואים את עוצמת האות.
 //                          config.walls: true — גם קיר וארון מתכת שמחלישים את האות. config.tasks: [{ k, text }]
 //   Widgets["rssi-sort"] — מסדרים רשתות מהאות החזק לחלש
+//   Widgets["wifi-fields"] — מסך אחד גדול: סורקים, בוחרים רשת, ורואים טבלה של ששת הפרטים שלה ומה כל אחד אומר
 //   Widgets["wifi-sim"]  — קוד ליד המסך, הלחצן והזמזם. config.prog: איזו תוכנית (ראו PROGS)
 // ההדמיה רק מחקה את התוכנית: הקוד שמוצג הוא הקוד האמיתי, שאפשר להעתיק ל-Thonny.
 // משתמש ב-EspKit (../esp32-inside/esp.js), בעיצוב של ../led-button/sim.css ושל ../i2c-scan/scan.css.
@@ -118,7 +119,6 @@
   // ---------- 3. ההדמיה: קוד, מסך, לחצן וזמזם ----------
   const NETS = [["Classroom", -48, 6], ["School-Guest", -63, 1], ["Library", -74, 11], ["Printer-2", -81, 6]];
   const BSSID = ["\\xa4\\x91\\xb1\\x02\\x8c\\x10", "\\xa4\\x91\\xb1\\x02\\x8c\\x11", "\\xd8\\x07\\xb6\\x4e\\x90\\xe2", "\\x3c\\x84\\x6a\\xd1\\x05\\x9f"];
-  const tuple = (n, i) => `(b'${n[0]}', b'${BSSID[i]}', ${n[2]}, ${n[1]}, 3, False)`;
   const SETUP = `import network\nfrom machine import Pin, SoftI2C\nfrom ssd1306 import SSD1306_I2C\nimport time\n\ni2c = SoftI2C(sda=Pin(21), scl=Pin(22))\noled = SSD1306_I2C(128, 64, i2c)\nwlan = network.WLAN(network.STA_IF)\nwlan.active(True)\n`;
   const STEP = 0.06;
   const scanNow = S => NETS.map((n, i) => i === 0 && S.dist != null ? [n[0], rssiAt(S.dist), n[2]] : n);
@@ -126,15 +126,6 @@
   const barW = r => Math.max(0, (r + 100) * 2);
 
   const PROGS = {
-    "shell-scan": {
-      show: ["screen"],
-      prefix: ">>> import network\n>>> wlan = network.WLAN(network.STA_IF)\n>>> wlan.active(True)\nTrue",
-      cmds: {
-        "wlan.scan()": () => "[" + NETS.map(tuple).join(",\n ") + "]",
-        "len(wlan.scan())": () => String(NETS.length)
-      },
-      tasks: [{ id: "wlan.scan()", text: "הריצו את <code dir=ltr>wlan.scan()</code>" }, { id: "len(wlan.scan())", text: "הריצו את <code dir=ltr>len(wlan.scan())</code>: כמה רשתות?" }]
-    },
     "list": {
       show: ["screen"],
       code: () => SETUP + `\nnets = wlan.scan()\noled.fill(0)\ny = 0\nfor net in nets[:6]:\n    name = net[0].decode()\n    oled.text(str(net[3]) + " " + name, 0, y)\n    y = y + 10\noled.show()`,
@@ -195,14 +186,52 @@
     }
   };
 
-  function screenSvg(items) {
-    return `<svg viewBox="0 0 150 86" aria-hidden="true" direction="ltr">
-      <rect x="1" y="1" width="148" height="84" rx="6" fill="#0f172a"/>
-      <rect x="11" y="9" width="128" height="64" fill="#000" stroke="#334155"/>
-      <g transform="translate(11 9)">${(items || []).map(it => it[0] === "t"
-        ? `<text x="${it[2]}" y="${it[3] + 8}" class="oled-t">${esc(it[1].slice(0, 16))}</text>`
-        : `<rect x="${it[1]}" y="${it[2]}" width="${Math.min(128, it[3])}" height="${it[4]}" fill="#bae6fd"/>`).join("")}</g></svg>`;
+  // המסך (OLED) כמו שהוא נראה: לוח כחול עם 4 חורים ו-4 רגליים למעלה, ובתוכו זכוכית שחורה של 128 על 64 נקודות. כל אות: 8 נקודות
+  function screenSvg(items, pick) {
+    return `<svg viewBox="0 0 160 116" role="img" aria-label="מסך ה-OLED שעל הכרטיס" direction="ltr">
+      <rect x="1" y="1" width="158" height="114" rx="5" fill="#1d4ed8" stroke="#172554"/>
+      ${[[8, 8], [152, 8], [8, 108], [152, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" stroke="#94a3b8"/>`).join("")}
+      ${["GND", "VCC", "SCL", "SDA"].map((t, i) => `<rect x="${53.5 + i * 16}" y="3" width="5" height="5" fill="#e2e8f0" stroke="#475569" stroke-width=".6"/><text x="${56 + i * 16}" y="15.5" class="oled-pin">${t}</text>`).join("")}
+      <rect x="9" y="19" width="142" height="80" rx="2" fill="#0b1220" stroke="#020617"/><rect x="60" y="99" width="40" height="9" fill="#475569"/>
+      <rect x="16" y="25" width="128" height="64" fill="#000"/>
+      <g transform="translate(16 25)">${(items || []).map(it => it[0] === "t"
+        ? `${it[4] ? `<rect x="-1" y="${it[3] - .5}" width="130" height="10.5" fill="#bae6fd"/>` : ""}<text x="${it[2]}" y="${it[3] + 8}" class="oled-t${it[4] ? " inv" : ""}" textLength="${Math.min(16, it[1].length) * 8 - 1}" lengthAdjust="spacingAndGlyphs">${esc(it[1].slice(0, 16))}</text>`
+        : `<rect x="${it[1]}" y="${it[2]}" width="${Math.min(128, it[3])}" height="${it[4]}" fill="#bae6fd"/>`).join("")}
+      ${pick ? items.map((it, i) => it[5] === undefined ? "" : `<rect class="wf-pick" data-n="${it[5]}" tabindex="0" role="button" aria-label="${esc(it[1])}" x="-3" y="${it[3] - 2}" width="134" height="13" fill="transparent"/>`).join("") : ""}</g></svg>`;
   }
+
+  // ---------- שדות הסריקה ----------
+  const SEC = { "School-Guest": 0 };
+  const FIELDS = [
+    ["השם של הרשת (SSID)", n => `b'${n[0]}'`], ["הכתובת של הנתב (BSSID)", (n, i) => BSSID[i].replace(/\\x/g, ":").slice(1)], ["הערוץ (Channel) שבו הוא משדר", n => n[2]],
+    ["עוצמת האות (RSSI)", n => n[1]], ["אבטחה: 0 פתוחה, 3 עם סיסמה", n => SEC[n[0]] ?? 3], ["האם הרשת מסתירה את שמה?", () => "False"]];
+  Widgets["wifi-fields"] = (container, cfg, done, alreadyDone) => {
+    container.innerHTML = `<div class="pc-stage wf-f">
+      <div class="wf-left"><pre class="sim-code" dir="ltr">import network\nwlan = network.WLAN(network.STA_IF)\nwlan.active(True)\nnets = wlan.scan()</pre>
+        <div class="wf-oled"></div></div>
+      <div class="pc-panel"><div class="pc-task"></div><button type="button" class="btn small wf-go">▶ סריקה</button>
+        <table class="wf-table"><tbody></tbody></table><div class="wf-note"></div></div></div>`;
+    const $ = s => container.querySelector(s);
+    const update = taskLine($(".pc-task"), [{ k: "scan", text: "לחצו על הסריקה" }, { k: "pick", text: "לחצו על רשת אחרת במסך. מה השתנה בטבלה?" }, { k: "open", text: "מצאו במסך רשת פתוחה, בלי סיסמה" }], done, alreadyDone);
+    let sel = -1;
+    const paint = () => {
+      $(".wf-oled").innerHTML = screenSvg(sel < 0 ? [] : NETS.map((n, i) => ["t", n[1] + " " + n[0], 0, i * 15 + 4, i === sel, i]), true);
+      $(".wf-table tbody").innerHTML = FIELDS.map(([t, f], i) => `<tr class="${i === 3 ? "key" : ""}"><td dir="ltr"><code>net[${i}]</code></td><td dir="ltr"><b>${sel < 0 ? "" : esc(f(NETS[sel], sel))}</b></td><td>${t}</td></tr>`).join("");
+      $(".wf-note").textContent = sel < 0 ? "" : "לחיצה על המסך עובדת רק בהדמיה. איך כותבים את הרשתות על המסך? בעמוד הבא.";
+    };
+    const choose = i => { const moved = sel !== i && sel >= 0; sel = i; paint(); if (moved) update(t => t.k === "pick"); if (moved && SEC[NETS[i][0]] === 0) update(t => t.k === "open"); };
+    $(".wf-go").addEventListener("click", async () => {
+      const b = $(".wf-go"); b.disabled = true; b.textContent = "סורקים…"; await EspKit.wait(900);
+      if (!container.isConnected) return;
+      b.disabled = false; b.textContent = "▶ סריקה"; sel = 0; paint(); update(t => t.k === "scan");
+    });
+    const hit = e => { const r = e.target.closest(".wf-pick"); if (r) choose(+r.dataset.n); };
+    $(".wf-oled").addEventListener("click", hit);
+    $(".wf-oled").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(e); } });
+    if (alreadyDone) sel = 0;
+    paint();
+  };
+
   function buzzerSvg(on) {
     return `<svg viewBox="0 0 80 80" aria-hidden="true">
       ${on ? `<g class="beep-wave" fill="none" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"><path d="M60 22 q10 18 0 36"/><path d="M68 14 q16 26 0 52"/><path d="M20 22 q-10 18 0 36"/><path d="M12 14 q-16 26 0 52"/></g>` : ""}
@@ -220,17 +249,15 @@
     if (P.show.includes("screen")) tiles.push(`<div class="sim-tile" data-t="screen"><div class="sim-pic"></div><span>המסך</span></div>`);
     if (P.show.includes("buzzer")) tiles.push(`<div class="sim-tile" data-t="buzzer"><div class="sim-pic"></div><span>הזמזם <b class="hole">23</b></span></div>`);
     if (P.show.includes("button")) tiles.push(`<div class="sim-tile" data-t="button"><button type="button" class="sim-pic sim-btn" aria-label="הלחצן"></button><span>הלחצן <b class="hole">4</b></span></div>`);
-    const isShell = !!P.cmds;
     container.innerHTML = `<div class="sim">
       <div class="sim-stage"><div class="sim-tiles">${tiles.join("")}</div>
         ${S.dist != null ? `<label class="sim-slider wf-dist-slider"><span>המרחק מהנתב: <b class="hole wf-d">5</b> מטרים</span><input type="range" min="1" max="30" step="1" value="5"></label>` : ""}</div>
       <div class="sim-side">
-        ${isShell ? `<div class="sim-shell-title">Shell</div>` : `<div class="sim-bar">
+        <div class="sim-bar">
           <button type="button" class="btn small sim-run">▶ הרצה</button>
           <button type="button" class="btn ghost small sim-stop" disabled>■ STOP</button>
-          <button type="button" class="btn ghost small sim-copy">📋 העתקה</button></div>`}
-        <pre class="sim-code${isShell ? " wf-shell" : ""}" dir="ltr"></pre>
-        ${isShell ? `<div class="sim-cmds">${Object.keys(P.cmds).map(c => `<button type="button" class="btn ghost small sim-cmd" dir="ltr" data-c="${esc(c)}"><code>${esc(c)}</code></button>`).join("")}</div>` : ""}
+          <button type="button" class="btn ghost small sim-copy">📋 העתקה</button></div>
+        <pre class="sim-code" dir="ltr"></pre>
       </div></div>`;
     const codeEl = container.querySelector(".sim-code");
     const update = missionList(container.querySelector(".sim-stage"), cfg.tasks || P.tasks, done, alreadyDone);
@@ -245,7 +272,6 @@
     // cfg.fold: שורות ההכנה (עד השורה הריקה הראשונה אחרי ה-import) מקופלות לשורה אחת שאפשר לפתוח
     let open = false;
     function drawCode() {
-      if (isShell) return;
       const ls = P.code(v).split("\n");
       const end = cfg.fold ? ls.findIndex((l, i) => i > 5 && l === "") : 0;
       const ln = (l, i) => `<span class="ln" data-i="${i}">${esc(l) || " "}</span>`;
@@ -255,8 +281,6 @@
       const f = codeEl.querySelector(".wf-fold");
       if (f) f.addEventListener("click", () => { open = !open; const on = codeEl.querySelector(".ln.on"); drawCode(); if (on) mark(+on.dataset.i); });
     }
-    let shellLog = [];
-    function drawShell() { if (isShell) { codeEl.textContent = [P.prefix, ...shellLog].join("\n"); codeEl.scrollTop = codeEl.scrollHeight; } }
     function mark(i) {
       codeEl.querySelectorAll(".ln.on").forEach(x => x.classList.remove("on"));
       if (i != null && i >= 0) { const el = codeEl.querySelector(`.ln[data-i="${i}"]`); if (el) el.classList.add("on"); }
@@ -279,25 +303,17 @@
       if (S.beeps != null) { if (S.beeps >= 5) tick("near"); if (S.beeps === 0 && S.lastR != null) tick("far"); }
       timer = setTimeout(step, w * 1000);
     }
-    if (!isShell) {
-      container.querySelector(".sim-run").addEventListener("click", () => {
-        stop(); S.disp = []; S.shown = null; S.beeps = null;
-        gen = P.run(S, v, P);
-        container.querySelector(".sim-run").disabled = true;
-        container.querySelector(".sim-stop").disabled = false;
-        tick("run"); step();
-      });
-      container.querySelector(".sim-stop").addEventListener("click", stop);
-      container.querySelector(".sim-copy").addEventListener("click", e => {
-        navigator.clipboard.writeText(P.code(v)).then(() => { e.target.textContent = "✓ הועתק"; setTimeout(() => { e.target.textContent = "📋 העתקה"; }, 1500); }).catch(() => {});
-      });
-    }
-    container.querySelectorAll(".sim-cmd").forEach(b => b.addEventListener("click", () => {
-      const c = b.dataset.c;
-      shellLog.push(">>> " + c, P.cmds[c](S));
-      shellLog = shellLog.slice(-4);
-      drawShell(); tick(c);
-    }));
+    container.querySelector(".sim-run").addEventListener("click", () => {
+      stop(); S.disp = []; S.shown = null; S.beeps = null;
+      gen = P.run(S, v, P);
+      container.querySelector(".sim-run").disabled = true;
+      container.querySelector(".sim-stop").disabled = false;
+      tick("run"); step();
+    });
+    container.querySelector(".sim-stop").addEventListener("click", stop);
+    container.querySelector(".sim-copy").addEventListener("click", e => {
+      navigator.clipboard.writeText(P.code(v)).then(() => { e.target.textContent = "✓ הועתק"; setTimeout(() => { e.target.textContent = "📋 העתקה"; }, 1500); }).catch(() => {});
+    });
     const dist = container.querySelector(".wf-dist-slider input");
     if (dist) dist.addEventListener("input", () => { S.dist = +dist.value; container.querySelector(".wf-d").textContent = dist.value; });
 
@@ -310,6 +326,6 @@
       btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e); });
       btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") up(); });
     }
-    drawCode(); drawShell(); paint();
+    drawCode(); paint();
   };
 })();

@@ -15,9 +15,13 @@
           { text: "מצאו מאיפה מגיע החשמל", k: "usb" },
           { text: "מצאו את החלק שמוריד את המתח", k: "reg" }
         ]}},
-        { type: "question", into: ".pc-panel", id: "tour-q1", kind: "choice", question: "איפה נמצא המעבד של הכרטיס?",
-          choices: ["בשבב ה-USB", "בתוך המודול, מתחת למכסה המתכת", "בלחצן EN / RST"], answer: "בתוך המודול, מתחת למכסה המתכת",
-          explanation: "המעבד נמצא בשבב ESP32, שבתוך המודול. שבב ה-USB רק מתרגם בין המחשב לבין השבב." }
+        { type: "row", items: [
+          { type: "question", id: "tour-q1", kind: "choice", question: "איפה נמצא המעבד של הכרטיס?",
+            choices: ["בשבב ה-USB", "במודול, מתחת למכסה", "בלחצן EN / RST"], answer: "במודול, מתחת למכסה",
+            explanation: "המעבד נמצא בשבב ESP32, שבתוך המודול." },
+          { type: "question", id: "tour-q2", kind: "choice", question: "התוכנית נתקעה. על מה לוחצים כדי להתחיל אותה מחדש?",
+            choices: ["על BOOT", "על מוריד המתח", "על EN / RST"], answer: "על EN / RST",
+            explanation: "EN / RST מאתחל את הכרטיס. BOOT משמש רק להתקנה." }] }
       ]},
 
       { id: "lid", title: "מתחת למכסה המתכת", blocks: [

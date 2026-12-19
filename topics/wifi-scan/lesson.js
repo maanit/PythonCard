@@ -1,7 +1,7 @@
 // ===== שיעור: גלאי WiFi: חם-קר =====
 // הכרטיס שומע רשתות WiFi ומודד את עוצמת האות (RSSI). סורקים בקוד, מציגים את הרשתות על המסך, בוחרים רשת בלחצן,
 // ובונים גלאי חם-קר: הזמזם מצפצף יותר ככל שמתקרבים לנתב. בסוף: מה מחליש את האות.
-// הרכיבים: wifi.js (wifi-map, rssi-sort, wifi-sim).
+// הרכיבים: wifi.js (wifi-map, rssi-sort, wifi-fields, wifi-sim).
 
 (function () {
   LESSONS["wifi-scan"] = {
@@ -12,6 +12,7 @@
       { id: "hear", title: "הכרטיס שומע רשתות", footnotes: [
         { term: "נתב (Router)", html: "המכשיר שיוצר את רשת ה-WiFi. הוא משדר כל הזמן גלי רדיו, ודרכו מתחברים לאינטרנט." }
       ], blocks: [
+        { type: "tip", html: "מתחילים כשהכול כבר מותקן על הכרטיס. עוד לא? עוברים קודם למדריך <a href=\"../thonny-board/index.html\">חיבור הכרטיס והתקנת חבילות</a>." },
         { type: "text", html: "נתב<sup class=\"fn\">1</sup> WiFi משדר כל הזמן גלי רדיו. לכרטיס יש אנטנה ורדיו, כמו לטלפון: הוא שומע את הנתבים שבסביבה, ומודד כמה חזק האות של כל אחד. גררו את הכרטיס בכיתה:" },
         { type: "widget", name: "wifi-map", gate: true, config: { tasks: [
           { k: "near", text: "גררו את הכרטיס קרוב לנתב, עד 4 פסים" },
@@ -32,16 +33,10 @@
       ]},
 
       { id: "scan-code", title: "הסריקה בקוד", footnotes: [
-        { term: "<code dir=ltr>network.WLAN(network.STA_IF)</code>", html: "הרדיו של ה-WiFi. STA_IF: תחנה (Station), כמו טלפון שמחפש רשתות. <code dir=ltr>wlan.active(True)</code> מדליקה את הרדיו." },
-        { term: "<code dir=ltr>len</code>", html: "מחזירה כמה פריטים יש ברשימה." }
+        { term: "<code dir=ltr>network.WLAN(network.STA_IF)</code>", html: "הרדיו של ה-WiFi. STA_IF: תחנה (Station), כמו טלפון שמחפש רשתות. <code dir=ltr>wlan.active(True)</code> מדליקה את הרדיו." }
       ], blocks: [
-        { type: "tip", html: "חברו את הכרטיס ל-Thonny. אם תוכנית רצה על הכרטיס, לחצו <b>STOP</b>. מופיעה ההודעה <code dir=ltr>Device is busy</code>? כנראה שעל הכרטיס עוד אין MicroPython: מתקינים אותו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
-        { type: "text", html: "ב-Shell של Thonny כתבו את שלוש השורות שבחלון השחור<sup class=\"fn\">1</sup>, ואחר כך <code dir=ltr>wlan.scan()</code>. הסריקה לוקחת כשתי שניות. אפשר לנסות גם כאן:" },
-        { type: "widget", name: "wifi-sim", gate: true, config: { prog: "shell-scan" } },
-        { type: "question", id: "scan-code-q1", kind: "choice", question: "לכל רשת יש בסוגריים כמה פרטים. איזה מהם הוא עוצמת האות?",
-          choices: ["הראשון: <code dir=ltr>b'Classroom'</code>", "השלישי: <code dir=ltr>6</code>", "הרביעי: <code dir=ltr>-48</code>"],
-          answer: "הרביעי: <code dir=ltr>-48</code>",
-          hint: "עוצמת האות היא מספר שלילי.", explanation: "הפרטים לפי הסדר: השם, הכתובת של הנתב, הערוץ (Channel), עוצמת האות, סוג האבטחה, והאם הרשת מוסתרת. ההתחלה תמיד מ-0, ולכן עוצמת האות היא <code dir=ltr>net[3]</code>." }
+        { type: "text", html: "מדליקים את הרדיו<sup class=\"fn\">1</sup> וסורקים. על כל רשת מקבלים שישה פרטים, תמיד באותו סדר, והספירה מתחילה מ-0:" },
+        { type: "widget", name: "wifi-fields", gate: true }
       ]},
 
       { id: "list", title: "הרשתות על המסך", footnotes: [
@@ -56,7 +51,7 @@
       ]},
 
       { id: "choose", title: "בוחרים רשת בלחצן", footnotes: [
-        { term: "<code dir=ltr>%</code>", html: "השארית בחילוק. <code dir=ltr>(i + 1) % len(nets)</code>: אחרי הרשת האחרונה חוזרים לרשת הראשונה (0)." },
+        { term: "<code dir=ltr>%</code>", html: "השארית בחילוק. <code dir=ltr>(i + 1) % len(nets)</code>: אחרי הרשת האחרונה חוזרים לרשת הראשונה (0). <code dir=ltr>len(nets)</code>: כמה רשתות יש ברשימה." },
         { term: "<code dir=ltr>fill_rect</code>", html: "מציירת מלבן מלא: מאיפה (שמאל, למעלה), רוחב וגובה. הרוחב כאן הוא <code dir=ltr>(rssi + 100) * 2</code>: ככל שהאות חזק יותר, הפס ארוך יותר." }
       ], blocks: [
         { type: "text", html: "כל לחיצה על הלחצן עוברת לרשת הבאה<sup class=\"fn\">1</sup>. על המסך: השם, עוצמת האות, ופס<sup class=\"fn\">2</sup>." },

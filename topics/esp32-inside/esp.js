@@ -104,7 +104,7 @@
     const ORDER = ["module", "usb", "usbchip", "reg", "en", "boot", "led", "pins"];
     const tourTask = { text: "סיור: לחצו על \"החלק הבא\" עד שתראו את כל החלקים", k: "all" };
     const tc = Object.assign({}, cfg, { tasks: [tourTask, ...(cfg.tasks || [])] });
-    const { show, info, update } = picker(container, svgWrap("0 26 640 208", boardSvg(), "כרטיס ESP32", "pick-svg"), tc, done, alreadyDone, TOUR,
+    const { show, info, update } = picker(container, svgWrap("0 26 640 208", boardSvg(), "כרטיס ESP32", "pick-svg tour-svg"), tc, done, alreadyDone, TOUR,
       "לחצו על \"החלק הבא\", ונעבור יחד על כל החלקים בכרטיס.",
       `<button type="button" class="btn small next-part">▶ החלק הבא</button>`);
     const btn = container.querySelector(".next-part"), seen = new Set();
