@@ -1,0 +1,83 @@
+/* ===== עיצוב הרכיב ב"מפת הפינים של הכרטיס" ===== */
+.px .c-power { --c: #2563eb; }
+.px .c-ours { --c: #7dd3fc; }
+.px .c-free { --c: #4ade80; }
+.px .c-input { --c: #0f766e; }
+.px .c-boot { --c: #8b5cf6; }
+.px .c-avoid { --c: #9ca3af; }
+.pc-stage.px { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.block-widget:has(.px) { padding: 10px; }
+.px-row, .px-mid { grid-column: 1 / -1; background: #1f2937; }
+.px-row { display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); padding: 0 6px; }
+.px-top { border-radius: 14px 14px 0 0; }
+.px-bot { border-radius: 0 0 14px 14px; }
+.px-pin { min-width: 0; min-height: 48px; padding: 3px 0; border: 0; border-radius: 8px; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #fff; font: 700 .9rem Rubik, sans-serif; transition: opacity .2s; }
+.px-top .px-pin { flex-direction: column-reverse; }
+.px-pin i { width: 22px; height: 22px; box-sizing: border-box; border-radius: 5px; background: var(--c); border: 2px solid #fff; }
+.px-pin:hover { background: #374151; }
+.px-pin.dim { opacity: .3; }
+.px-pin.lit { background: #0369a1; opacity: 1; }
+.px-pin.lit i { box-shadow: 0 0 0 4px #7dd3fc; }
+.px-pin.ok i { background: #fff; box-shadow: inset 0 0 0 5px #16a34a; }
+.px-pin:focus-visible { outline: 3px solid #7dd3fc; outline-offset: -3px; }
+.px-mid { display: flex; align-items: center; gap: 18px; height: 56px; color: #fff; font: 700 .85rem Rubik, sans-serif; }
+.px-usb { background: #cbd5e1; color: #1f2937; padding: 10px; border-radius: 0 6px 6px 0; }
+.px-btns { display: flex; flex-direction: column; gap: 4px; }
+.px-btns span { background: #475569; border-radius: 5px; padding: 1px 8px; text-align: center; }
+.px-chip { margin-inline-start: auto; background: #cbd5e1; color: #334155; border-radius: 6px; padding: 11px 70px; font-size: 1.15rem; }
+.px-ant { width: 74px; height: 42px; margin-inline-end: 12px; border-radius: 4px; background: repeating-linear-gradient(90deg, #94a3b8 0 4px, #0f172a 4px 14px); }
+.px .pc-panel { grid-column: 1 / -1; margin-top: 10px; gap: 8px; }
+.px .pc-panel .pc-info { min-height: 3.9em; }
+.px-next { align-self: flex-start; min-width: 130px; }
+.px-next[hidden] { display: none; }
+.px-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.px-opts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.px-opts .btn i { width: 18px; height: 18px; border-radius: 5px; background: var(--c); }
+.px-opts .btn.on { border-color: var(--topic); background: var(--topic-soft); font-weight: 700; }
+.px-wires { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 2px 24px; }
+.px-wires div { display: grid; grid-template-columns: 30px 5em 5em 1fr; align-items: center; gap: 6px; font-size: 1rem; }
+.px-wires i { height: 8px; border-radius: 4px; border: 1px solid #64748b; }
+.hole { unicode-bidi: isolate; direction: ltr; display: inline-block; }
+.px-q { margin-top: 10px; }
+.px-q > * { margin: 0; }
+.px:has(.px-q > *) .pc-task { display: none; }
+/* בעמוד "מהחוט אל הקוד": שני הערכים לשינוי באותה שורה */
+.pgs .pg-sets { flex-flow: row wrap; gap: 6px 20px; }
+@media (min-width: 761px) {
+  .pc-stage.px:has(.px-q > *) { grid-template-columns: minmax(0, 3fr) minmax(0, 6fr); }
+  .px:has(.px-q > *) .pc-panel { grid-column: 1; }
+  .px:has(.px-q > *) .px-q { grid-column: 2; }
+}
+/* בטלפון הכרטיס עומד: ה-USB למעלה, והרגליים בשני הצדדים. ההסבר באמצע, ליד הרגליים */
+@media (max-width: 760px) {
+  .pc-stage.px { grid-template-columns: 68px minmax(0, 1fr) 68px; grid-template-rows: auto 1fr auto; gap: 0; background: #1f2937; border-radius: 14px; overflow: hidden; }
+  .px-row { grid-template-columns: 1fr; grid-row: 1 / 3; padding: 4px 0; border-radius: 0; }
+  .px-bot { grid-column: 1; }
+  .px-top { grid-column: 3; }
+  .px-pin, .px-top .px-pin { flex-direction: row; min-height: 28px; padding: 0 5px; font-size: .88rem; }
+  .px-bot .px-pin { flex-direction: row-reverse; }
+  .px-pin i { width: 18px; height: 18px; }
+  .px-mid { grid-column: 2; grid-row: 1; flex-direction: column; height: auto; gap: 6px; padding-bottom: 8px; }
+  .px-usb { border-radius: 0 0 6px 6px; padding: 3px 18px; }
+  .px-btns { flex-direction: row; gap: 14px; }
+  .px-chip { margin: 0; padding: 8px 26px; }
+  .px-ant { display: none; }
+  .px .pc-panel { grid-column: 2; grid-row: 2; margin: 0 4px 8px; }
+  .px .pc-panel .pc-info { min-height: 0; }
+  .px-next { align-self: stretch; }
+  .px-opts { gap: 6px; }
+  .px-opts .btn { flex: 1 1 100%; justify-content: center; margin: 0; padding: 4px 6px; min-height: 36px; }
+  .px-wires { grid-template-columns: 1fr; gap: 6px; }
+  .px-wires div { grid-template-columns: 1fr 1fr; gap: 0 6px; font-size: .9rem; }
+  .px-wires i { grid-column: 1 / -1; }
+  .px-q { grid-column: 1 / -1; grid-row: 3; margin: 0; background: #f0f9ff; }
+  .px-q > * { margin: 0; }
+}
+.px-print { display: none; }
+@media print {
+  body.px-printing > *:not(.px-print) { display: none !important; }
+  body.px-printing { background: #fff; }
+  body.px-printing .px-print { display: block; font-size: 14pt; }
+  .px-print table { width: 100%; border-collapse: collapse; }
+  .px-print th, .px-print td { border: 1px solid #334155; padding: 8px; text-align: right; }
+}
