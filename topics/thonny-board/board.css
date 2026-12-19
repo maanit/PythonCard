@@ -1,0 +1,26 @@
+/* ===== עיצוב היישום "חיבור הכרטיס והתקנת חבילות" ===== */
+/* במחשב: התמונה בצד, והטקסט והשאלה לידה, כדי שהעמוד ייכנס במסך אחד בלי גלילה */
+@media (min-width: 900px) {
+  .blocks:has(> .block-image) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: start; }
+  .blocks:has(> .block-image) > .block { grid-column: 1; min-width: 0; }
+  .blocks:has(> .block-image) > .block-image { grid-column: 2; grid-row: 1 / span 12; }
+  .block-image .figure img { max-height: 450px; width: auto; }
+  .blocks > .block { margin-top: 0; margin-bottom: 10px; }
+}
+.block-row > .block { min-width: 0; }
+.block-image > .block-question { margin-top: 12px; text-align: start; }
+@media (min-width: 900px) {
+  .block-question { padding: 8px 14px 10px; }
+  .block-question .choices { gap: 6px; margin: 6px 0; }
+  .block-question .choice { padding: 5px 12px; min-height: 36px; }
+  .block-question .answer-row { gap: 6px; }
+  .block-question .btn { min-height: 38px; padding: 5px 18px; }
+  .block-image:has(> .block-question) .figure img { max-height: 210px; }
+  .block-image .figure img { max-height: 400px; }
+  .step-foot { margin-top: 12px; padding-top: 10px; }
+  .blocks .block-text { line-height: 1.55; }
+}
+/* בטלפון: קוד ארוך נגלל בתוך התיבה שלו, והעמוד לא זז לצדדים */
+@media (max-width: 720px) { .block-row { grid-template-columns: minmax(0, 1fr); } }
+/* בלי התווית הוורודה "שאלה" והסימן האדום: אדום רק לשגיאות, וכך גם נחסך גובה */
+.block-question .q-label { display: none; }

@@ -14,17 +14,17 @@ LESSONS["thonny-modes"] = {
       { type: "image", src: "images/corner.svg", width: 520, alt: "איור: הפינה הימנית התחתונה של Thonny, ורשימת המפרשים שנפתחת",
         caption: "המצב הנוכחי כתוב בפינה הימנית התחתונה של חלון Thonny. לחיצה עליו פותחת רשימה שבה אפשר להחליף." },
       { type: "question", id: "where-q1", kind: "choice", question: "אתם בבית, בלי כרטיס, ורוצים לתרגל פייתון. איזה מפרש תבחרו?",
-        choices: ["Local Python 3", "MicroPython (ESP32)"], answer: "Local Python 3",
+        choices: ["MicroPython (ESP32)", "Local Python 3"], answer: "Local Python 3",
         explanation: "בלי כרטיס מריצים את הקוד על המחשב, עם Local Python 3." }
     ]},
 
     { id: "error", title: "port not found", footnotes: [
         { term: "יציאה (Port)", html: "הדרך שבה תוכנה במחשב מדברת עם התקן שמחובר אליו. ל-Windows שמות כמו COM4 או COM5. <span dir=\"ltr\">port not found</span> פירושו: היציאה לא נמצאה." }
       ], blocks: [
-      { type: "image", src: "images/port-error.png", width: 640, alt: "Thonny עם השגיאה Unable to connect to COM5: port not found",
+      { type: "image", src: "images/port-error.png", width: 480, alt: "Thonny עם השגיאה Unable to connect to COM5: port not found",
         caption: "בחלון Shell, באדום: <span dir=\"ltr\">Unable to connect to COM5: port not found</span><sup class=\"fn\">1</sup>." },
       { type: "question", id: "error-q1", kind: "choice", question: "מה גרם להודעה הזו?",
-        choices: ["יש טעות בקוד", "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר", "המחשב לא מחובר לאינטרנט"], answer: "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר",
+        choices: ["יש טעות בקוד", "המחשב לא מחובר לאינטרנט", "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר"], answer: "Thonny מוגדרת לעבוד עם הכרטיס, אבל הכרטיס לא מחובר",
         hint: "port הוא היציאה שאליה מחובר הכרטיס.", explanation: "Thonny מנסה להתחבר לכרטיס ביציאה COM5 ולא מוצאת אותו. מחברים את הכרטיס, או עוברים לעבודה בלי כרטיס." }
     ]},
 
@@ -66,7 +66,7 @@ from machine import Pin` },
       { type: "image", src: "images/machine-error.svg", width: 560, alt: "איור של חלון Shell עם השגיאה No module named machine",
         caption: "ב-Shell תופיע שגיאה באדום<sup class=\"fn\">1</sup>." },
       { type: "question", id: "machine-q1", kind: "choice", question: "למה המחשב לא מכיר את <code>machine</code>?",
-        choices: ["כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython", "כי יש טעות כתיב", "כי צריך חיבור לאינטרנט"], answer: "כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython",
+        choices: ["כי יש טעות כתיב", "כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython", "כי צריך חיבור לאינטרנט"], answer: "כי <code>machine</code> שולט ברגליים של הכרטיס, וקיים רק ב-MicroPython",
         explanation: "קוד שמשתמש ברגליים, במסך או בזמזם של הכרטיס רץ רק כשהמפרש הוא MicroPython (ESP32)." }
     ]},
 
@@ -82,7 +82,7 @@ from machine import Pin` },
       { type: "text", html: "לחצו על <b>STOP</b> (העיגול האדום). Thonny תתחבר מחדש, והכפתור ▶ יהיה שוב ירוק:" },
       { type: "image", src: "images/toolbar-ready.png", width: 420, alt: "סרגל הכלים של Thonny כשהכפתור ▶ ירוק" },
       { type: "question", id: "stop-q1", kind: "choice", question: "חיברתם מחדש את הכרטיס, והכפתור ▶ אפור. מה עושים?",
-        choices: ["מתקינים מחדש את Thonny", "לוחצים STOP", "מתקינים מחדש את MicroPython על הכרטיס"], answer: "לוחצים STOP",
+        choices: ["מתקינים מחדש את Thonny", "מתקינים מחדש את MicroPython על הכרטיס", "לוחצים STOP"], answer: "לוחצים STOP",
         explanation: "STOP מפעיל מחדש את החיבור לכרטיס. זה הצעד הראשון כשמשהו נתקע." }
     ]},
 
@@ -94,7 +94,7 @@ from machine import Pin` },
       { type: "widget", name: "scan-sim", gate: true, config: { prog: "hello-world", noshow: true } },
       { type: "tip", html: "מופיעה השגיאה <code dir=ltr>no module named 'ssd1306'</code>? מתקינים את החבילה ssd1306 על הכרטיס, כמו ביישום \"חיבור הכרטיס והתקנת חבילות\"." },
       { type: "question", id: "hello-oled-q1", kind: "choice", question: "למה המסך נשאר ריק בלי <code dir=ltr>oled.show()</code>?",
-        choices: ["כי יש שגיאה בקוד", "כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך", "כי צריך ללחוץ על הלחצן"],
+        choices: ["כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך", "כי יש שגיאה בקוד", "כי צריך ללחוץ על הלחצן"],
         answer: "כי <code dir=ltr>oled.text</code> רק מכינה את הציור, ו-<code dir=ltr>oled.show()</code> שולחת אותו למסך",
         explanation: "<code dir=ltr>oled.text</code> כותבת בזיכרון של הכרטיס. רק <code dir=ltr>oled.show()</code> מעבירה את הציור למסך, ולכן היא תמיד בסוף." }
     ]},

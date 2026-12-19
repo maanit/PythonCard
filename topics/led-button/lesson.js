@@ -39,7 +39,7 @@
       { id: "value", title: "1 ו-0", blocks: [
         { type: "text", html: "אפשר להדליק ולכבות גם במספרים. נסו ב-Shell, או כאן:" },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "shell-value", show: ["board"] } },
-        { type: "question", id: "value-q1", kind: "choice", question: "מה עושה <code>led.value(1)</code>?", choices: ["מדליקה את הנורה", "מכבה את הנורה", "מחכה שנייה אחת"], answer: "מדליקה את הנורה",
+        { type: "question", id: "value-q1", kind: "choice", question: "מה עושה <code>led.value(1)</code>?", choices: ["מכבה את הנורה", "מדליקה את הנורה", "מחכה שנייה אחת"], answer: "מדליקה את הנורה",
           hint: "נסו אותה בהדמיה.", explanation: "1: ברגל 2 יש 3.3 וולט, והנורה דולקת. 0: אין ברגל מתח, והנורה כבויה." }
       ]},
 
@@ -57,7 +57,7 @@
         { type: "text", html: "עכשיו יש שני מספרים שונים: כמה זמן הנורה דולקת, וכמה זמן היא כבויה. נסו כמה צירופים, וגם על הכרטיס." },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "rhythm", show: ["board"] } },
         { type: "question", id: "rhythm-q1", kind: "choice", question: "דולקת 0.1, כבויה 0.9. איך נראית הנורה?",
-          choices: ["רוב הזמן כבויה, ונדלקת לרגע", "רוב הזמן דולקת, ונכבית לרגע", "דולקת וכבויה זמן שווה"], answer: "רוב הזמן כבויה, ונדלקת לרגע",
+          choices: ["רוב הזמן דולקת, ונכבית לרגע", "דולקת וכבויה זמן שווה", "רוב הזמן כבויה, ונדלקת לרגע"], answer: "רוב הזמן כבויה, ונדלקת לרגע",
           hint: "בכל שנייה: כמה זמן דולקת, וכמה כבויה?", explanation: "בכל שנייה היא דולקת עשירית שנייה בלבד, וכבויה 9 עשיריות." }
       ]},
 
@@ -68,7 +68,7 @@
         { type: "widget", name: "led-parts", gate: true },
         { type: "tip", warn: true, html: "לא מחברים נורה בלי נגד. בלי נגד עובר בה זרם גדול מדי, והנורה או הרגל של הכרטיס עלולות להישרף." },
         { type: "question", id: "parts-q1", kind: "choice", question: "הכנסתם את הנורה הפוך: הרגל הארוכה לכיוון האדמה. מה יקרה?",
-          choices: ["הנורה לא תידלק", "הנורה תידלק כרגיל", "הנורה תישרף"], answer: "הנורה לא תידלק",
+          choices: ["הנורה תידלק כרגיל", "הנורה לא תידלק", "הנורה תישרף"], answer: "הנורה לא תידלק",
           hint: "באיזה כיוון החשמל עובר בנורה?", explanation: "החשמל עובר בנורה רק מהרגל הארוכה לקצרה. אם היא הפוכה, היא לא נדלקת ולא נהרסת: מוציאים אותה ומכניסים בכיוון הנכון." }
       ]},
 
@@ -108,7 +108,7 @@
         { type: "text", html: "בתוכנית הזו יש רגל חדשה, <code>red</code>, ברגל 18. העתיקו אותה ל-Thonny והריצו." },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "alt", show: ["board", "blue", "red"] } },
         { type: "question", id: "two-q1", kind: "choice", question: "איזה שינוי יגרום לכל הנורות להידלק ולהיכבות יחד?",
-          choices: ["להחליף בין <code>red.off()</code> ל-<code>red.on()</code>", "למחוק את שתי השורות <code>time.sleep(0.5)</code>", "לשנות את 18 ל-2"], answer: "להחליף בין <code>red.off()</code> ל-<code>red.on()</code>",
+          choices: ["למחוק את שתי השורות <code>time.sleep(0.5)</code>", "לשנות את 18 ל-2", "להחליף בין <code>red.off()</code> ל-<code>red.on()</code>"], answer: "להחליף בין <code>red.off()</code> ל-<code>red.on()</code>",
           hint: "מה עושה האדומה כשהכחולה נדלקת?", explanation: "אחרי ההחלפה, <code>red.on()</code> בא יחד עם <code>led.on()</code>, ו-<code>red.off()</code> יחד עם <code>led.off()</code>. שינוי 18 ל-2 לא יעזור: הנורה האדומה מחוברת לרגל 18, ואף אחד לא ידליק אותה." }
       ]},
 
@@ -118,7 +118,7 @@
       ], blocks: [
         { type: "text", html: "עכשיו הלחצן. ב-Shell מגדירים את רגל 4 כרגל של כניסה<sup class=\"fn\">1</sup>, עם <code>PULL_UP</code><sup class=\"fn\">2</sup>, ובודקים את הערך שלה: פעם כשהלחצן לא לחוץ, ופעם כשהוא לחוץ. על הכרטיס: החזיקו את הלחצן ביד אחת, ולחצו Enter ביד השנייה." },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "shell-button", show: ["button"] } },
-        { type: "question", id: "read-q1", kind: "choice", question: "מה התקבל כשהלחצן היה לחוץ?", choices: ["0", "1"], answer: "0",
+        { type: "question", id: "read-q1", kind: "choice", question: "מה התקבל כשהלחצן היה לחוץ?", choices: ["1", "0"], answer: "0",
           hint: "הריצו את <code>button.value()</code> כשהלחצן לחוץ.", explanation: "לחוץ: 0. לא לחוץ: 1. הפוך ממה שאולי ציפיתם. בעמוד הבא נראה למה." }
       ]},
 
@@ -127,7 +127,7 @@
       ], blocks: [
         { type: "text", html: `החוט הכחול מחבר את ${H("G4")} ללחצן, והשחור מחבר את הצד השני של הלחצן ל-${H("GND")}. <code>Pin.PULL_UP</code><sup class="fn">1</sup> מוסיף נגד בתוך השבב. לחצו על הלחצן במעגל והחזיקו:` },
         { type: "widget", name: "pullup", gate: true },
-        { type: "question", id: "pullup-q1", kind: "choice", question: `כשהלחצן לחוץ, הרגל ${H("G4")} מחוברת ישר ל...`, choices: [H("GND"), H("3V3"), H("G2")], answer: H("GND"),
+        { type: "question", id: "pullup-q1", kind: "choice", question: `כשהלחצן לחוץ, הרגל ${H("G4")} מחוברת ישר ל...`, choices: [H("3V3"), H("G2"), H("GND")], answer: H("GND"),
           hint: "לאן מוביל החוט השחור?", explanation: "הלחיצה מחברת את הרגל לאדמה, ולכן המתח בה 0 וגם הערך 0. כשלא לוחצים, הנגד שבתוך השבב מביא לרגל 3.3 וולט, והערך 1." }
       ]},
 
@@ -145,7 +145,7 @@
         { type: "text", html: "במקום להדפיס, התוכנית מחליטה: אם<sup class=\"fn\">1</sup> הלחצן לחוץ (הערך שווה<sup class=\"fn\">2</sup> ל-0), מדליקים. אחרת, מכבים." },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "if", show: ["board", "blue", "button"] } },
         { type: "question", id: "if-q1", kind: "choice", question: "באיזו שורה התוכנית בודקת אם הלחצן לחוץ?",
-          choices: ["if button.value() == 0:", "led.on()", "time.sleep(0.1)"].map(c => `<code dir="ltr">${c}</code>`), answer: `<code dir="ltr">if button.value() == 0:</code>`,
+          choices: ["led.on()", "if button.value() == 0:", "time.sleep(0.1)"].map(c => `<code dir="ltr">${c}</code>`), answer: `<code dir="ltr">if button.value() == 0:</code>`,
           hint: "חפשו את השורה עם <code>==</code>.", explanation: "<code>if</code> בודקת אם הערך של הלחצן שווה ל-0. רק אם כן, היא מגיעה ל-<code>led.on()</code>." }
       ]},
 
@@ -178,7 +178,7 @@
         { type: "text", html: "התיקון: אחרי שהופכים את הנורה, מחכים שישחררו את הלחצן. הוספנו שתי שורות: <code>while button.value() == 0:</code> ו-<code>time.sleep(0.05)</code>." },
         { type: "widget", name: "led-sim", gate: true, config: { prog: "toggle", show: ["board", "button"] } },
         { type: "question", id: "toggle-q1", kind: "choice", optional: true, question: "מה עושות שתי השורות שהוספנו?",
-          choices: ["מחכות עד שמשחררים את הלחצן", "מדליקות את הנורה", "בודקות את הלחצן פעם אחת בלבד"], answer: "מחכות עד שמשחררים את הלחצן",
+          choices: ["מדליקות את הנורה", "מחכות עד שמשחררים את הלחצן", "בודקות את הלחצן פעם אחת בלבד"], answer: "מחכות עד שמשחררים את הלחצן",
           hint: "<code>while</code> חוזרת על השורה שמתחתיה כל עוד התנאי נכון.", explanation: "כל עוד הלחצן לחוץ (הערך 0), הלולאה הקטנה רק מחכה. כך כל לחיצה הופכת את הנורה פעם אחת בלבד." }
       ]}
     ]

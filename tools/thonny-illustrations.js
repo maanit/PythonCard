@@ -102,11 +102,11 @@ const files = {
     bi(300, 34, 126, "סיומות שמות קבצים", "File name extensions") + t(314, 126, "✓", { size: 14, bold: true, fill: "#15803d", anchor: "middle" }) +
     bi(300, 34, 152, "פריטים מוסתרים", "Hidden items") +
     hi(24, 110, 302, 24) +
-    t(380, 216, "📄 silabser.cat", { size: 13 }) + t(380, 240, "⚙ silabser.inf", { size: 13, bold: true }) + t(380, 264, "📄 SLAB_License.txt", { size: 13 }) +
+    t(380, 216, "📄 slabvcp.cat", { size: 13 }) + t(380, 240, "⚙ slabvcp.inf", { size: 13, bold: true }) + t(380, 264, "📄 SLAB_License.txt", { size: 13 }) +
     hi(372, 224, 140, 24) + tag(340, 242, "הקובץ שמחפשים")),
 
   "thonny-board/images/inf-install.svg": svg(560, 290, defs + win(10, 10, 540, 270, "סייר הקבצים · File Explorer", { rtl: true }) +
-    t(40, 70, "⚙ silabser.inf", { size: 13, bold: true }) + `<rect x="32" y="54" width="130" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
+    t(40, 70, "⚙ slabvcp.inf", { size: 13, bold: true }) + `<rect x="32" y="54" width="130" height="24" rx="3" fill="#bfdbfe" opacity=".6"/>` +
     rect(130, 80, 340, 150, { fill: "#fff", stroke: "#94a3b8" }) +
     bi(456, 146, 108, "פתח", "Open") + bi(456, 146, 138, "התקן", "Install", true) + bi(456, 146, 168, "העתק", "Copy") +
     `<line x1="140" y1="182" x2="460" y2="182" stroke="#e2e8f0"/>` + bi(456, 146, 208, "הצג אפשרויות נוספות", "Show more options") +
@@ -176,6 +176,25 @@ const files = {
 </svg>
 `;
 }
+
+// ----- צילום חלון Files עם מסגרות: הקובץ במחשב, ומה שיש על הכרטיס -----
+{
+  const png = fs.readFileSync(path.join(ROOT, "topics/thonny-board/images/files-panes.png")).toString("base64");
+  files["thonny-board/images/files-framed.svg"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 324" width="278" height="324" font-family="${F}">
+<image href="data:image/png;base64,${png}" width="278" height="324"/>
+<rect x="14" y="168" width="106" height="20" rx="5" fill="none" stroke="${HI}" stroke-width="2.5"/>
+<rect x="4" y="246" width="196" height="50" rx="5" fill="none" stroke="${HI}" stroke-width="2.5"/>
+<g><rect x="126" y="168" width="72" height="20" rx="10" fill="${HI}"/><text x="162" y="182" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">במחשב יש</text></g>
+<g><rect x="100" y="260" width="94" height="22" rx="11" fill="${HI}"/><text x="147" y="275" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">על הכרטיס אין</text></g>
+</svg>
+`;
+}
+
+// ----- המסך הקטן של הכרטיס -----
+files["thonny-board/images/oled-hello.svg"] = svg(320, 210, defs +
+  `<rect x="20" y="15" width="280" height="180" rx="12" fill="#1e3a8a"/><rect x="36" y="44" width="248" height="130" rx="4" fill="#020617"/>` +
+  [100, 140, 180, 220].map(x => `<circle cx="${x}" cy="29" r="5" fill="#cbd5e1"/>`).join("") +
+  t(46, 70, "HELLO WORLD", { size: 24, mono: true, bold: true, fill: "#7dd3fc" }));
 
 // ----- הסרת גרסה ישנה: הגדרות ← אפליקציות מותקנות -----
 files["thonny-install/images/uninstall.svg"] = svg(600, 300, defs + win(10, 10, 580, 280, "הגדרות · Settings", { rtl: true }) +

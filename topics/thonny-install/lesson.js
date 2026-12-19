@@ -8,7 +8,7 @@ LESSONS["thonny-install"] = {
   steps: [
     { id: "what", title: "מה זה Thonny?", icon: "images/thonny-icon.png", footnotes: [
         { term: "עורך (Editor)", html: "החלון שבו כותבים את הקוד, כמו מעבד תמלילים לתוכניות." },
-        { term: "Shell", html: "החלון שבו מופיעות התוצאות של התוכנית. אפשר גם להקליד בו פקודה ולהריץ אותה מיד." }
+        { term: "Shell", html: "החלון שבו מופיעות התוצאות של התוכנית. אפשר גם להקליד בו פקודה ולהריץ אותה מיד. לפעמים קוראים לו גם <b>קונסול (Console)</b>, למרות שהם לא בדיוק אותו הדבר: קונסול הוא חלון טקסט שבו מקלידים ורואים פלט, ו-Shell הוא התוכנה שמקבלת את הפקודות ומריצה אותן." }
       ], blocks: [
       { type: "text", html: "<b>Thonny</b> היא תוכנה שבה כותבים תוכניות בפייתון ומריצים אותן. היא חינמית, ויש לה גרסה למחשבים עם Windows, וגם למחשבי Mac של Apple. בחלון שלה יש <b>עורך</b><sup class=\"fn\">1</sup> ו-<b>Shell</b><sup class=\"fn\">2</sup>." },
       { type: "image", src: "images/thonny-window.svg", width: 640, alt: "איור של חלון Thonny: קבצים משמאל, עורך באמצע, Shell למטה",
@@ -33,7 +33,7 @@ LESSONS["thonny-install"] = {
         caption: "הקבצים תחת Assets. מספר הגרסה אצלכם יכול להיות אחר." },
       { type: "text", html: "למחשב Windows רגיל: הקובץ שמסתיים ב-<code>x64.exe</code>.<br>למחשב Windows עם מעבד ARM<sup class=\"fn\">1</sup> (נדיר): הקובץ שמסתיים ב-<code>arm64.exe</code>.<br>למחשבי Mac של Apple: קובץ שמסתיים ב-<code>.pkg</code>." },
       { type: "question", id: "file-q1", kind: "choice", question: "איזה קובץ מורידים למחשב Windows רגיל?",
-        choices: ["thonny-...-x64.exe", "thonny-...-arm64.exe", "thonny-...-x64.pkg"], answer: "thonny-...-x64.exe",
+        choices: ["thonny-...-arm64.exe", "thonny-...-x64.pkg", "thonny-...-x64.exe"], answer: "thonny-...-x64.exe",
         hint: "קבצים של Windows מסתיימים ב-exe. ומה מתאים למחשב רגיל: x64 או ARM?", explanation: "קובץ <code>.exe</code> הוא תוכנת התקנה של Windows, ו-<code>x64</code> מתאים למחשב רגיל. <code>arm64</code> מיועד למעבד ARM, וקובץ <code>.pkg</code> מיועד ל-Mac." }
     ]},
 
@@ -73,7 +73,7 @@ print("שלום")` },
       { type: "image", src: "images/view-menu.png", width: 420, alt: "תפריט View ב-Thonny, עם סימון ליד Files וליד Shell",
         caption: "חלון Files מציג את הקבצים. חלון Shell מציג את התוצאות של התוכנית." },
       { type: "question", id: "views-q1", kind: "choice", question: "באיזה חלון מופיע מה שהתוכנית מדפיסה?",
-        choices: ["Files", "Shell", "View"], answer: "Shell",
+        choices: ["Shell", "Files", "View"], answer: "Shell",
         explanation: "התוצאות של <code>print</code> מופיעות בחלון Shell." }
     ]}
   ]
