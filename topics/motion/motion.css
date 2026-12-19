@@ -1,0 +1,40 @@
+/* ===== עיצוב היישום "משהו זז" (הבסיס: computer.css, esp.css, prog.css, ../draw/draw.css) ===== */
+.pc-stage.pgs.ol.mo, .pc-stage.pgs.ol.mo:has(> .pc-panel > .in-host) { grid-template-columns: minmax(0, 1fr) 430px; }
+.mo .ol-scr { width: min(100%, 560px, (100vh - 468px) * 2); }
+.mo .ol-two .ol-scr, .mo .mo-film .ol-scr { width: 100%; }
+.mo .pg-code { font-size: .86rem; line-height: 1.15; }
+.mo .pc-panel .pc-info { min-height: 2.6em; }
+.mo-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; min-height: 40px; }
+.mo-bar .btn { margin: 0; }
+.mo-bar .vc-btn { width: 60px; height: 60px; }
+.mo-vals { display: flex; gap: 10px; font: 1rem Consolas, monospace; white-space: nowrap; }
+.mo-vals b { display: inline-block; min-width: 1.7em; color: var(--topic); font-size: 1.3rem; }
+.mo-rounds { font-family: Rubik, sans-serif; }
+
+/* הסרט */
+.mo-film { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.mo-film button { padding: 0; border: 3px solid transparent; border-radius: 8px; background: none; cursor: pointer; min-width: 0; }
+.mo-film button.on { border-color: var(--topic); }
+.mo-film .ol-scr { border-width: 2px; border-radius: 5px; padding: 2px; }
+.mo-film canvas { pointer-events: none; }
+
+/* תקלות */
+.mo-see { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; min-height: 44px; font-weight: 700; font-size: 1.1rem; }
+.mo-see .btn { margin: 0; }
+.mo-fixes { display: flex; flex-direction: column; gap: 5px; }
+.mo-fixes .pg-opt { text-align: start; min-height: 35px; }
+.mo-fixes .pg-opt:disabled { opacity: .55; cursor: default; }
+
+.mo-mk .ol-scr { width: min(100%, 560px, (100vh - 530px) * 2); }
+
+@media (max-width: 760px) {
+  /* בטלפון: המשימה מעל המסך, והקוד מתחת לכפתורים */
+  .pc-stage.pgs.ol.mo, .pc-stage.pgs.ol.mo:has(> .pc-panel > .in-host) { display: flex; flex-direction: column; align-items: stretch; }
+  .mo .pg-left, .mo .pc-panel { display: contents; }
+  .mo .pc-task { order: -1; }
+  .mo .ol-scr, .mo-mk .ol-scr { width: 100%; }
+  .mo-film { grid-template-columns: repeat(4, 1fr); }
+  .mo .pg-code { font-size: .8rem; }
+  .mo-vals { gap: 6px; font-size: .95rem; }
+  .mo-vals b { font-size: 1.15rem; }
+}

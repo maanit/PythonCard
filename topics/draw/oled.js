@@ -374,5 +374,5 @@
     draw();
   };
 
-  window.OledKit = { Oled, DRAWS };
+  window.OledKit = { Oled, DRAWS, paint, copy, step, esc, SCREEN, PANEL };   // משמש גם את ../motion/motion.js
 })();
