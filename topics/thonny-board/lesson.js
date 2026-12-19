@@ -9,9 +9,9 @@ LESSONS["thonny-board"] = {
   summary: "התקנתם מנהל התקן (Driver), חיברתם את Thonny לכרטיס, התקנתם עליו MicroPython והרצתם עליו שורה ראשונה.",
   steps: [
     { id: "intro", title: "מחברים את הכרטיס למחשב", blocks: [
-      { type: "text", html: "מחברים את הכרטיס למחשב בכבל USB. אבל החיבור הפיזי לא מספיק: כדי שהכרטיס והמחשב יידעו לתקשר, עושים שני שלבים." },
-      { type: "example", title: "שלב א': התקנת מנהל התקן (Driver)", html: "תוכנה קטנה שמלמדת את Windows לתקשר עם הכרטיס. עובדים ב-Windows, עוד בלי Thonny." },
-      { type: "example", title: "שלב ב': סביבת העבודה Thonny", html: "עוברים ל-Thonny, שמאפשרת לכתוב תוכניות במחשב, לשלוח אותן לכרטיס, ולראות מה הוא עונה. כאן גם מתקינים על הכרטיס את MicroPython." },
+      { type: "text", html: "מחברים את הכרטיס למחשב בכבל USB. מתקינים על המחשב מנהל התקן (Driver), כדי שהמחשב יוכל לתקשר עם הכרטיס. על הכרטיס נעבוד דרך Thonny." },
+      { type: "example", title: "שלב א': התקנת מנהל התקן (Driver)", html: "תוכנה קטנה המאפשרת תקשורת בין Windows והכרטיס. עובדים ב-Windows, בינתיים בלי Thonny." },
+      { type: "example", title: "שלב ב': סביבת העבודה Thonny", html: "עוברים ל-Thonny, שמאפשרת לכתוב תוכניות במחשב, לשלוח אותן לכרטיס, ולראות מה הוא עונה. תחילה מתקינים על הכרטיס MicroPython." },
       { type: "question", id: "intro-q1", kind: "choice", question: "חיברתם את הכבל, ו-Thonny לא מוצאת את הכרטיס. מה כנראה חסר?",
         choices: ["תוכנית שכתובה בפייתון", "חיבור לאינטרנט", "מנהל ההתקן (Driver) של שלב א'"], answer: "מנהל ההתקן (Driver) של שלב א'",
         explanation: "הכבל מעביר חשמל ונתונים, אבל בלי מנהל ההתקן Windows לא יודע לתקשר עם הכרטיס, וגם Thonny לא." }
@@ -37,9 +37,9 @@ LESSONS["thonny-board"] = {
       ], blocks: [
       { type: "text", html: "מנהל ההתקן (Driver) הוא לא חלק מ-Thonny, ומתקינים אותו בנפרד, פעם אחת בכל מחשב. הוא נמצא בקובץ <code dir=\"ltr\">CP210x_Windows_Drivers.zip</code><sup class=\"fn\">1</sup>, שתקבלו מהמורה." },
       { type: "text", html: "<b>1.</b> הורידו את הקובץ. בדרך כלל הוא נשמר בתיקייה <b>הורדות (Downloads)</b>.<br><b>2.</b> קליק ימני על הקובץ ← <b>חלץ הכול (Extract All)</b> ← <b>חלץ (Extract)</b>. נפתחת תיקייה עם כל הקבצים." },
-      { type: "example", title: "האם הנתיב (Path) חשוב?", html: "לא. אפשר לחלץ לכל תיקייה<sup class=\"fn\">2</sup>, רק זכרו איפה היא. כן חשוב להשאיר את כל הקבצים יחד, כי ההתקנה משתמשת בכמה מהם." },
+      { type: "example", title: "האם הנתיב (Path) חשוב?", html: "לא. אפשר לחלץ לכל תיקייה<sup class=\"fn\">2</sup>, אבל כדי שלא נצטרך לחפש, חלצו אל <code dir=\"ltr\">C:\\projects\\esp32</code>. חשוב להשאיר את כל הקבצים יחד, כי ההתקנה משתמשת בכמה מהם." },
       { type: "question", id: "driver-zip-q1", kind: "choice", question: "חבר חילץ רק את <code dir=\"ltr\">slabvcp.inf</code>, והעביר אותו לשולחן העבודה (Desktop). מה הבעיה?",
-        choices: ["שאר הקבצים שההתקנה צריכה לא לידו", "אסור להתקין משולחן העבודה", "אין בעיה"], answer: "שאר הקבצים שההתקנה צריכה לא לידו",
+        choices: ["ההתקנה לא מוצאת את הקבצים שהיא צריכה", "אסור להתקין משולחן העבודה", "אין בעיה"], answer: "ההתקנה לא מוצאת את הקבצים שהיא צריכה",
         explanation: "המקום עצמו לא משנה. <code dir=\"ltr\">slabvcp.inf</code> הוא קובץ הוראות, והוא מפנה לקבצים אחרים שבתיקייה." }
     ]},
 
@@ -72,12 +72,13 @@ LESSONS["thonny-board"] = {
       { type: "text", html: "3. בחלון שקופץ לחצו <b>פתח (Open)</b>. Windows מציג אזהרה כזו על קבצים שמקורם מחוץ למחשב. את הקובץ הזה קיבלתם מהמורה, ולכן אפשר לאשר." },
       { type: "text", html: "4. אם מופיעה עוד בקשת אישור, לחצו <b>כן (Yes)</b>." },
       { type: "image", src: "images/inf-warning.png", width: 440, alt: "חלון Open File - Security Warning עבור slabvcp.inf, עם הכפתורים Open ו-Cancel" },
-      { type: "example", title: "ההתקנה הצליחה?", html: "<b>כן:</b> דלגו לעמוד <a href=\"?step=com-open\" data-step=\"com-open\">פותחים את מנהל ההתקנים</a>.<br><b>לא:</b> המשיכו לעמוד הבא, דרך ב'." }
+      { type: "example", title: "ההתקנה הצליחה?", html: "<b>כן:</b> <a class=\"btn small\" href=\"?step=com-open\" data-step=\"com-open\">דלגו אל \"פותחים את מנהל ההתקנים\" ←</a><br><b>לא:</b> המשיכו לעמוד הבא, דרך ב'." }
     ]},
 
-    { id: "driver-b", title: "התקנה, דרך ב'", titleNote: "רק אם דרך א' לא הצליחה", footnotes: [
+    { id: "driver-b", title: "התקנה, דרך ב' - רק אם לא הצלחתם. אחרת דלגו", footnotes: [
         { term: "מנהל ההתקנים (Device Manager)", html: "תוכנה של Windows שמציגה את כל ההתקנים שמחוברים למחשב, ומסמנת התקן שיש בו בעיה. לא להתבלבל: מנהל ההתקנים הוא חלק מ-Windows, ומנהל התקן (Driver) הוא תוכנה של התקן אחד." }
       ], blocks: [
+      { type: "text", html: "<a class=\"btn small skip-b\" href=\"?step=com-open\" data-step=\"com-open\">ההתקנה כבר הצליחה? דלגו ←</a>" },
       { type: "text", html: "1. חברו את הכרטיס למחשב בכבל USB.<br>2. לחצו קליק ימני על כפתור <b>התחל (Start)</b> <img class=\"inline-icon\" src=\"images/start-icon.png\" alt=\"הסמליל של Windows\"> ובחרו <b>מנהל ההתקנים (Device Manager)</b><sup class=\"fn\">1</sup>.<br>3. חפשו את הכרטיס ברשימה, בדרך כלל תחת <b>התקנים אחרים (Other devices)</b>. הוא מופיע בשם של השבב שעליו, למשל <span dir=\"ltr\">CP2102 USB to UART Bridge Controller</span> או <span dir=\"ltr\">USB Serial</span>, עם סימן קריאה צהוב: Windows עוד לא מצא לו מנהל התקן." },
       { type: "image", src: "images/devmgr-other.svg", width: 520, alt: "איור של מנהל ההתקנים: תחת התקנים אחרים, CP2102 עם סימן קריאה צהוב" }
     ]},
@@ -104,7 +105,7 @@ LESSONS["thonny-board"] = {
 
     { id: "com", title: "מה מספר היציאה?", blocks: [
       { type: "text", html: "הכרטיס מופיע בשם של השבב שעליו: <b dir=\"ltr\">Silicon Labs CP210x USB to UART Bridge</b>. המספר שאחרי <b>COM</b> הוא מספר היציאה (Port) שלו. <b>רשמו אותו.</b>" },
-      { type: "text", html: "המספר משתנה ממחשב למחשב, ולפעמים גם כשמחברים לשקע USB אחר." },
+      { type: "big", small: true, html: "המספר משתנה ממחשב למחשב, ולפעמים גם כשמחברים לשקע USB אחר." },
       { type: "image", src: "images/ports-open.png", width: 520, alt: "מתחת ל-Ports שלוש שורות: CP210x USB to UART Bridge (COM5), ושתי יציאות Bluetooth: COM3 ו-COM4" },
       { type: "question", into: ".block-image", id: "com-q1", kind: "choice", question: "בתמונה יש שלוש יציאות. מה מספר היציאה של הכרטיס?",
         choices: ["COM3", "COM4", "COM5"], answer: "COM5",

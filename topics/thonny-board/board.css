@@ -41,3 +41,7 @@
   .block-question .choices { margin: 2px 0; }
 }
 img.inline-icon.inf-icon { height: 2.6em; }
+
+/* דרך ב' (רק למי שלא הצליח בדרך א'): כותרת כתומה, לבקשת המורה. מזוהה לפי כפתור הדילוג שבעמוד */
+.step-card:has(.skip-b) .step-title { color: #ea580c; }
+.block-text .btn.skip-b, .block-example .btn.small { margin: 0; }
