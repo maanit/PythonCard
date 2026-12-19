@@ -13,7 +13,7 @@
 - `tools/thonny-illustrations.js` — האיורים של מסכי Thonny.
 - `admin.html` — דף הניהול (כמו ב-SWonHW). **חסר:** כפתור בו ליצירת הקובץ לגוגל סייט.
 
-- `classroom/lesson1`, `classroom/lesson2` — הקבצים שהמורה מעלה ל-Classroom (תוכניות, ספריות וטקסט לפרסום), ליישומים `first-programs` ו-`libraries`. הקוד ב-`topics/first-programs/prog.js` (PROGS) זהה לקבצים האלה, ו-`card.py` ו-`pins.py` שב-`classroom/lesson2/` זהים לאלה שב-`micropython/`: משנים באחד — משנים גם בשני. `pins.py` — רק המיפוי (איזה רכיב על איזו רגל); `card.py` מייבא אותו.
+- `classroom/` — **כל** קובצי הפייתון שרצים על הכרטיס, כל קובץ פעם אחת (הרשימה: `classroom/README.md`): `libraries/` (`card.py`, `pins.py` — רק המיפוי, איזה רכיב על איזו רגל, ו-`ssd1306.py`), `lesson1`–`lesson3` (ליישומים `first-programs`, `libraries`, `draw`, עם טקסט לפרסום ב-Classroom), ו-`extra/` (בלוטות', WiFi, Flappy). הקוד ב-`topics/first-programs/prog.js` (PROGS) וב-`topics/draw/oled.js` (DRAWS) זהה לקבצים האלה: משנים באחד — משנים גם בשני.
 
 ## בלוקים בשיעור
 `text`, `big` (`small`, `color`), `tip` (`warn: true` — אזהרה באדום ובאותיות גדולות), `example`, `image`, `question` (`kind`: `choice`, `multi`, `number`, `open`; `into: ".pc-panel"` — השאלה נכנסת ללוח הצד של הרכיב שלפניה, כדי שלא צריך לגלול), `widget`, ו-`code`:

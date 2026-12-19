@@ -1,6 +1,6 @@
 // ===== שיעור 2: ספריות =====
 // המשך של ../first-programs/. מה זו ספרייה, מה כבר נמצא ב-MicroPython ומה צריך להעלות לכרטיס, ושלוש תוכניות שמשתמשות בספריות.
-// הקבצים: classroom/lesson2/. הרכיבים: ../first-programs/prog.js ו-thonny.js, וגם sort מ-../computer/computer.js.
+// הקבצים: classroom/lesson2/ ו-classroom/libraries/. הרכיבים: ../first-programs/prog.js ו-thonny.js, וגם sort מ-../computer/computer.js.
 // התקנת ספרייה מהאינטרנט (Manage packages): ../thonny-files/. כתובות I2C: ../i2c-scan/.
 
 LESSONS["libraries"] = {
